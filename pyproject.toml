@@ -4,7 +4,7 @@ version = "0"
 description = "Deterministic watcher for NYC affordable-housing listings"
 requires-python = ">=3.13"
 dependencies = [
-    "httpx==0.28.1",
+    "httpx==0.29.0",
     "beautifulsoup4==4.15.0",
     "lxml==6.1.3",
     "sqlalchemy==2.1.9",
