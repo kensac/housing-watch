@@ -225,6 +225,18 @@ class CommuteRow(Base):
     computed: Mapped[datetime] = mapped_column(TS, server_default=func.now())
 
 
+class GeocodeRow(Base):
+    """Where one listing address is, as NYC Planning's GeoSearch placed it (geocode.py)."""
+
+    __tablename__ = "geocodes"
+    origin: Mapped[str] = mapped_column(Text, primary_key=True)  # commute.origin(address, borough)
+    lat: Mapped[float | None] = mapped_column(Float)  # None unless status is ok
+    lon: Mapped[float | None] = mapped_column(Float)
+    status: Mapped[str] = mapped_column(Text)  # ok | miss (no precise match) | failed (the request failed)
+    detail: Mapped[dict | None] = mapped_column(JSONB)  # {"label", "layer"} when ok; {"error", "fails"} when failed
+    computed: Mapped[datetime] = mapped_column(TS, server_default=func.now())
+
+
 class TrackerRow(Base):
     """One row of the owner's application tracker (the app is the source of truth; see tracker.py)."""
 

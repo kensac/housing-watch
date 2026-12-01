@@ -29,7 +29,7 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
-from .. import commute, db, profiles
+from .. import commute, db, geocode, profiles
 from ..adapters import load_all
 from ..fetch import NeedsByparr
 from ..orm import FleetWorkerRow
@@ -243,6 +243,13 @@ async def retry_stalled(context, timestamp: int) -> str:
 def commute_task(timestamp: int) -> str:
     """Route eligible listings that have no commute yet (on the digest worker: it has the key and destination)."""
     return f"{commute.refresh(engine())} routed"
+
+
+@app.periodic(cron="*/10 * * * *")
+@app.task(name="geocode", queue=DIGEST, queueing_lock="geocode", retry=False)
+def geocode_task(timestamp: int) -> str:
+    """Place listed listings on the map that have no point yet (one worker, so GeoSearch sees one client)."""
+    return f"{geocode.refresh(engine())} looked up"
 
 
 @app.periodic(cron="23 4 * * *")

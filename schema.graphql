@@ -651,6 +651,12 @@ type Listing {
   commute: Int
   commute_route: CommuteRoute
 
+  """
+  Where the address is (geocode.py), for the map; None until it is placed
+  """
+  lat: Float
+  lon: Float
+
   """The stage of this listing's tracker row (tracker.stage of its Status)"""
   application: String
 
