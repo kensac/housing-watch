@@ -185,6 +185,13 @@ export const ListingsDoc = graphql(`
   }
 `)
 
+/** A field's values with how many rows each keeps under a filter: what a filter's value list offers. */
+export const ValuesDoc = graphql(`
+  query Values($field: FilterFieldName!, $filter: PageFilterInput!, $q: String! = "") {
+    values(field: $field, filter: $filter, q: $q) { enum counts { value label count } }
+  }
+`)
+
 export const TrackerDoc = graphql(`
   query Tracker {
     tracker {

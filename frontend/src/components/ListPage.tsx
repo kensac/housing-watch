@@ -1,4 +1,4 @@
-import { Alert, Button, Center, Flex, Group, Loader, Stack, Table, Text, UnstyledButton } from '@mantine/core'
+import { Alert, Button, Center, Group, Loader, Stack, Table, Text, UnstyledButton } from '@mantine/core'
 import { useIntersection } from '@mantine/hooks'
 import { IconAlertTriangle, IconArrowDown, IconArrowUp, IconArrowsSort, IconListSearch } from '@tabler/icons-react'
 import { memo, useEffect, type ReactNode } from 'react'
@@ -8,6 +8,7 @@ import type { Chip, Page } from '../api'
 import { stateUrl, viewState, type ListState } from '../filters'
 import { num } from '../format'
 import { openHref, rowClick, TITLES, useListState, useMeta, useTitle, useViews, type SetState } from '../hooks'
+import { Facets } from './Facets'
 import { FilterBar } from './FilterBar'
 import classes from './ListPage.module.css'
 import { Loading, LoadError } from './State'
@@ -44,16 +45,13 @@ export function ListPage({ page, chips, summary, children, search = true, error,
   if (!ctx.ready || !state) return <Loading rows={10} label={`Loading ${TITLES[page].toLowerCase()}…`} />
   return (
     <Stack gap={0} h={FILL}>
-      <ViewBar state={state} view={ctx.view} modified={ctx.modified} />
-      {/* search and filters on the left, sort and columns on the right; stacked on a phone */}
-      <Flex direction={{ base: 'column', sm: 'row' }} justify="space-between" align={{ base: 'stretch', sm: 'flex-start' }} gap="sm" mt="md">
-        <Group gap="xs" style={{ flex: 1, minWidth: 0 }}>
-          {search && state.page !== 'events' && <SearchInput page={page} q={state.q} set={ctx.set} />}
-          <FilterBar page={page} filter={state.filter} chips={chips} q={state.page === 'events' ? '' : state.q}
-            onChange={(filter) => ctx.set({ filter })} />
-        </Group>
-        <Toolbar state={state} set={ctx.set} />
-      </Flex>
+      <ViewBar state={state} view={ctx.view} modified={ctx.modified} tools={<Toolbar state={state} set={ctx.set} />} />
+      <Group gap={6} mt="md" align="center">
+        {search && state.page !== 'events' && <SearchInput page={page} q={state.q} set={ctx.set} />}
+        <Facets page={page} filter={state.filter} q={state.page === 'events' ? '' : state.q} onChange={(filter) => ctx.set({ filter })} />
+        <FilterBar page={page} filter={state.filter} chips={chips} q={state.page === 'events' ? '' : state.q}
+          onChange={(filter) => ctx.set({ filter })} />
+      </Group>
       {ctx.unreadable && (
         <Alert mt="sm" color="orange" variant="light" icon={<IconAlertTriangle size={16} aria-hidden />}
           title="This link’s filter could not be read">It names a field, operator or value this page does not have, so the list is unfiltered.</Alert>
@@ -69,9 +67,9 @@ export function ListPage({ page, chips, summary, children, search = true, error,
 export function Summary({ total, noun, vc, hiddenGone }: { total: number; noun: string; vc?: Record<string, number>; hiddenGone: boolean }) {
   return (
     <>
-      {num(total)} {noun}
-      {vc && <span title="Counts by verdict ignore a verdict filter"> · across verdicts: {num(vc.eligible)} eligible · {num(vc.possible)} possible · {num(vc.excluded)} excluded</span>}
-      {hiddenGone && ' · removed listings hidden'}
+      <b className={classes.total}>{num(total)}</b> {noun}
+      {vc && <span title="Counts by verdict ignore a verdict filter">: {num(vc.eligible)} eligible, {num(vc.possible)} possible, {num(vc.excluded)} excluded</span>}
+      {hiddenGone && <span className={classes.quiet}> · removed listings hidden</span>}
     </>
   )
 }
@@ -146,7 +144,7 @@ export function SortTh({ label, sort, state, set, ta, lead }: {
 }
 
 /** The last row of an infinitely scrolling table: loads the next batch when it scrolls into view. */
-export function MoreRow({ cols, more, loading, failed, onMore, total, noun, onClear, clearLabel = 'Clear Filters and Search' }: {
+export function MoreRow({ cols, more, loading, failed, onMore, total, noun, onClear, clearLabel = 'Clear filters and search' }: {
   cols: number; more: boolean; loading: boolean; failed: boolean; onMore: () => void; total: number; noun: string
   onClear?: () => void // set when filters or a search narrow the list, so an empty result can undo them
   clearLabel?: string
@@ -160,7 +158,7 @@ export function MoreRow({ cols, more, loading, failed, onMore, total, noun, onCl
           {failed && !loading ? (
             <Group gap="sm">
               <Text size="sm" c="red.8">Couldn’t load more {noun}. Check the server, then try again.</Text>
-              <Button size="xs" variant="default" onClick={onMore}>Try Again</Button>
+              <Button size="xs" variant="default" onClick={onMore}>Try again</Button>
             </Group>
           ) : more || loading ? <Group gap="xs"><Loader size="xs" /><Text size="sm" c="dimmed">Loading {noun}…</Text></Group>
             : total ? <Text size="sm" c="dimmed">All {num(total)} {noun} shown</Text>

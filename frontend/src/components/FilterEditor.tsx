@@ -4,17 +4,10 @@ import { useQuery } from '@tanstack/react-query'
 import dayjs from 'dayjs'
 import { useMemo, useState } from 'react'
 
-import { request, type Field, type FilterOp, type Page } from '../api'
+import { request, ValuesDoc, type Field, type FilterOp, type Page } from '../api'
 import { isRecord, pageFilter, type Json } from '../filters'
-import { graphql } from '../gql'
 import { num } from '../format'
 import { useMeta } from '../hooks'
-
-const ValuesDoc = graphql(`
-  query Values($field: FilterFieldName!, $filter: PageFilterInput!, $q: String! = "") {
-    values(field: $field, filter: $filter, q: $q) { enum counts { value label count } }
-  }
-`)
 
 /** One condition: operator `op` of `field`, holding `value` (the filter object's JSON for that operator). */
 export interface Condition { field: Field; op: FilterOp; value: Json }
@@ -139,8 +132,8 @@ export function FilterEditor({ page, current, others, q, onApply, onRemove }: Pr
           </>
         )}
         <Group justify="space-between">
-          {onRemove ? <Button variant="subtle" color="red" onClick={onRemove}>Remove Filter</Button> : <span />}
-          <Button type="submit">{current ? 'Update Filter' : 'Add Filter'}</Button>
+          {onRemove ? <Button variant="subtle" color="red" onClick={onRemove}>Remove filter</Button> : <span />}
+          <Button type="submit">{current ? 'Update filter' : 'Add filter'}</Button>
         </Group>
       </Stack>
     </form>

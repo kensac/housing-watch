@@ -15,7 +15,7 @@ const CELLS: Cells<Listing, ListingColumn> = {
   verdict: { label: 'Verdict', sort: 'verdict', cell: (x) => <VerdictBadge v={x.verdict} why={x.reason} /> },
   // a fixed width, so a listing with many sizes wraps onto the row's second line instead of widening the column
   sizes: { label: 'Sizes', cell: (x) => (x.sizes.length ? <Group gap={4} w={144}>{x.sizes.map((s) => <SizeBadge key={s} s={s} />)}</Group> : '—') },
-  rent: { label: 'Rent (Fits You)', sort: 'rent', right: true, cell: (x) => range(x.rent_min, x.rent_max, money) },
+  rent: { label: 'Rent (fits you)', sort: 'rent', right: true, cell: (x) => range(x.rent_min, x.rent_max, money) },
   ami: { label: 'AMI', right: true, cell: (x) => range(x.ami_min, x.ami_max, pct) },
   commute: { label: 'Commute', sort: 'commute', right: true, cell: (x) => minutes(x.commute) },
   application: { label: 'Application', sort: 'application', cell: (x) => (
@@ -25,7 +25,7 @@ const CELLS: Cells<Listing, ListingColumn> = {
   borough: { label: 'Borough', sort: 'borough', cell: (x) => (x.borough ? BOROUGH[x.borough] : '—') },
   kind: { label: 'Kind', cell: (x) => KIND[x.kind] },
   source: { label: 'Source', sort: 'source', cell: (x) => <span translate="no">{x.source}</span> },
-  first_seen: { label: 'First Seen', sort: 'first_seen', right: true, cell: (x) => <span title={when(x.first_seen)}>{ago(x.first_seen)}</span> },
+  first_seen: { label: 'First seen', sort: 'first_seen', right: true, cell: (x) => <span title={when(x.first_seen)}>{ago(x.first_seen)}</span> },
   changed: { label: 'Changed', sort: 'changed', right: true, cell: (x) => <span title={when(x.last_changed)}>{ago(x.last_changed)}</span> },
 }
 

@@ -28,7 +28,7 @@ const CELLS: Cells<Unit, UnitColumn> = {
   unit_no: { label: 'Unit', cell: (u) => u.unit_no ?? '—' },
   rent: { label: 'Rent', sort: 'rent', right: true, cell: (u) => money(u.rent) },
   ami: { label: 'AMI', sort: 'ami', right: true, cell: (u) => (u.ami ? pct(u.ami) : '—') },
-  income: { label: 'Your Income Band', sort: 'income_min', right: true,
+  income: { label: 'Your income band', sort: 'income_min', right: true,
     cell: (u) => (u.income_min == null && u.income_max == null ? '—' : `${money(u.income_min)}–${money(u.income_max)}`) },
   commute: { label: 'Commute', sort: 'commute', right: true, cell: (u) => minutes(u.commute) },
   application: { label: 'Application', sort: 'application', cell: (u) => (

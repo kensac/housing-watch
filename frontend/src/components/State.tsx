@@ -31,7 +31,7 @@ export function LoadError({ what, error, retry }: { what: string; error: unknown
           <Text size="sm" c="dimmed">Check that the housing-watch server is running and reachable, then try again.</Text>
           {retry && (
             <Group mt="xs">
-              <Button size="xs" variant="default" leftSection={<IconRefresh size={14} aria-hidden />} onClick={retry}>Try Again</Button>
+              <Button size="xs" variant="default" leftSection={<IconRefresh size={14} aria-hidden />} onClick={retry}>Try again</Button>
             </Group>
           )}
         </Stack>

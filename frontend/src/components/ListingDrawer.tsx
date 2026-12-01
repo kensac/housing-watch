@@ -110,11 +110,11 @@ function ApplicationsPanel({ k }: { k: string }) {
             {p.form ?? (p.error ? 'The PDF link failed' : 'Not a form housing-watch can fill')}
           </Text>
           <Group gap="xs" wrap="nowrap">
-            <Button size="xs" variant="default" component="a" href={p.url} target="_blank" rel="noopener noreferrer">Open Blank PDF</Button>
+            <Button size="xs" variant="default" component="a" href={p.url} target="_blank" rel="noopener noreferrer">Open blank PDF</Button>
             {p.form && q.data.ready && (
               <Button size="xs" component="a" href={`/api/listing/application?${new URLSearchParams({ key: k, n: String(p.n) })}`} download
                 leftSection={<IconDownload size={14} aria-hidden />}>
-                Download Filled PDF
+                Download filled PDF
               </Button>
             )}
           </Group>
@@ -160,7 +160,7 @@ export function ListingDrawer({ k, onClose }: { k: string | null; onClose: () =>
             {x.url && (
               <Group>
                 <Button size="xs" variant="default" component="a" href={x.url} target="_blank" rel="noopener noreferrer"
-                  rightSection={<IconExternalLink size={14} aria-hidden />}>View on Source Site</Button>
+                  rightSection={<IconExternalLink size={14} aria-hidden />}>View on source site</Button>
               </Group>
             )}
           </Stack>
@@ -181,7 +181,7 @@ export function ListingDrawer({ k, onClose }: { k: string | null; onClose: () =>
               <Table.ScrollContainer minWidth={560}>
                 <Table tabularNums fz="sm" verticalSpacing={6} aria-label="Units">
                   <Table.Thead>
-                    <Table.Tr><Table.Th>Unit</Table.Th><Table.Th ta="right">Rent</Table.Th><Table.Th ta="right">AMI</Table.Th><Table.Th>Income Band</Table.Th><Table.Th>Verdict</Table.Th></Table.Tr>
+                    <Table.Tr><Table.Th>Unit</Table.Th><Table.Th ta="right">Rent</Table.Th><Table.Th ta="right">AMI</Table.Th><Table.Th>Income band</Table.Th><Table.Th>Verdict</Table.Th></Table.Tr>
                   </Table.Thead>
                   <Table.Tbody>
                     {grouped(d.units).map(({ u, n }, i) => <UnitRow key={i} u={u} n={n} household={d.household} />)}
@@ -196,7 +196,7 @@ export function ListingDrawer({ k, onClose }: { k: string | null; onClose: () =>
           {d.pdfs.length > 0 && <Section title="Application"><ApplicationsPanel k={x.key} /></Section>}
 
           {d.notes && (
-            <Section title="From the Source">
+            <Section title="From the source">
               <Text size="sm" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}><Linked text={d.notes} /></Text>
             </Section>
           )}

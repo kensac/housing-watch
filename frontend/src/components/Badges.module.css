@@ -12,3 +12,33 @@
   border-radius: 50%;
   background-color: var(--dot);
 }
+
+.verdict {
+  display: inline-block;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 500;
+}
+
+.verdict[data-verdict='eligible'] {
+  color: light-dark(var(--mantine-color-green-8), var(--mantine-color-green-4));
+}
+
+.verdict[data-verdict='possible'] {
+  color: light-dark(var(--mantine-color-orange-8), var(--mantine-color-orange-4));
+}
+
+.verdict[data-verdict='excluded'] {
+  color: var(--mantine-color-dimmed);
+  font-weight: 400;
+}
+
+/* A unit size: a small outlined tag, quieter than a badge. */
+.size {
+  display: inline-block;
+  padding: 0 5px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  font-size: var(--mantine-font-size-xs);
+  line-height: 18px;
+  color: light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1));
+}

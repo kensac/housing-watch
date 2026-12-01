@@ -14,7 +14,7 @@ export function SearchInput({ page, q: current, set }: { page: Page; q: string; 
   if (seen !== current) { setSeen(current); setQ(current) } // the URL changed under us (back, a saved view)
   const push = useDebouncedCallback((v: string) => set({ q: v }, true), 300)
   return (
-    <TextInput type="search" name="q" aria-label={`Search ${page}`} placeholder="Search title, address, notes…" size="xs" variant="filled"
+    <TextInput type="search" name="q" aria-label={`Search ${page}`} placeholder="Search title, address, notes…" size="xs" radius="xl"
       w={{ base: '100%', xs: 260 }} leftSection={<IconSearch size={15} aria-hidden />} autoComplete="off" spellCheck={false} value={q}
       onChange={(e) => { setQ(e.currentTarget.value); push(e.currentTarget.value) }} />
   )

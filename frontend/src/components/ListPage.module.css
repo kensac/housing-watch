@@ -57,3 +57,12 @@ th:hover .sortIcon,
 .emptyIcon {
   color: light-dark(var(--mantine-color-gray-4), var(--mantine-color-dark-3));
 }
+
+.total {
+  font-weight: 600;
+  color: var(--mantine-color-text);
+}
+
+.quiet {
+  opacity: 0.75;
+}

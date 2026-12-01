@@ -24,12 +24,12 @@ type Documents = {
     "\n  query Meta {\n    meta {\n      profile { household income sizes excluded_boroughs } statuses verdicts ops { op label }\n      pages {\n        listings {\n          fields { ...FieldFields } columns { column label } default_columns\n          sorts { field label natural } default_sort { field direction }\n        }\n        units {\n          fields { ...FieldFields } columns { column label } default_columns\n          sorts { field label natural } default_sort { field direction }\n        }\n        events { fields { ...FieldFields } columns { column label } default_columns }\n      }\n    }\n  }\n": typeof types.MetaDocument,
     "\n  query Views { views { ...ViewFields } }\n": typeof types.ViewsDocument,
     "\n  query Listings(\n    $filter: ListingFilterInput, $q: String! = \"\", $sort: [ListingSortInput!], $first: Int! = 200, $after: String\n  ) {\n    listings(filter: $filter, q: $q, sort: $sort, first: $first, after: $after) {\n      edges { node { ...ListingFields } }\n      page_info { has_next_page end_cursor }\n      total verdict_counts { eligible possible excluded } filters { ...ChipFields } hidden_gone\n    }\n  }\n": typeof types.ListingsDocument,
+    "\n  query Values($field: FilterFieldName!, $filter: PageFilterInput!, $q: String! = \"\") {\n    values(field: $field, filter: $filter, q: $q) { enum counts { value label count } }\n  }\n": typeof types.ValuesDocument,
     "\n  query Tracker {\n    tracker {\n      updated stages\n      rows {\n        row_key position property status stage group stage_since stage_since_baseline notes source_url page_url\n        events { at stage_from stage_to group baseline } cells { name value }\n        listings { key title verdict commute tracker_match }\n      }\n    }\n  }\n": typeof types.TrackerDocument,
     "\n  mutation LinkTracker($listing_key: ID!, $row_key: ID) {\n    linkTracker(input: { listing_key: $listing_key, row_key: $row_key }) { listing_key row_key }\n  }\n": typeof types.LinkTrackerDocument,
     "\n  mutation WriteTracker($row_key: ID!, $status: String, $notes: String) {\n    writeTracker(input: { row_key: $row_key, status: $status, notes: $notes }) { tracker { updated } }\n  }\n": typeof types.WriteTrackerDocument,
     "\n  mutation AddTrackerRow($listing_key: ID!, $status: String) {\n    addTrackerRow(input: { listing_key: $listing_key, status: $status }) { listing_key row_key }\n  }\n": typeof types.AddTrackerRowDocument,
     "\n  mutation UnlinkTracker($listing_key: ID!) {\n    unlinkTracker(input: { listing_key: $listing_key }) { listing_key row_key }\n  }\n": typeof types.UnlinkTrackerDocument,
-    "\n  query Values($field: FilterFieldName!, $filter: PageFilterInput!, $q: String! = \"\") {\n    values(field: $field, filter: $filter, q: $q) { enum counts { value label count } }\n  }\n": typeof types.ValuesDocument,
     "\n  query Listing($key: ID!) {\n    listing(key: $key) {\n      summary { ...ListingFields } notes ext_id last_seen household pdfs\n      units { size unit_no rent ami set_aside available bands { household income_min income_max } verdict reason chart_year }\n      events { ...EventFields }\n    }\n  }\n": typeof types.ListingDocument,
     "\n  query ListingApplications($key: ID!) {\n    listingApplications(key: $key) { ready pdfs { n url form error } }\n  }\n": typeof types.ListingApplicationsDocument,
     "\n  mutation CreateView($input: CreateViewInput!) { createView(input: $input) { view { ...ViewFields } } }\n": typeof types.CreateViewDocument,
@@ -53,12 +53,12 @@ const documents: Documents = {
     "\n  query Meta {\n    meta {\n      profile { household income sizes excluded_boroughs } statuses verdicts ops { op label }\n      pages {\n        listings {\n          fields { ...FieldFields } columns { column label } default_columns\n          sorts { field label natural } default_sort { field direction }\n        }\n        units {\n          fields { ...FieldFields } columns { column label } default_columns\n          sorts { field label natural } default_sort { field direction }\n        }\n        events { fields { ...FieldFields } columns { column label } default_columns }\n      }\n    }\n  }\n": types.MetaDocument,
     "\n  query Views { views { ...ViewFields } }\n": types.ViewsDocument,
     "\n  query Listings(\n    $filter: ListingFilterInput, $q: String! = \"\", $sort: [ListingSortInput!], $first: Int! = 200, $after: String\n  ) {\n    listings(filter: $filter, q: $q, sort: $sort, first: $first, after: $after) {\n      edges { node { ...ListingFields } }\n      page_info { has_next_page end_cursor }\n      total verdict_counts { eligible possible excluded } filters { ...ChipFields } hidden_gone\n    }\n  }\n": types.ListingsDocument,
+    "\n  query Values($field: FilterFieldName!, $filter: PageFilterInput!, $q: String! = \"\") {\n    values(field: $field, filter: $filter, q: $q) { enum counts { value label count } }\n  }\n": types.ValuesDocument,
     "\n  query Tracker {\n    tracker {\n      updated stages\n      rows {\n        row_key position property status stage group stage_since stage_since_baseline notes source_url page_url\n        events { at stage_from stage_to group baseline } cells { name value }\n        listings { key title verdict commute tracker_match }\n      }\n    }\n  }\n": types.TrackerDocument,
     "\n  mutation LinkTracker($listing_key: ID!, $row_key: ID) {\n    linkTracker(input: { listing_key: $listing_key, row_key: $row_key }) { listing_key row_key }\n  }\n": types.LinkTrackerDocument,
     "\n  mutation WriteTracker($row_key: ID!, $status: String, $notes: String) {\n    writeTracker(input: { row_key: $row_key, status: $status, notes: $notes }) { tracker { updated } }\n  }\n": types.WriteTrackerDocument,
     "\n  mutation AddTrackerRow($listing_key: ID!, $status: String) {\n    addTrackerRow(input: { listing_key: $listing_key, status: $status }) { listing_key row_key }\n  }\n": types.AddTrackerRowDocument,
     "\n  mutation UnlinkTracker($listing_key: ID!) {\n    unlinkTracker(input: { listing_key: $listing_key }) { listing_key row_key }\n  }\n": types.UnlinkTrackerDocument,
-    "\n  query Values($field: FilterFieldName!, $filter: PageFilterInput!, $q: String! = \"\") {\n    values(field: $field, filter: $filter, q: $q) { enum counts { value label count } }\n  }\n": types.ValuesDocument,
     "\n  query Listing($key: ID!) {\n    listing(key: $key) {\n      summary { ...ListingFields } notes ext_id last_seen household pdfs\n      units { size unit_no rent ami set_aside available bands { household income_min income_max } verdict reason chart_year }\n      events { ...EventFields }\n    }\n  }\n": types.ListingDocument,
     "\n  query ListingApplications($key: ID!) {\n    listingApplications(key: $key) { ready pdfs { n url form error } }\n  }\n": types.ListingApplicationsDocument,
     "\n  mutation CreateView($input: CreateViewInput!) { createView(input: $input) { view { ...ViewFields } } }\n": types.CreateViewDocument,
@@ -129,6 +129,10 @@ export function graphql(source: "\n  query Listings(\n    $filter: ListingFilter
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
+export function graphql(source: "\n  query Values($field: FilterFieldName!, $filter: PageFilterInput!, $q: String! = \"\") {\n    values(field: $field, filter: $filter, q: $q) { enum counts { value label count } }\n  }\n"): (typeof documents)["\n  query Values($field: FilterFieldName!, $filter: PageFilterInput!, $q: String! = \"\") {\n    values(field: $field, filter: $filter, q: $q) { enum counts { value label count } }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
 export function graphql(source: "\n  query Tracker {\n    tracker {\n      updated stages\n      rows {\n        row_key position property status stage group stage_since stage_since_baseline notes source_url page_url\n        events { at stage_from stage_to group baseline } cells { name value }\n        listings { key title verdict commute tracker_match }\n      }\n    }\n  }\n"): (typeof documents)["\n  query Tracker {\n    tracker {\n      updated stages\n      rows {\n        row_key position property status stage group stage_since stage_since_baseline notes source_url page_url\n        events { at stage_from stage_to group baseline } cells { name value }\n        listings { key title verdict commute tracker_match }\n      }\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
@@ -146,10 +150,6 @@ export function graphql(source: "\n  mutation AddTrackerRow($listing_key: ID!, $
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation UnlinkTracker($listing_key: ID!) {\n    unlinkTracker(input: { listing_key: $listing_key }) { listing_key row_key }\n  }\n"): (typeof documents)["\n  mutation UnlinkTracker($listing_key: ID!) {\n    unlinkTracker(input: { listing_key: $listing_key }) { listing_key row_key }\n  }\n"];
-/**
- * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function graphql(source: "\n  query Values($field: FilterFieldName!, $filter: PageFilterInput!, $q: String! = \"\") {\n    values(field: $field, filter: $filter, q: $q) { enum counts { value label count } }\n  }\n"): (typeof documents)["\n  query Values($field: FilterFieldName!, $filter: PageFilterInput!, $q: String! = \"\") {\n    values(field: $field, filter: $filter, q: $q) { enum counts { value label count } }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

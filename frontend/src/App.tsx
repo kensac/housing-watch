@@ -1,6 +1,6 @@
 import { AppShell, Burger, Button, Group, NavLink, ScrollArea, Stack } from '@mantine/core'
 import { useDisclosure, useReducedMotion } from '@mantine/hooks'
-import { IconActivity, IconBuilding, IconDoor, IconHome, IconList, IconServer, IconTimeline, IconChecklist } from '@tabler/icons-react'
+import { IconBuilding, IconDoor, IconHome, IconList, IconServer, IconTimeline, IconChecklist } from '@tabler/icons-react'
 import { useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 
@@ -57,10 +57,19 @@ function Nav({ onNavigate }: { onNavigate: () => void }) {
   )
 }
 
+/** The mark: a roofline over an open eye's pupil, a house being watched. */
+const Mark = () => (
+  <svg className={classes.brandMark} viewBox="0 0 24 24" width={22} height={22} aria-hidden>
+    <rect width="24" height="24" rx="6" fill="currentColor" />
+    <path d="M5.5 12.5 12 6.5l6.5 6" fill="none" stroke="var(--mantine-color-body)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    <circle cx="12" cy="15" r="2.25" fill="var(--mantine-color-body)" />
+  </svg>
+)
+
 const Brand = () => (
   <Link to="/" className={classes.brand} translate="no">
-    <span className={classes.brandMark} aria-hidden><IconActivity size={14} /></span>
-    housing-watch
+    <Mark />
+    <span>housing<span className={classes.brandDim}>watch</span></span>
   </Link>
 )
 
@@ -73,7 +82,7 @@ function SkipLink() {
       style={shown
         ? { position: 'fixed', top: 8, left: 8, zIndex: 1000 }
         : { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap' }}>
-      Skip to Content
+      Skip to content
     </Button>
   )
 }

@@ -79,7 +79,7 @@ export function EventsPage() {
                 <ListRows page="events" rows={rows} cols={cols.join(',')} base={base} cells={CELLS} rowKey={rowKey} openKey={openKey} lead={lead} />
                 <MoreRow cols={cols.length + 3} more={Boolean(q.hasNextPage)} loading={q.isFetching} failed={q.isFetchNextPageError}
                   onMore={() => q.fetchNextPage()} total={first?.total ?? 0} noun="events"
-                  onClear={hasFilter(state) ? () => set({ filter: {} }) : undefined} clearLabel="Clear Filters" />
+                  onClear={hasFilter(state) ? () => set({ filter: {} }) : undefined} clearLabel="Clear filters" />
               </Table.Tbody>
             </ListTable>
             <ListingDrawer k={open} onClose={() => set({ open: null })} />
