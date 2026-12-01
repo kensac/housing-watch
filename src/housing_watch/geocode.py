@@ -58,6 +58,7 @@ def refresh(engine: Engine, now: datetime | None = None, limit: int = BATCH) -> 
         r.origin for r in rows if r.origin not in fails or r.computed > now - RETRY * 2 ** min(fails[r.origin] - 1, 6)
     }
     todo = sorted(wanted(engine) - done)[:limit]
+    found = []
     for src in todo:
         try:
             hit = place(fetch.json(f"{URL}?{urlencode({'text': src, 'size': 1})}"))
@@ -66,7 +67,9 @@ def refresh(engine: Engine, now: datetime | None = None, limit: int = BATCH) -> 
         except fetch.FetchError as e:
             log.warning("geocode: %s: %s", src, e)
             lat, lon, detail, status = None, None, {"error": str(e)[:300], "fails": fails.get(src, 0) + 1}, "failed"
-        stmt = pg_insert(GeocodeRow).values(origin=src, lat=lat, lon=lon, status=status, detail=detail, computed=now)
+        found.append({"origin": src, "lat": lat, "lon": lon, "status": status, "detail": detail, "computed": now})
+    if found:  # one write per run: each write moves the read model's version, and readers then re-judge everything
+        stmt = pg_insert(GeocodeRow).values(found)
         stmt = stmt.on_conflict_do_update(
             index_elements=["origin"],
             set_={k: stmt.excluded[k] for k in ("lat", "lon", "status", "detail", "computed")},
