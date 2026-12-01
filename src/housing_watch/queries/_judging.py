@@ -12,11 +12,12 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, selectinload
 
 from .. import commute as C
+from .. import geocode as G
 from .. import tracker as T
 from ..criteria import ELIGIBLE, EXCLUDED, POSSIBLE, PROFILE, Profile, Verdict, listing_verdict
 from ..mapping import listing_from_row
 from ..models import Borough, Key, Kind, Listing, Serial, Size
-from ..orm import CommuteRow, ListingRow, TrackerEventRow, TrackerLinkRow, TrackerRow, UnitRow
+from ..orm import CommuteRow, GeocodeRow, ListingRow, TrackerEventRow, TrackerLinkRow, TrackerRow, UnitRow
 from ..parse import addr_keys, name_key, url_key
 from ._common import _SIZE_ORDER, STATUSES, Status, day, internal
 
@@ -50,6 +51,8 @@ class ListingSummary:
     haystack: str = internal(default="")  # lowercased text the search box matches
     commute: int | None = None  # transit minutes to HW_COMMUTE_TO (eligible listings only)
     commute_route: C.Route | None = None
+    lat: float | None = None  # where the address is (geocode.py), for the map; None until it is placed
+    lon: float | None = None
     application: str | None = None  # the stage of this listing's tracker row (tracker.stage of its Status)
     application_group: T.StageGroup | None = None  # whose move that stage is; None for an unknown status
     application_since: datetime | None = None  # when the row entered that stage, as first recorded
@@ -66,7 +69,9 @@ def _load(s: Session, *where) -> list[ListingRow]:
     return list(s.scalars(q.where(*where)))
 
 
-def _summary(r: ListingRow, lst: Listing, p: Profile, commutes: dict | None = None) -> ListingSummary:
+def _summary(
+    r: ListingRow, lst: Listing, p: Profile, commutes: dict | None = None, points: dict | None = None
+) -> ListingSummary:
     v = listing_verdict(lst, p)
     # ranges over the units that could fit (not excluded); all units when none does
     fit = [u for u, uv, _ in v.units if uv != EXCLUDED] or lst.units
@@ -100,6 +105,7 @@ def _summary(r: ListingRow, lst: Listing, p: Profile, commutes: dict | None = No
         unit_rents=tuple(u.rent for u in lst.units if u.rent),
         haystack=" ".join(x for x in (r.key, lst.title, lst.address, lst.borough, lst.notes) if x).lower(),
         **_commute(commutes or {}, lst),
+        **_point(points or {}, lst),
     )
 
 
@@ -110,6 +116,11 @@ def _with_tracker(x: ListingSummary, ref: T.Ref | None) -> ListingSummary:
                    application_since=ref.since and ref.since.at,
                    application_since_baseline=bool(ref.since and ref.since.baseline),
                    application_notes=ref.notes, tracker_row=ref.property, tracker_match=ref.how)  # fmt: skip
+
+
+def _point(points: dict, lst: Listing) -> dict:
+    pt = points.get(C.origin(lst.address, lst.borough) or "")
+    return {"lat": pt[0], "lon": pt[1]} if pt else {}
 
 
 def _commute(commutes: dict, lst: Listing) -> dict:
@@ -295,11 +306,12 @@ def _with_copies(out: list[ListingSummary], lsts: list[Listing]) -> list[Listing
 
 
 def _store_version(s: Session) -> tuple:
-    """Moves whenever a judged listing could read differently: its listing, commute or tracker row changed."""
+    """Moves whenever a judged listing could read differently: its listing, commute, point or tracker row changed."""
     parts = [
         # a sum, not a max: runs commit out of order, so a row can move to an older `updated` than the newest
         select(func.count(), func.sum(func.extract("epoch", ListingRow.updated))),
         select(func.count(), func.max(CommuteRow.computed)),
+        select(func.count(), func.max(GeocodeRow.computed)),
         select(func.count(), func.max(TrackerRow.synced)),
         select(func.count(), func.max(TrackerLinkRow.created)),
         select(func.max(TrackerEventRow.id)),
@@ -316,9 +328,10 @@ def _judged(engine: Engine, p: Profile) -> _Judged:
             return hit[1]
         with _lock:
             commutes = C.table(engine)
+            points = G.table(engine)
             rows = _load(s)
             lsts = [listing_from_row(r) for r in rows]
-            out = [_summary(r, lst, p, commutes) for r, lst in zip(rows, lsts, strict=True)]
+            out = [_summary(r, lst, p, commutes, points) for r, lst in zip(rows, lsts, strict=True)]
             refs = T.match(out, *T.load(engine), T.history(engine))  # the tracker's rows, matched to listings
             out = [_with_tracker(x, refs.get(x.key)) for x in out]
             out = _with_copies(out, lsts)

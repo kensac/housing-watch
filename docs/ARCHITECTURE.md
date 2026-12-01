@@ -58,7 +58,7 @@ else the `HW_*` env vars); verdicts are never stored, so changing the profile re
 ## Store (Postgres, SQLAlchemy 2.0, Alembic)
 
 - `orm.py` is the schema: `listings → units → bands`, `snapshots`, `events`, `runs`, `source_state`,
-  `adapter_cache`, `chunk_results`, `fleet_workers`, `saved_views`, `commutes`, `tracker_rows`, `tracker_events`,
+  `adapter_cache`, `chunk_results`, `fleet_workers`, `saved_views`, `commutes`, `geocodes`, `tracker_rows`, `tracker_events`,
   `tracker_links`, `listing_overrides`, `profile`. A listing with an override is stored as the source's values with
   the owner's patch over them (`overrides.py`); `listing_overrides.raw` keeps the source's own values, refreshed
   by every run, so filters, verdicts, events and the digest all see the corrected listing. Alembic owns all DDL, Procrastinate's included (revision 0002 runs
@@ -141,7 +141,7 @@ serialization, retries and worker heartbeats. Its tables (`procrastinate_*`) are
   It attaches verdicts by calling `eligibility` at read time.
   Every listing is judged once per store version and cached in memory, so pages filter in Python. The version is
   the sum of `listings.updated` (set by `record_listings` whenever a stored field moves, with or without an
-  event; never by a scrape that only moves `last_seen`) plus the commute and tracker tables' counts and newest rows.
+  event; never by a scrape that only moves `last_seen`) plus the commute, geocode and tracker tables' counts and newest rows.
 - **Aggregators.** An adapter with `aggregator = True` (SANEL) republishes other sources' postings and sets each
   listing's `official_url` to the real posting where it knows it. At read time (`_judging._with_copies`) an
   aggregator listing is a copy of a live listing from a direct source (`copy_of`; the real one lists its
@@ -247,6 +247,10 @@ serialization, retries and worker heartbeats. Its tables (`procrastinate_*`) are
   doubling with each failure in a row up to ~21 h), into `commutes`; a periodic
   `commute` task on the digest worker does it. `queries/` attaches the minutes and lines at read time
   (`commute` filter field, sort and column).
+- `geocode.py` places listed listings for the UI's map: each origin address (as `commute.origin` writes it)
+  goes once to NYC Planning's GeoSearch (free, no key) and only a building-level result (`address`, `venue`)
+  counts; a miss is kept, a failed request retried after an hour, doubling up to ~2.7 days. A periodic
+  `geocode` task on the digest worker does it, into `geocodes`; `queries/` attaches `lat`/`lon` at read time.
 - `tracker.py` keeps the owner's application tracker in `tracker_rows`; the app is its source of truth (the
   rows began as an import of an old Google Sheet, which nothing reads now). Rows are added (`add_row`, from a
   listing, linked to it) and edited (`write`: Status and Notes) from the UI or MCP, and matched to
