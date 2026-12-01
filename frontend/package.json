@@ -22,6 +22,7 @@
     "@tanstack/react-query": "5.108.4",
     "dayjs": "1.11.23",
     "graphql": "17.1.0",
+    "maplibre-gl": "6.20.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-router-dom": "7.18.7"
@@ -29,6 +30,7 @@
   "devDependencies": {
     "@graphql-codegen/cli": "8.0.0",
     "@graphql-codegen/client-preset": "7.0.1",
+    "@types/geojson": "7946.0.16",
     "@types/node": "26.6.11",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",

@@ -16,6 +16,15 @@ const accent: MantineColorsTuple = ['#eef3fb', '#dbe5f6', '#b9cbec', '#93afe0', 
 /** `light` = a pale tint with dark text of the same hue (badges, alerts), instead of Mantine's mid-tone text. */
 const variantColorResolver: VariantColorsResolver = (input) => {
   const parsed = parseThemeColor({ color: input.color || input.theme.primaryColor, theme: input.theme })
+  // the primary colour is near-black in light and near-white in dark, so its filled text flips with it
+  if (input.variant === 'filled' && parsed.color === input.theme.primaryColor && parsed.shade === undefined) {
+    return {
+      background: 'var(--mantine-primary-color-filled)',
+      hover: 'var(--mantine-primary-color-filled-hover)',
+      color: 'var(--mantine-primary-color-contrast)',
+      border: `${rem(1)} solid transparent`,
+    }
+  }
   if (input.variant !== 'light' || !parsed.isThemeColor || parsed.shade !== undefined) return defaultVariantColorsResolver(input)
   const c = parsed.color
   const bg = c === 'gray' || c === 'ink' ? 1 : 0 // the neutrals' shade 0 is the page background

@@ -19,7 +19,7 @@ const queries = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <MantineProvider theme={theme} cssVariablesResolver={cssVariablesResolver}>
+    <MantineProvider theme={theme} cssVariablesResolver={cssVariablesResolver} defaultColorScheme="auto">
       <ModalsProvider>
         <Notifications />
         <QueryClientProvider client={queries}>

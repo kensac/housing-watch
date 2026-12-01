@@ -1,0 +1,107 @@
+.wrap {
+  position: relative;
+  isolation: isolate; /* the map's layers stack among themselves, never over a drawer or menu */
+  height: 100%;
+  min-height: 320px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-lg);
+  overflow: hidden;
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+  background-color: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-7));
+  font-family: inherit;
+}
+
+.legend {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  z-index: 3; /* above the map's canvas and controls */
+  padding: 5px 10px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-xl);
+  background-color: var(--mantine-color-body);
+  box-shadow: var(--mantine-shadow-sm);
+}
+
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--mantine-font-size-xs);
+  white-space: nowrap;
+}
+
+.key i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+/* MapLibre's popup, in the app's type and surfaces */
+.tip :global(.maplibregl-popup-content) {
+  padding: 6px 9px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background-color: var(--mantine-color-body);
+  color: var(--mantine-color-text);
+  box-shadow: var(--mantine-shadow-md);
+  font-family: var(--mantine-font-family);
+}
+
+.tip :global(.maplibregl-popup-tip) {
+  display: none;
+}
+
+.tipTitle {
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.tipSub {
+  margin-top: 2px;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+.key i[data-v='eligible'] { background-color: light-dark(var(--mantine-color-green-7), var(--mantine-color-green-5)); }
+.key i[data-v='possible'] { background-color: light-dark(var(--mantine-color-orange-6), var(--mantine-color-orange-5)); }
+.key i[data-v='excluded'] { background-color: light-dark(var(--mantine-color-gray-5), var(--mantine-color-dark-2)); }
+
+.map :global(.maplibregl-ctrl-group) {
+  background-color: var(--mantine-color-body);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.map :global(.maplibregl-ctrl-group button) {
+  background-color: var(--mantine-color-body);
+}
+
+.map :global(.maplibregl-ctrl-group button + button) {
+  border-top-color: var(--mantine-color-default-border);
+}
+
+.map :global(.maplibregl-ctrl-icon) {
+  filter: light-dark(none, invert(1));
+}
+
+.map :global(.maplibregl-ctrl-attrib) {
+  background-color: light-dark(rgba(255, 255, 255, 0.8), rgba(0, 0, 0, 0.55));
+  color: var(--mantine-color-dimmed);
+  font-size: 10px;
+}
+
+.map :global(.maplibregl-ctrl-attrib a) {
+  color: inherit;
+}
+
+.map :global(.maplibregl-ctrl-attrib-button) {
+  filter: light-dark(none, invert(1));
+}

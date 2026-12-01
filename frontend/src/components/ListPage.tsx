@@ -1,7 +1,7 @@
 import { Alert, Button, Center, Group, Loader, Stack, Table, Text, UnstyledButton } from '@mantine/core'
 import { useIntersection } from '@mantine/hooks'
 import { IconAlertTriangle, IconArrowDown, IconArrowUp, IconArrowsSort, IconListSearch } from '@tabler/icons-react'
-import { memo, useEffect, type ReactNode } from 'react'
+import { lazy, memo, Suspense, useEffect, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import type { Chip, Page } from '../api'
@@ -10,18 +10,19 @@ import { num } from '../format'
 import { openHref, rowClick, TITLES, useListState, useMeta, useTitle, useViews, type SetState } from '../hooks'
 import { Facets } from './Facets'
 import { FilterBar } from './FilterBar'
+import { MapBoundary } from './MapBoundary'
 import classes from './ListPage.module.css'
 import { Loading, LoadError } from './State'
 import { SearchInput, Toolbar } from './Toolbar'
+import { FILL } from '../layout'
 import { ViewBar } from './ViewBar'
+
+// the map and its GL library load the first time someone opens it
+const ListingMap = lazy(() => import('./ListingMap'))
 
 export type ListCtx = ReturnType<typeof useListState>
 /** What a page's table renders from: the state, known to have loaded. */
 export type ReadyCtx = Omit<ListCtx, 'state'> & { state: ListState }
-
-// From sm up, a list page fills the viewport and its table scrolls inside it, so the header row stays in view;
-// on a phone the page scrolls as a whole.
-const FILL = { base: 'auto', sm: 'calc(100dvh - var(--app-shell-header-offset, 0rem) - 2 * var(--app-shell-padding))' }
 
 /** A list page: its saved view, toolbar and filters, then whatever table `children` renders for the state. */
 export function ListPage({ page, chips, summary, children, search = true, error, retry }: {
@@ -45,7 +46,7 @@ export function ListPage({ page, chips, summary, children, search = true, error,
   if (!ctx.ready || !state) return <Loading rows={10} label={`Loading ${TITLES[page].toLowerCase()}…`} />
   return (
     <Stack gap={0} h={FILL}>
-      <ViewBar state={state} view={ctx.view} modified={ctx.modified} tools={<Toolbar state={state} set={ctx.set} />} />
+      <ViewBar state={state} view={ctx.view} modified={ctx.modified} tools={<Toolbar state={state} set={ctx.set} map={state.page === 'events' ? undefined : ctx.map} />} />
       <Group gap={6} mt="md" align="center">
         {search && state.page !== 'events' && <SearchInput page={page} q={state.q} set={ctx.set} />}
         <Facets page={page} filter={state.filter} q={state.page === 'events' ? '' : state.q} onChange={(filter) => ctx.set({ filter })} />
@@ -58,7 +59,19 @@ export function ListPage({ page, chips, summary, children, search = true, error,
       )}
       {/* the line keeps its height while the first page loads, so the table does not jump down when it arrives */}
       <Text size="xs" c="dimmed" aria-live="polite" mt="sm" mb="xs" mih="1lh">{summary}</Text>
-      {error ? <LoadError what={TITLES[page].toLowerCase()} error={error} retry={retry} /> : children({ ...ctx, state })}
+      {error ? <LoadError what={TITLES[page].toLowerCase()} error={error} retry={retry} />
+        : ctx.map && state.page !== 'events' ? (
+          <div className={classes.split}>
+            <div className={classes.listPane}>{children({ ...ctx, state })}</div>
+            <div className={classes.mapPane}>
+              <MapBoundary>
+                <Suspense fallback={<Center h="100%"><Loader size="sm" /></Center>}>
+                  <ListingMap filter={state.filter} q={state.q} open={ctx.open} onOpen={(k) => ctx.set({ open: k })} />
+                </Suspense>
+              </MapBoundary>
+            </div>
+          </div>
+        ) : children({ ...ctx, state })}
     </Stack>
   )
 }

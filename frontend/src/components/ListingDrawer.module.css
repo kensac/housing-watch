@@ -1,0 +1,38 @@
+.header {
+  align-items: flex-start;
+  padding-bottom: var(--mantine-spacing-md);
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.title {
+  font-size: var(--mantine-font-size-xl);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.body {
+  padding-top: var(--mantine-spacing-lg);
+}
+
+/* The numbers a decision turns on, in one hairline-divided strip (as the Overview's). */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 1px;
+  background-color: var(--mantine-color-default-border);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-lg);
+  overflow: hidden;
+}
+
+.fact {
+  min-width: 0;
+  padding: 10px 12px;
+  background-color: var(--mantine-color-body);
+}
+
+.footer {
+  padding-top: var(--mantine-spacing-sm);
+  border-top: 1px solid var(--mantine-color-default-border);
+}

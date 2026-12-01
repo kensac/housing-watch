@@ -66,3 +66,34 @@ th:hover .sortIcon,
 .quiet {
   opacity: 0.75;
 }
+
+/* The list beside its map: the table keeps the slack, the map a fixed share; stacked, map first, on a phone. */
+.split {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  gap: var(--mantine-spacing-md);
+}
+
+.listPane {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.mapPane {
+  flex: 0 0 42%;
+  min-height: 0;
+}
+
+@media (max-width: 48em) {
+  .split {
+    flex-direction: column-reverse;
+  }
+
+  .mapPane {
+    flex-basis: 320px;
+  }
+}
