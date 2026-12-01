@@ -7,7 +7,7 @@ from housing_watch.eligibility import listing_verdict
 from housing_watch.models import Band
 
 F = Path(__file__).parent / "fixtures" / "acj"
-URL = "https://www.acjinternationalrealty.com/affordable-re-rentals/36-23-172nd-street"
+URL = "https://acjinternationalrealty.com/affordable-re-rentals/36-23-172nd-street"
 
 
 def test_index_links_match_header():
@@ -45,3 +45,16 @@ def test_172nd_street_one_bedroom_is_eligible():
         "36-23 172ND STREET UNIT 3B C/O ACJ INTERNATIONAL REALTY 154-17A RIVERSIDE DR, WHITESTONE, NY 11357"
         in lst.notes
     )
+
+
+def test_live_index_on_bare_domain():
+    assert parse_index((F / "index-2026-11.html").read_text()) == [URL]
+
+
+def test_paused_listing_is_closed_without_apply_instructions():
+    lst = parse_detail(URL, (F / "36-23-172nd-street-paused.html").read_text())
+    assert (lst.title, lst.status) == ("36-23 172nd Street, Unit 3B", "closed")
+    (u,) = lst.units
+    assert (u.size, u.rent, u.ami, u.unit_no) == ("1br", 1670, 130, "3B")
+    assert u.bands == [Band(1, 66800, 154440), Band(2, 66800, 176410), Band(3, 66800, 198510)]
+    assert lst.notes == "Applications temporarily paused; questions: affordablehousing@acjinternationalrealty.com"

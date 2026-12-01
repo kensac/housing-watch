@@ -7,7 +7,11 @@ Income, where the first row of each unit type carries size and rent (rowspan) an
 carry only household size and income. Rented units are simply removed from the index.
 
 Both pages send an ETag, so a run is one 304 when nothing changed (cache: validators + parsed listings).
-Applying: a paper form (/files/listings/<slug>/applicationForm.pdf) by email or mail, kept in notes.
+Applying: a paper form (/files/listings/<slug>/applicationForm.pdf) by email or mail, kept in notes. A listing
+can carry an "Applications temporarily paused" badge instead of the form: that is published as "closed", so
+resuming fires a "reopened" event.
+
+The site lives on the bare domain: since 2026-11 the www host 301s to the bare home page, dropping the path.
 """
 
 from __future__ import annotations
@@ -20,7 +24,7 @@ from .. import fetch, parse
 from ..models import Listing, Result, Unit
 from . import Adapter, cached_listing, prune
 
-BASE = "https://www.acjinternationalrealty.com"
+BASE = "https://acjinternationalrealty.com"
 INDEX = f"{BASE}/affordable-re-rentals"
 _DETAIL = re.compile(r"^/affordable-re-rentals/([a-z0-9-]+)/?$")
 
@@ -88,21 +92,27 @@ def parse_detail(url: str, html: str) -> Listing:
     if len(units) == 1 and info.get("unit"):
         units[0].unit_no = info["unit"].upper()
     flat = parse.text(s)
+    paused = bool(re.search(r"applications (for .{1,120}? are )?temporarily paused", flat, re.I | re.S))
     pdf = next(
         (urljoin(BASE, a["href"]) for a in s.find_all("a", href=True) if a["href"].lower().endswith(".pdf")), None
     )
     mail = next((a["href"] for a in s.find_all("a", href=True) if "subject=" in a["href"].lower()), None)
     notes = []
-    if pdf:
+    if paused:
+        notes.append("Applications temporarily paused")
+        if mail:
+            notes.append(f"questions: {mail.removeprefix('mailto:').partition('?')[0]}")
+    elif pdf:
         notes.append(f"Apply: signed paper application {pdf}")
-    if mail:
+    if mail and not paused:
         to, _, q = mail.removeprefix("mailto:").partition("?")
         subject = unquote(q.split("subject=", 1)[1].split("&")[0]) if "subject=" in q else ""
         notes.append(f'email it to {to} with subject "{subject}"')
     m = re.search(r"By mail\n(.+?)\nBy email", flat, re.S)
-    if m:
+    if m and not paused:
         notes.append("or mail to " + " ".join(m.group(1).split()))
-    notes.append("first come, first served; one application per listing")
+    if not paused:
+        notes.append("first come, first served; one application per listing")
     slug = url.rstrip("/").rsplit("/", 1)[-1]
     return Listing(
         source="acj",
@@ -111,7 +121,7 @@ def parse_detail(url: str, html: str) -> Listing:
         url=url,
         address=address,
         borough=parse.borough(address) or parse.borough(info.get("borough")),
-        status="open",
+        status="closed" if paused else "open",
         kind="re-rental",
         units=units,
         senior_only=bool(re.search(r"\bsenior (housing|building|residence)|62 (years|and older)", flat, re.I)),
