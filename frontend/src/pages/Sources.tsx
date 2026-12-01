@@ -37,8 +37,8 @@ export function SourcesPage() {
           <Table.Thead>
             <Table.Tr>
               <Table.Th>Source</Table.Th><Table.Th>Health</Table.Th><Table.Th ta="right">Every</Table.Th><Table.Th ta="right">Last OK</Table.Th>
-              <Table.Th ta="right">Next Run</Table.Th><Table.Th ta="right">Took</Table.Th><Table.Th ta="right">Listings</Table.Th>
-              <Table.Th ta="right">Eligible</Table.Th><Table.Th ta="right">Possible</Table.Th><Table.Th>Ran On (7d)</Table.Th>
+              <Table.Th ta="right">Next run</Table.Th><Table.Th ta="right">Took</Table.Th><Table.Th ta="right">Listings</Table.Th>
+              <Table.Th ta="right">Eligible</Table.Th><Table.Th ta="right">Possible</Table.Th><Table.Th>Ran on (7d)</Table.Th>
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>

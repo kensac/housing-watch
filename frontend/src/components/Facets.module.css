@@ -1,0 +1,127 @@
+/* A filter button: an outlined pill when unset; once set, filled with the value it holds after its name. */
+.facet {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding-inline: 10px 8px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-xl);
+  font-size: var(--mantine-font-size-sm);
+  color: var(--mantine-color-text);
+  background-color: var(--mantine-color-body);
+  white-space: nowrap;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.facet:hover,
+.facet[data-open] {
+  background-color: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+  border-color: light-dark(var(--mantine-color-gray-4), var(--mantine-color-dark-3));
+}
+
+.facet[data-set] {
+  border-color: light-dark(var(--mantine-color-ink-9), var(--mantine-color-dark-1));
+  background-color: light-dark(var(--mantine-color-ink-9), var(--mantine-color-dark-1));
+  color: light-dark(var(--mantine-color-white), var(--mantine-color-dark-9));
+}
+
+.facet[data-set] .name {
+  opacity: 0.7;
+}
+
+.value {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+
+.chevron {
+  flex: none;
+  opacity: 0.6;
+  transition: transform 120ms ease;
+}
+
+.facet[data-open] .chevron {
+  transform: rotate(180deg);
+}
+
+.head {
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+  min-height: 40px;
+}
+
+.clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+  border-radius: var(--mantine-radius-sm);
+  padding: 2px 4px;
+}
+
+.clear:hover {
+  color: var(--mantine-color-text);
+}
+
+/* A value to pick: the whole row is the hit area, its count right-aligned. */
+.option {
+  padding: 6px var(--mantine-spacing-sm);
+  cursor: pointer;
+}
+
+.option:hover {
+  background-color: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+}
+
+.optionBody {
+  align-items: center;
+}
+
+.optionLabel {
+  flex: 1;
+}
+
+.optionLabel label {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-sm);
+  font-size: var(--mantine-font-size-sm);
+  cursor: pointer;
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.step,
+.choice {
+  font-size: var(--mantine-font-size-sm);
+  border-radius: var(--mantine-radius-md);
+  font-variant-numeric: tabular-nums;
+}
+
+.step {
+  padding: 4px 10px;
+  border: 1px solid var(--mantine-color-default-border);
+}
+
+.choice {
+  padding: 7px var(--mantine-spacing-sm);
+  border-radius: 0;
+}
+
+.step:hover,
+.choice:hover {
+  background-color: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+}
+
+.step[data-on],
+.choice[data-on] {
+  font-weight: 600;
+  border-color: var(--mantine-color-text);
+}

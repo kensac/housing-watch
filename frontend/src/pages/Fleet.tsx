@@ -105,10 +105,10 @@ export function FleetPage() {
         </Card>
       </SimpleGrid>
       <Card>
-        <Title order={2} mb="sm">Hosts (From Runs)</Title>
+        <Title order={2} mb="sm">Hosts (from runs)</Title>
         <Table.ScrollContainer minWidth={480}>
           <Table tabularNums fz="sm" verticalSpacing={6} aria-label="Hosts">
-            <Table.Thead><Table.Tr><Table.Th>Host</Table.Th><Table.Th ta="right">Last Run</Table.Th><Table.Th ta="right">Runs 24h</Table.Th><Table.Th ta="right">Failed 24h</Table.Th><Table.Th ta="right">Sources</Table.Th></Table.Tr></Table.Thead>
+            <Table.Thead><Table.Tr><Table.Th>Host</Table.Th><Table.Th ta="right">Last run</Table.Th><Table.Th ta="right">Runs 24h</Table.Th><Table.Th ta="right">Failed 24h</Table.Th><Table.Th ta="right">Sources</Table.Th></Table.Tr></Table.Thead>
             <Table.Tbody>
               {f.hosts.length === 0 && <Empty cols={5}>No source runs recorded yet.</Empty>}
               {f.hosts.map((h) => (
@@ -124,7 +124,7 @@ export function FleetPage() {
       </Card>
       {f.failures.length > 0 && (
         <Card>
-          <Title order={2} mb="sm">Failed Jobs</Title>
+          <Title order={2} mb="sm">Failed jobs</Title>
           <Stack gap="md">
             {f.failures.map((j) => (
               <Stack key={j.id} gap={6}>

@@ -73,7 +73,7 @@ export function TrackerPanel({ x }: { x: Listing }) {
       ) : (
         <Group gap="xs">
           <Text size="sm" c="dimmed">Not in your tracker.</Text>
-          <Button size="xs" disabled={busy} onClick={add}>Add to Tracker</Button>
+          <Button size="xs" disabled={busy} onClick={add}>Add to tracker</Button>
         </Group>
       )}
       <Group gap="xs" align="flex-end">
@@ -81,9 +81,9 @@ export function TrackerPanel({ x }: { x: Listing }) {
           data={rows.map((r) => ({ value: r.row_key, label: `${r.property}${r.stage ? ` · ${r.stage}` : ''}` }))}
           value={null} onChange={(v) => v && link(v)} nothingFoundMessage="No row matches" />
         {x.tracker_row && x.tracker_match !== 'manual' && (
-          <Button size="xs" variant="default" disabled={busy} onClick={() => link(null)}>Not This Row</Button>
+          <Button size="xs" variant="default" disabled={busy} onClick={() => link(null)}>Not this row</Button>
         )}
-        {x.tracker_match === 'manual' && <Button size="xs" variant="default" disabled={busy} onClick={reset}>Use Automatic Match</Button>}
+        {x.tracker_match === 'manual' && <Button size="xs" variant="default" disabled={busy} onClick={reset}>Use automatic match</Button>}
       </Group>
     </Stack>
   )

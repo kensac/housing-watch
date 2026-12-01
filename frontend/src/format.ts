@@ -82,7 +82,6 @@ export function duration(s: number | null | undefined): string {
   return `${integer.format(Math.floor(s / 60))}m${NBSP}${String(Math.floor(s % 60)).padStart(2, '0')}s`
 }
 
-export const VERDICT_COLOR = { eligible: 'green', possible: 'yellow', excluded: 'gray' } as const
 export const STATUS_COLOR: Record<Status, string> = {
   open: 'green', waitlist: 'blue', upcoming: 'cyan', unknown: 'yellow', closed: 'gray', gone: 'red',
 }

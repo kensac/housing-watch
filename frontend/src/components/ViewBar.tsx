@@ -27,7 +27,7 @@ const DeleteViewDoc = graphql(`
 `)
 
 /** The page title, or the open saved view with its actions. Views are only ever created by the user. */
-export function ViewBar({ state, view, modified }: { state: ListState; view: SavedView | null; modified: boolean }) {
+export function ViewBar({ state, view, modified, tools }: { state: ListState; view: SavedView | null; modified: boolean; tools: React.ReactNode }) {
   const page = state.page
   const meta = useMeta().data
   const refresh = useRefreshViews()
@@ -85,14 +85,15 @@ export function ViewBar({ state, view, modified }: { state: ListState; view: Sav
           {modified && <Badge color="orange">Modified</Badge>}
         </Group>
         <Group gap="xs">
-          {view && modified && <Button size="xs" variant="subtle" c="dimmed" onClick={() => go(view)}>Discard Changes</Button>}
+          {tools}
+          {view && modified && <Button size="xs" variant="subtle" c="dimmed" onClick={() => go(view)}>Discard changes</Button>}
           <Button size="xs" variant="default" leftSection={<IconBookmark size={15} aria-hidden />} onClick={() => openName('new')}>
-            {view ? 'Save as New View' : 'Save View'}
+            {view ? 'Save as new view' : 'Save view'}
           </Button>
           {view && modified && (
             <Button size="xs" loading={busy === 'save the changes'}
               onClick={() => run('save the changes', `Saved changes to “${view.name}”`, () => request(ChangeViewDoc, { input: { id: view.id, state: stateInput(state) } }))}>
-              Save Changes
+              Save changes
             </Button>
           )}
           {view && (
@@ -107,20 +108,20 @@ export function ViewBar({ state, view, modified }: { state: ListState; view: Sav
                 <Menu.Item leftSection={view.is_default ? <IconStarOff size={15} aria-hidden /> : <IconStar size={15} aria-hidden />}
                   onClick={() => run('change the default view', view.is_default ? `“${view.name}” no longer opens by default` : `“${view.name}” now opens by default`,
                     () => request(ChangeViewDoc, { input: { id: view.id, is_default: !view.is_default } }))}>
-                  {view.is_default ? 'Stop Opening by Default' : 'Open by Default'}
+                  {view.is_default ? 'Stop opening by default' : 'Open by default'}
                 </Menu.Item>
                 <Menu.Item leftSection={<IconCopy size={15} aria-hidden />}
                   onClick={() => run('duplicate the view', `Duplicated “${view.name}”`, () => request(DuplicateViewDoc, { id: view.id }).then((d) => d.duplicateView.view), go)}>
                   Duplicate
                 </Menu.Item>
                 <Menu.Item leftSection={<IconArrowUp size={15} aria-hidden />}
-                  onClick={() => run('move the view', `Moved “${view.name}” up`, () => request(ChangeViewDoc, { input: { id: view.id, move: 'up' } }))}>Move Up</Menu.Item>
+                  onClick={() => run('move the view', `Moved “${view.name}” up`, () => request(ChangeViewDoc, { input: { id: view.id, move: 'up' } }))}>Move up</Menu.Item>
                 <Menu.Item leftSection={<IconArrowDown size={15} aria-hidden />}
-                  onClick={() => run('move the view', `Moved “${view.name}” down`, () => request(ChangeViewDoc, { input: { id: view.id, move: 'down' } }))}>Move Down</Menu.Item>
+                  onClick={() => run('move the view', `Moved “${view.name}” down`, () => request(ChangeViewDoc, { input: { id: view.id, move: 'down' } }))}>Move down</Menu.Item>
                 <Menu.Divider />
                 <Menu.Item color="red" leftSection={<IconTrash size={15} aria-hidden />} onClick={() => modals.openConfirmModal({
                   title: `Delete “${view.name}”?`, children: 'The view’s filters, sort and columns are removed. Listings are not affected.',
-                  labels: { confirm: 'Delete View', cancel: 'Keep View' }, confirmProps: { color: 'red' }, cancelProps: { variant: 'default' },
+                  labels: { confirm: 'Delete view', cancel: 'Keep view' }, confirmProps: { color: 'red' }, cancelProps: { variant: 'default' },
                   transitionProps: motion,
                   onConfirm: () => run('delete the view', `Deleted “${view.name}”`, () => request(DeleteViewDoc, { id: view.id }), () => navigate(stateUrl(viewState(view), meta))),
                 })}>Delete…</Menu.Item>
@@ -130,7 +131,7 @@ export function ViewBar({ state, view, modified }: { state: ListState; view: Sav
         </Group>
       </Group>
       {view?.warnings.map((w) => <Alert key={w} color="orange" variant="light" icon={<IconAlertTriangle size={16} aria-hidden />}>{w}</Alert>)}
-      <Modal opened={naming !== null} onClose={() => setNaming(null)} title={naming === 'new' ? 'Save View' : 'Rename View'} transitionProps={motion}>
+      <Modal opened={naming !== null} onClose={() => setNaming(null)} title={naming === 'new' ? 'Save view' : 'Rename view'} transitionProps={motion}>
         <form onSubmit={(e) => { e.preventDefault(); submit() }}>
           <Stack>
             <TextInput label="Name" name="view-name" autoComplete="off" placeholder="e.g. Brooklyn studios under $1,500…" value={name}
@@ -138,7 +139,7 @@ export function ViewBar({ state, view, modified }: { state: ListState; view: Sav
             {naming === 'new' && <Checkbox label={`Open by default on ${TITLES[page]}`} checked={isDefault} onChange={(e) => setDefault(e.currentTarget.checked)} />}
             <Group justify="flex-end" gap="xs">
               <Button variant="default" onClick={() => setNaming(null)}>Cancel</Button>
-              <Button type="submit" loading={busy === 'save the view'}>{naming === 'new' ? 'Save View' : 'Rename View'}</Button>
+              <Button type="submit" loading={busy === 'save the view'}>{naming === 'new' ? 'Save view' : 'Rename view'}</Button>
             </Group>
           </Stack>
         </form>

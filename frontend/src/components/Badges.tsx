@@ -1,7 +1,7 @@
 import { Badge, Group, Text, Tooltip } from '@mantine/core'
 
 import { SIZE, STAGE_GROUP, type EventType, type Size, type StageGroup, type Status, type Verdict } from '../api'
-import { EVENT_COLOR, STATUS_COLOR, stageAge, VERDICT_COLOR, when } from '../format'
+import { EVENT_COLOR, STATUS_COLOR, stageAge, when } from '../format'
 import { useMotion } from '../hooks'
 import classes from './Badges.module.css'
 
@@ -11,20 +11,19 @@ const whole = { minWidth: 'max-content' }
 // enum values arrive lowercase ("eligible", "page_changed"); shown in sentence case
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
+/** The verdict as coloured text: on every row of a list, a filled chip per row would drown out what differs. */
 export function VerdictBadge({ v, why }: { v: Verdict | null; why?: string }) {
   const motion = useMotion()
   if (!v) return null
   return (
-    <Tooltip label={why} disabled={!why} withinPortal transitionProps={motion}>
-      <Badge color={VERDICT_COLOR[v]} style={whole}>{cap(v)}</Badge>
+    <Tooltip label={why} disabled={!why} withinPortal transitionProps={motion} multiline maw={360}>
+      <span className={classes.verdict} data-verdict={v} style={whole}>{cap(v)}</span>
     </Tooltip>
   )
 }
 
 /** A unit size: "Studio", "1BR". */
-export const SizeBadge = ({ s }: { s: Size }) => (
-  <Badge variant="default" c="dimmed" style={whole}>{SIZE[s]}</Badge>
-)
+export const SizeBadge = ({ s }: { s: Size }) => <span className={classes.size} style={whole}>{SIZE[s]}</span>
 
 /** A coloured dot: a status that reads at a glance without a filled chip. */
 export const Dot = ({ color }: { color: string }) => (

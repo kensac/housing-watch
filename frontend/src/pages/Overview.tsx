@@ -1,4 +1,4 @@
-import { Alert, Anchor, Card, Code, Group, SimpleGrid, Stack, Table, Text, Title } from '@mantine/core'
+import { Anchor, Card, Code, Group, SimpleGrid, Stack, Table, Text, Title } from '@mantine/core'
 import { IconAlertTriangle } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -24,7 +24,7 @@ const OverviewDoc = graphql(`
   }
 `)
 
-function Stat({ label, value, hint, to }: { label: string; value: number; hint?: string; to?: string }) {
+function Stat({ label, value, hint, to, lead }: { label: string; value: number; hint?: string; to?: string; lead?: boolean }) {
   const body = (
     <>
       <Text size="xs" c="dimmed">{label}</Text>
@@ -32,7 +32,9 @@ function Stat({ label, value, hint, to }: { label: string; value: number; hint?:
       {hint && <Text size="xs" c="dimmed" lineClamp={1}>{hint}</Text>}
     </>
   )
-  return to ? <Link to={to} className={classes.stat}>{body}</Link> : <div className={classes.stat}>{body}</div>
+  return to
+    ? <Link to={to} className={classes.stat} data-lead={lead || undefined}>{body}</Link>
+    : <div className={classes.stat} data-lead={lead || undefined}>{body}</div>
 }
 
 const openSearch = (key: string) => `?${new URLSearchParams({ open: key })}`
@@ -58,14 +60,17 @@ export function OverviewPage() {
         {' · '}{num(o.total)} listings from {num(o.n_sources)} sources
       </>} />
       {o.failing.length > 0 && (
-        <Alert color="red" variant="light" icon={<IconAlertTriangle size={16} aria-hidden />}
-          title={`${o.failing.length} source${o.failing.length > 1 ? 's' : ''} failing`}>
-          <span translate="no">{o.failing.join(', ')}</span>. Listings from {o.failing.length > 1 ? 'these sources' : 'this source'} may be out of date.{' '}
-          <Anchor component={Link} to="/sources" size="sm">See errors on Sources</Anchor>
-        </Alert>
+        <div className={classes.notice} role="status">
+          <IconAlertTriangle size={15} aria-hidden style={{ flex: 'none' }} />
+          <span>
+            <b>{o.failing.length} source{o.failing.length > 1 ? 's' : ''} failing</b>{' '}(<span translate="no">{o.failing.join(', ')}</span>);
+            {' '}{o.failing.length > 1 ? 'their' : 'its'} listings may be out of date.
+          </span>
+          <Anchor component={Link} to="/sources" size="sm" ml="auto">See errors</Anchor>
+        </div>
       )}
       <div className={classes.stats}>
-        <Stat label="Eligible & open" value={o.eligible_open} hint={`${num(o.eligible_live)} incl. waitlist / upcoming`}
+        <Stat lead label="Eligible & open" value={o.eligible_open} hint={`${num(o.eligible_live)} incl. waitlist / upcoming`}
           to={eligibleOpen} />
         <Stat label="New in 24h" value={o.new_24h} hint={`${num(o.new_7d)} in 7 days${o.baseline_24h ? ` · ${num(o.baseline_24h)} first-run` : ''}`} />
         <Stat label="Changed in 24h" value={o.changed_24h} hint={`${num(o.changed_7d)} in 7 days`} />
@@ -78,7 +83,7 @@ export function OverviewPage() {
       <SimpleGrid cols={{ base: 1, lg: 2 }} spacing="md">
         <Card>
           <Group justify="space-between" mb="sm">
-            <Title order={2}>Eligible Now</Title>
+            <Title order={2}>Eligible now</Title>
             {o.eligible_open > o.eligible_now.length && (
               <Anchor component={Link} to={eligibleOpen} size="sm">All {num(o.eligible_open)}</Anchor>
             )}
@@ -110,7 +115,7 @@ export function OverviewPage() {
         </Card>
         <Card>
           <Group justify="space-between" mb="sm">
-            <Title order={2}>Recent Events</Title>
+            <Title order={2}>Recent events</Title>
             <Anchor component={Link} to="/events" size="sm">All events</Anchor>
           </Group>
           {o.recent.length ? (
@@ -138,7 +143,7 @@ export function OverviewPage() {
 
       <SimpleGrid cols={{ base: 1, lg: 2 }} spacing="md">
         <Card>
-          <Title order={2} mb="sm">Listings by Verdict and Status</Title>
+          <Title order={2} mb="sm">Listings by verdict and status</Title>
           <Table.ScrollContainer minWidth={360}>
             <Table tabularNums fz="sm" verticalSpacing={6} aria-label="Listings by verdict and status">
               <Table.Thead>
@@ -162,7 +167,7 @@ export function OverviewPage() {
         </Card>
         <Card>
           <Group justify="space-between" mb="sm">
-            <Title order={2}>Next Digest</Title>
+            <Title order={2}>Next digest</Title>
             <Text size="xs" c="dimmed" title={when(o.last_digest)}>
               {[o.digest && `${num(o.digest.events)} events`, `last sent ${ago(o.last_digest)}`].filter(Boolean).join(' · ')}
             </Text>

@@ -45,7 +45,7 @@ export function NotesEditor({ row }: { row: TrackerRow }) {
       <Textarea size="xs" label="Notes" autosize minRows={2} maxRows={8} value={text} onChange={(e) => setText(e.currentTarget.value)} />
       {changed && (
         <Group gap="xs">
-          <Button size="xs" disabled={busy} onClick={() => write({ notes: text }, 'Notes saved')}>Save Notes</Button>
+          <Button size="xs" disabled={busy} onClick={() => write({ notes: text }, 'Notes saved')}>Save notes</Button>
           <Button size="xs" variant="default" disabled={busy} onClick={() => setText(row.notes ?? '')}>Cancel</Button>
         </Group>
       )}

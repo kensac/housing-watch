@@ -32,9 +32,26 @@ a.stat:hover {
 
 .value {
   margin: 2px 0;
-  font-size: 22px;
+  font-size: 26px;
   font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
+}
+
+/* The number the page is for: what you could apply to now. */
+.stat[data-lead] .value {
+  color: light-dark(var(--mantine-color-green-8), var(--mantine-color-green-4));
+}
+
+/* A failing source: one quiet line above the numbers, not a banner. */
+.notice {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  padding: 8px var(--mantine-spacing-sm);
+  border: 1px solid light-dark(var(--mantine-color-red-2), var(--mantine-color-red-9));
+  border-radius: var(--mantine-radius-lg);
+  font-size: var(--mantine-font-size-sm);
+  color: light-dark(var(--mantine-color-red-9), var(--mantine-color-red-3));
 }

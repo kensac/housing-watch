@@ -1,10 +1,11 @@
 import { Button, Pill, Popover, UnstyledButton } from '@mantine/core'
-import { IconFilterPlus } from '@tabler/icons-react'
+import { IconAdjustmentsHorizontal } from '@tabler/icons-react'
 import { useState } from 'react'
 
 import type { Chip, Page } from '../api'
 import { getCond, setCond } from '../filters'
 import { useMeta, useMotion } from '../hooks'
+import { facetOwns } from '../facets'
 import classes from './FilterBar.module.css'
 import { FilterEditor, type Condition } from './FilterEditor'
 
@@ -16,14 +17,15 @@ interface Props {
   onChange: (filter: unknown) => void
 }
 
-/** The filter's conditions as chips (click one to edit it, × to remove it) plus "Add Filter", laid out inline in the
- * toolbar; every change is in the URL, so the browser's Back undoes it. */
+/** "More filters" for any field and operator, the conditions the page's filter buttons do not show as chips (click
+ * one to edit it, × to remove it), and "Clear all"; every change is in the URL, so the browser's Back undoes it. */
 export function FilterBar({ page, filter, chips, q, onChange }: Props) {
   const fields = useMeta().data?.pages[page].fields ?? []
   const [editing, setEditing] = useState<string | null>(null) // a chip's key, or 'new'
   const motion = useMotion()
   const close = () => setEditing(null)
-  const conds = chips.flatMap((c) => {
+  // conditions a filter button shows are left to it; the rest are chips
+  const conds = chips.filter((c) => !facetOwns(page, c.field, c.op)).flatMap((c) => {
     const field = fields.find((f) => f.name === c.field)
     return field ? [{ chip: c, cond: { field, op: c.op, value: getCond(filter, field.path, c.op) }, key: `${c.field}.${c.op}` }] : []
   })
@@ -33,9 +35,9 @@ export function FilterBar({ page, filter, chips, q, onChange }: Props) {
     <>
       <Popover opened={editing === 'new'} onChange={(o) => !o && close()} position="bottom-start" trapFocus returnFocus transitionProps={motion}>
         <Popover.Target>
-          <Button variant="default" size="xs" leftSection={<IconFilterPlus size={15} aria-hidden />}
+          <Button variant="subtle" color="gray" size="xs" radius="xl" leftSection={<IconAdjustmentsHorizontal size={15} aria-hidden />}
             onClick={() => setEditing(editing === 'new' ? null : 'new')} aria-haspopup="dialog" aria-expanded={editing === 'new'}>
-            Add Filter
+            More filters
           </Button>
         </Popover.Target>
         <Popover.Dropdown aria-label="Add a filter">
@@ -64,7 +66,7 @@ export function FilterBar({ page, filter, chips, q, onChange }: Props) {
           </Popover.Dropdown>
         </Popover>
       ))}
-      {chips.length > 0 && <Button variant="subtle" size="xs" c="dimmed" onClick={() => onChange({})}>Clear Filters</Button>}
+      {chips.length > 0 && <Button variant="subtle" color="gray" size="xs" radius="xl" c="dimmed" onClick={() => onChange({})}>Clear all</Button>}
     </>
   )
 }
