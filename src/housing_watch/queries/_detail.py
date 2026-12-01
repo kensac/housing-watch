@@ -67,7 +67,7 @@ def listing_detail(engine: Engine, key: str, p: Profile = PROFILE) -> ListingDet
                 u.set_aside,
                 u.available,
                 list(u.bands),
-                *unit_verdict(u, p),
+                *unit_verdict(u, p, lst.source),
                 u.chart_year,
             )
             for u in lst.units

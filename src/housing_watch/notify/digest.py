@@ -40,7 +40,7 @@ SECTIONS = {  # the email's sections, in order
 def _units(lst: Listing, p: Profile) -> list[str]:
     out = []
     for unit in lst.units:
-        v, why = unit_verdict(unit, p)
+        v, why = unit_verdict(unit, p, lst.source)
         band = next((b for b in unit.bands if b.household == p.household), None)
         inc = f"${band.income_min or 0:,}-${band.income_max or 0:,}" if band else f"no {p.household}-person band"
         rent = f"${unit.rent:,.0f}" if unit.rent else "rent ?"
