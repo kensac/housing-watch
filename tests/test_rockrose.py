@@ -70,8 +70,8 @@ def test_fetch(offline):
     assert cove.units[1].bands == [Band(1, None, 154440), Band(2, None, 176410), Band(3, None, 198510)]
     assert [b.income_max for b in cove.units[2].bands] == [176410, 198510, 220480, 238160]
     assert "covererental@housingpartnership.com" in cove.notes and "Attachment-G-1.pdf" in cove.notes
-    # minimum income is "TBD": possible, not eligible, and the notes say why
-    assert listing_verdict(cove).verdict == "possible"
+    # minimum income is "TBD", but the maxima are the 130% caps and $150,000 is under them; the notes say why
+    assert listing_verdict(cove).verdict == "eligible"
     assert "minimum incomes are not published (charts say TBD)" in cove.notes
 
     lyra = by["lyra-waiting-list"]
@@ -84,9 +84,9 @@ def test_fetch(offline):
         ("2br", 130),
     ]
     assert unit_verdict(lyra.units[0]) == ("excluded", "over income (max $83,160)")
-    assert unit_verdict(lyra.units[3])[0] == "possible"
+    assert unit_verdict(lyra.units[3], source="rockrose") == ("eligible", "under max $154,440, no minimum published")
     assert "lyrarerental@housingpartnership.com" in lyra.notes
-    assert listing_verdict(lyra).verdict == "possible"
+    assert listing_verdict(lyra).verdict == "eligible"
 
     hayden, tribeca = by["hayden"], by["tribeca-pointe"]
     assert hayden.units[0].ami == 60 and tribeca.units[0].ami == 40

@@ -9,7 +9,7 @@ from housing_watch.orm import EventRow
 
 
 def L(units, **kw):
-    return Listing(source="t", ext_id=kw.pop("ext_id", "a"), title="T", url="u", units=units, **kw)
+    return Listing(source=kw.pop("source", "t"), ext_id=kw.pop("ext_id", "a"), title="T", url="u", units=units, **kw)
 
 
 def test_unit_verdicts():
@@ -22,6 +22,27 @@ def test_unit_verdicts():
     assert unit_verdict(Unit("studio", 2600, 130))[0] == POSSIBLE  # no table: keep
     assert unit_verdict(Unit("unknown"))[0] == POSSIBLE
     assert unit_verdict(Unit("1br", 3478, 165, set_aside="mobility", bands=[Band(1, 1, 196020)]))[0] == EXCLUDED
+
+
+def test_unpublished_minimum():
+    hp = "housing_partnership"
+    cap = Unit("studio", None, 130, bands=[Band(1, None, 154440)])
+    # the max is exactly the 130% cap for 1 person: only the minimum is unknown, and $150,000 is under the cap
+    assert unit_verdict(cap, source=hp) == (ELIGIBLE, "under max $154,440, no minimum published")
+    # elsewhere a lone max may be an upper bound across tiers (Sanel): still incomplete
+    assert unit_verdict(cap) == (POSSIBLE, "income range incomplete")
+    assert unit_verdict(cap, source="sanel")[0] == POSSIBLE
+    assert listing_verdict(L([cap], source="rockrose", borough="Queens")).verdict == ELIGIBLE
+    # a 2025-chart cap: the 2026 cap at the same AMI % decides
+    assert unit_verdict(Unit("studio", None, 130, bands=[Band(1, None, 147420)], chart_year=2025), source=hp) == (
+        ELIGIBLE,
+        "eligible on 2026 limits (ad prints 2025 limits: max $147,420), no minimum published",
+    )
+    # no AMI %, or a max that is not the tier's cap: no proof the max is a cap
+    assert unit_verdict(Unit("studio", None, None, bands=[Band(1, None, 154440)]), source=hp)[0] == POSSIBLE
+    assert unit_verdict(Unit("studio", None, 130, bands=[Band(1, None, 160000)]), source=hp)[0] == POSSIBLE
+    # a lone maximum still cannot rescue an income over it
+    assert unit_verdict(Unit("studio", None, 120, bands=[Band(1, None, 142560)]), source=hp)[0] == EXCLUDED
 
 
 def test_listing_verdicts():

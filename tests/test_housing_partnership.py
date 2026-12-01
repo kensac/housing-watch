@@ -57,7 +57,8 @@ def test_lyra_waitlist_130_tier():
     assert bands(by[("studio", 130)])[0] == (1, None, 154440)
     assert bands(by[("1br", 130)])[0] == (1, None, 154440)
     v = listing_verdict(lst)
-    assert v.verdict == "possible"  # 130% max fits; no minimum printed
+    assert v.verdict == "eligible"  # the 130% max is the HUD cap and fits; no minimum printed
+    assert {(u.size, u.ami): r for u, _, r in v.units}[("studio", 130)] == "under max $154,440, no minimum published"
     assert "HP publishes no minimum" in lst.notes
     # the page's own "No vacancies" banner wins even if the index card said active
     assert page("lyra", active=True).status == "waitlist"

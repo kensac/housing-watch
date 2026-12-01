@@ -37,6 +37,11 @@ class Profile:
 PROFILE = Profile()
 
 
+# Sources whose income tables are per AMI tier and print each tier's HUD cap, but no minimum ("TBD" or
+# blank). A lone maximum there is the tier's cap, so an income under it leaves only the minimum unknown.
+CAP_ONLY_SOURCES = frozenset({"housing_partnership", "rockrose"})
+
+
 @dataclass
 class Judgement:
     verdict: Verdict
@@ -44,7 +49,7 @@ class Judgement:
     units: list[tuple[Unit, Verdict, str]] = field(default_factory=list)  # (unit, verdict, reason)
 
 
-def unit_verdict(u: Unit, p: Profile = PROFILE) -> tuple[Verdict, str]:
+def unit_verdict(u: Unit, p: Profile = PROFILE, source: str | None = None) -> tuple[Verdict, str]:
     if u.available is False:
         return EXCLUDED, "unit marked rented/closed"
     if u.set_aside:
@@ -76,6 +81,15 @@ def unit_verdict(u: Unit, p: Profile = PROFILE) -> tuple[Verdict, str]:
         return EXCLUDED, f"under income (min ${lo:,})"
     if u.size == "unknown":
         return POSSIBLE, "income fits" + (f" {old}" if old else "") + ", size unknown"
+    if (
+        source in CAP_ONLY_SOURCES
+        and lo is None
+        and hi is not None
+        and u.ami
+        and ami.cap(u.ami, p.household, u.chart_year or ami.CURRENT_YEAR) == hi
+    ):
+        # the max is this tier's HUD cap; the minimum is the only unknown, and it can only rule out a low income
+        return ELIGIBLE, (f"eligible {old}" if old else f"under max ${hi:,}") + ", no minimum published"
     if hi is None or lo is None:
         return POSSIBLE, "income range incomplete" + (f", fits {old}" if old else "")
     if old:
@@ -97,7 +111,7 @@ def listing_verdict(lst: Listing, p: Profile = PROFILE) -> Judgement:
             return Judgement(EXCLUDED, "upcoming, details not published yet" if lst.status == "upcoming"
                            else "not offered for application (the source shows no status)")  # fmt: skip
         return Judgement(POSSIBLE, "no unit details published")
-    judged = [(u, *unit_verdict(u, p)) for u in lst.units]
+    judged = [(u, *unit_verdict(u, p, lst.source)) for u in lst.units]
     if lst.status == "unknown":
         return Judgement(EXCLUDED, "not offered for application (the source shows no status)", judged)
     if any(v == ELIGIBLE for _, v, _ in judged):
