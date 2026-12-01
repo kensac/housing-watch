@@ -32,6 +32,7 @@ type Documents = {
     "\n  mutation UnlinkTracker($listing_key: ID!) {\n    unlinkTracker(input: { listing_key: $listing_key }) { listing_key row_key }\n  }\n": typeof types.UnlinkTrackerDocument,
     "\n  query Listing($key: ID!) {\n    listing(key: $key) {\n      summary { ...ListingFields } notes ext_id last_seen household pdfs\n      units { size unit_no rent ami set_aside available bands { household income_min income_max } verdict reason chart_year }\n      events { ...EventFields }\n    }\n  }\n": typeof types.ListingDocument,
     "\n  query ListingApplications($key: ID!) {\n    listingApplications(key: $key) { ready pdfs { n url form error } }\n  }\n": typeof types.ListingApplicationsDocument,
+    "\n  query MapPoints($filter: ListingFilterInput, $q: String! = \"\", $first: Int!, $after: String) {\n    listings(filter: $filter, q: $q, first: $first, after: $after) {\n      edges { node { key title address lat lon verdict rent_min rent_max } }\n      page_info { has_next_page end_cursor }\n      total\n    }\n  }\n": typeof types.MapPointsDocument,
     "\n  mutation CreateView($input: CreateViewInput!) { createView(input: $input) { view { ...ViewFields } } }\n": typeof types.CreateViewDocument,
     "\n  mutation ChangeView($input: ChangeViewInput!) { changeView(input: $input) { view { ...ViewFields } } }\n": typeof types.ChangeViewDocument,
     "\n  mutation DuplicateView($id: ID!) { duplicateView(input: { id: $id }) { view { ...ViewFields } } }\n": typeof types.DuplicateViewDocument,
@@ -61,6 +62,7 @@ const documents: Documents = {
     "\n  mutation UnlinkTracker($listing_key: ID!) {\n    unlinkTracker(input: { listing_key: $listing_key }) { listing_key row_key }\n  }\n": types.UnlinkTrackerDocument,
     "\n  query Listing($key: ID!) {\n    listing(key: $key) {\n      summary { ...ListingFields } notes ext_id last_seen household pdfs\n      units { size unit_no rent ami set_aside available bands { household income_min income_max } verdict reason chart_year }\n      events { ...EventFields }\n    }\n  }\n": types.ListingDocument,
     "\n  query ListingApplications($key: ID!) {\n    listingApplications(key: $key) { ready pdfs { n url form error } }\n  }\n": types.ListingApplicationsDocument,
+    "\n  query MapPoints($filter: ListingFilterInput, $q: String! = \"\", $first: Int!, $after: String) {\n    listings(filter: $filter, q: $q, first: $first, after: $after) {\n      edges { node { key title address lat lon verdict rent_min rent_max } }\n      page_info { has_next_page end_cursor }\n      total\n    }\n  }\n": types.MapPointsDocument,
     "\n  mutation CreateView($input: CreateViewInput!) { createView(input: $input) { view { ...ViewFields } } }\n": types.CreateViewDocument,
     "\n  mutation ChangeView($input: ChangeViewInput!) { changeView(input: $input) { view { ...ViewFields } } }\n": types.ChangeViewDocument,
     "\n  mutation DuplicateView($id: ID!) { duplicateView(input: { id: $id }) { view { ...ViewFields } } }\n": types.DuplicateViewDocument,
@@ -158,6 +160,10 @@ export function graphql(source: "\n  query Listing($key: ID!) {\n    listing(key
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  query ListingApplications($key: ID!) {\n    listingApplications(key: $key) { ready pdfs { n url form error } }\n  }\n"): (typeof documents)["\n  query ListingApplications($key: ID!) {\n    listingApplications(key: $key) { ready pdfs { n url form error } }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query MapPoints($filter: ListingFilterInput, $q: String! = \"\", $first: Int!, $after: String) {\n    listings(filter: $filter, q: $q, first: $first, after: $after) {\n      edges { node { key title address lat lon verdict rent_min rent_max } }\n      page_info { has_next_page end_cursor }\n      total\n    }\n  }\n"): (typeof documents)["\n  query MapPoints($filter: ListingFilterInput, $q: String! = \"\", $first: Int!, $after: String) {\n    listings(filter: $filter, q: $q, first: $first, after: $after) {\n      edges { node { key title address lat lon verdict rent_min rent_max } }\n      page_info { has_next_page end_cursor }\n      total\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

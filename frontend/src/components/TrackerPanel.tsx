@@ -1,9 +1,9 @@
-import { Button, Group, Select, Stack, Text, Timeline } from '@mantine/core'
+import { Anchor, Button, Group, Select, Stack, Text, Timeline } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useState } from 'react'
 
 import { AddTrackerRowDoc, errorMessage, LinkTrackerDoc, request, STAGE_GROUP, UnlinkTrackerDoc, type Listing, type StageStep } from '../api'
-import { when } from '../format'
+import { stageAge, when } from '../format'
 import { useTracker, useTrackerRefresh } from '../hooks'
 import { ApplicationBadge } from './Badges'
 import { NotesEditor, StageSelect } from './TrackerEdit'
@@ -53,22 +53,25 @@ export function TrackerPanel({ x }: { x: Listing }) {
   const add = () => run(() => request(AddTrackerRowDoc, { listing_key: x.key, status: 'To Apply' }), 'Added to the tracker')
   const rows = tracker.data?.rows ?? []
   const row = rows.find((r) => r.property === x.tracker_row)
+  const [relinking, setRelinking] = useState(false)
+  const age = x.application_group !== 'done' ? stageAge(x.application_since, x.application_since_baseline) : null
   return (
     <Stack gap="sm">
       {x.tracker_row ? (
         <>
-          <Group gap="xs">
-            <Text size="sm" fw={500}>{x.tracker_row}</Text>
-            <ApplicationBadge s={x.application} group={x.application_group} since={x.application_since} baseline={x.application_since_baseline} />
-            <Text size="xs" c="dimmed">{[x.application_group && STAGE_GROUP[x.application_group], HOW[x.tracker_match ?? '']].filter(Boolean).join(' · ')}</Text>
-          </Group>
+          <Text size="xs" c="dimmed">
+            Tracker row <Text span inherit fw={500} c="var(--mantine-color-text)">{x.tracker_row}</Text>, {HOW[x.tracker_match ?? ''] ?? 'matched'}
+          </Text>
           {row ? (
             <>
-              <StageSelect row={row} label="Stage" />
+              <Group gap="sm" align="center">
+                <StageSelect row={row} />
+                <Text size="sm" c="dimmed">{[age, x.application_group && STAGE_GROUP[x.application_group]].filter(Boolean).join(' · ')}</Text>
+              </Group>
               <NotesEditor key={`${row.row_key}:${row.notes ?? ''}`} row={row} />
+              {row.events.length > 1 && <StageTimeline steps={row.events} />}
             </>
           ) : x.application_notes && <Text size="sm" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{x.application_notes}</Text>}
-          {row && row.events.length > 0 && <StageTimeline steps={row.events} />}
         </>
       ) : (
         <Group gap="xs">
@@ -76,15 +79,20 @@ export function TrackerPanel({ x }: { x: Listing }) {
           <Button size="xs" disabled={busy} onClick={add}>Add to tracker</Button>
         </Group>
       )}
-      <Group gap="xs" align="flex-end">
-        <Select size="xs" w={300} label={x.tracker_row ? 'Link to a different row' : 'Link to a tracker row'} placeholder="Pick a row" searchable disabled={busy || !rows.length}
-          data={rows.map((r) => ({ value: r.row_key, label: `${r.property}${r.stage ? ` · ${r.stage}` : ''}` }))}
-          value={null} onChange={(v) => v && link(v)} nothingFoundMessage="No row matches" />
-        {x.tracker_row && x.tracker_match !== 'manual' && (
-          <Button size="xs" variant="default" disabled={busy} onClick={() => link(null)}>Not this row</Button>
-        )}
-        {x.tracker_match === 'manual' && <Button size="xs" variant="default" disabled={busy} onClick={reset}>Use automatic match</Button>}
-      </Group>
+      {x.tracker_row && !relinking ? (
+        <Anchor component="button" type="button" size="xs" c="dimmed" ta="left" onClick={() => setRelinking(true)}>Change the linked row</Anchor>
+      ) : (
+        <Group gap="xs" align="flex-end">
+          <Select size="xs" w={300} label={x.tracker_row ? 'Link to a different row' : 'Or link an existing row'} placeholder="Pick a row" searchable
+            disabled={busy || !rows.length}
+            data={rows.map((r) => ({ value: r.row_key, label: `${r.property}${r.stage ? ` · ${r.stage}` : ''}` }))}
+            value={null} onChange={(v) => v && link(v)} nothingFoundMessage="No row matches" />
+          {x.tracker_row && x.tracker_match !== 'manual' && (
+            <Button size="xs" variant="default" disabled={busy} onClick={() => link(null)}>Not this row</Button>
+          )}
+          {x.tracker_match === 'manual' && <Button size="xs" variant="default" disabled={busy} onClick={reset}>Use automatic match</Button>}
+        </Group>
+      )}
     </Stack>
   )
 }

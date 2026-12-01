@@ -1,6 +1,6 @@
-import { AppShell, Burger, Button, Group, NavLink, ScrollArea, Stack } from '@mantine/core'
+import { AppShell, Burger, Button, Group, NavLink, ScrollArea, SegmentedControl, Stack, Tooltip, useMantineColorScheme, type MantineColorScheme } from '@mantine/core'
 import { useDisclosure, useReducedMotion } from '@mantine/hooks'
-import { IconBuilding, IconDoor, IconHome, IconList, IconServer, IconTimeline, IconChecklist } from '@tabler/icons-react'
+import { IconBuilding, IconDeviceDesktop, IconMoon, IconSun, IconDoor, IconHome, IconList, IconServer, IconTimeline, IconChecklist } from '@tabler/icons-react'
 import { useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 
@@ -73,6 +73,24 @@ const Brand = () => (
   </Link>
 )
 
+const SCHEMES: { value: MantineColorScheme; label: string; icon: React.ReactNode }[] = [
+  { value: 'light', label: 'Light', icon: <IconSun size={14} aria-hidden /> },
+  { value: 'dark', label: 'Dark', icon: <IconMoon size={14} aria-hidden /> },
+  { value: 'auto', label: 'Match the system', icon: <IconDeviceDesktop size={14} aria-hidden /> },
+]
+
+/** Light, dark, or whatever the system uses; remembered in this browser. */
+function SchemeSwitch() {
+  const { colorScheme, setColorScheme } = useMantineColorScheme()
+  return (
+    <SegmentedControl size="xs" fullWidth value={colorScheme} onChange={(v) => setColorScheme(v as MantineColorScheme)} aria-label="Colour scheme"
+      data={SCHEMES.map((s) => ({
+        value: s.value,
+        label: <Tooltip label={s.label} withinPortal><span className={classes.scheme} aria-label={s.label}>{s.icon}</span></Tooltip>,
+      }))} />
+  )
+}
+
 /** "Skip to content": hidden until a keyboard user tabs onto it. */
 function SkipLink() {
   const [shown, setShown] = useState(false)
@@ -106,6 +124,7 @@ export function App() {
       <AppShell.Navbar className={classes.navbar} p="xs" id="app-nav" aria-label="Pages and saved views">
         <AppShell.Section visibleFrom="sm" mb="xs"><Brand /></AppShell.Section>
         <AppShell.Section grow component={ScrollArea}><Nav onNavigate={close} /></AppShell.Section>
+        <AppShell.Section pt="xs"><SchemeSwitch /></AppShell.Section>
       </AppShell.Navbar>
       <AppShell.Main id="main" tabIndex={-1}>
         <Routes>

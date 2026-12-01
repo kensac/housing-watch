@@ -1,6 +1,6 @@
 import { ActionIcon, Button, Checkbox, Group, Popover, Select, Stack, Text, TextInput } from '@mantine/core'
 import { useDebouncedCallback } from '@mantine/hooks'
-import { IconColumns, IconSearch, IconSortAscending, IconSortDescending } from '@tabler/icons-react'
+import { IconColumns, IconMap, IconSearch, IconSortAscending, IconSortDescending } from '@tabler/icons-react'
 import { useState } from 'react'
 
 import type { Page } from '../api'
@@ -21,7 +21,7 @@ export function SearchInput({ page, q: current, set }: { page: Page; q: string; 
 }
 
 /** The sort's first field and its direction (later fields only break ties), and the visible columns. */
-export function Toolbar({ state, set }: { state: ListState; set: SetState }) {
+export function Toolbar({ state, set, map }: { state: ListState; set: SetState; map?: boolean /* unset: the page has no map */ }) {
   const meta = useMeta().data!
   const motion = useMotion()
   const pm = state.page === 'events' ? meta.pages.events : meta.pages[state.page]
@@ -43,6 +43,12 @@ export function Toolbar({ state, set }: { state: ListState; set: SetState }) {
             <Direction size={16} aria-hidden />
           </ActionIcon>
         </Group>
+      )}
+      {map !== undefined && (
+        <Button size="xs" variant={map ? 'filled' : 'default'} leftSection={<IconMap size={15} aria-hidden />} aria-pressed={map}
+          onClick={() => set({ map: !map })}>
+          Map
+        </Button>
       )}
       <Popover position="bottom-end" trapFocus withinPortal transitionProps={motion}>
         <Popover.Target>

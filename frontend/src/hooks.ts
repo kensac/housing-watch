@@ -30,7 +30,7 @@ export function useTitle(title: string | undefined) {
   useDocumentTitle(title ? `${title} · housing-watch` : 'housing-watch')
 }
 
-export type SetState = (patch: Patch & { open?: string | null }, replace?: boolean) => void
+export type SetState = (patch: Patch & { open?: string | null; map?: boolean }, replace?: boolean) => void
 
 /** The list state a page shows, all of it in the URL: filter, search, sort, columns, saved view, open row.
  * `state` is null until the page's registry (meta) has loaded: it is what the URL is checked against. */
@@ -43,25 +43,28 @@ export function useListState(page: Page) {
   const viewParam = params.get('view')
   const view = views?.find((v) => v.id === viewParam && v.page === page) ?? null
   const open = params.get('open')
+  const map = params.get('map') === '1' // the map beside the list, on or off: a view of the list, not of its state
 
   const set: SetState = useCallback((patch, replace = false) => {
     const cur: Patch = state ? { ...state } : {}
     const p = stateParams(page, { ...cur, ...patch }, meta)
     if (viewParam) p.set('view', viewParam)
+    if (patch.map ?? map) p.set('map', '1')
     const o = 'open' in patch ? patch.open : open
     if (o) p.set('open', o)
     setParams(p, { replace })
-  }, [state, page, meta, viewParam, open, setParams])
+  }, [state, page, meta, viewParam, map, open, setParams])
 
   // the list's own query, without `open`: stable while the drawer opens and closes, so rows can skip re-rendering
   const base = useMemo(() => {
     const p = state ? stateParams(page, state, meta) : new URLSearchParams()
     if (viewParam) p.set('view', viewParam)
+    if (map) p.set('map', '1')
     return p.toString()
-  }, [page, state, meta, viewParam])
+  }, [page, state, meta, viewParam, map])
 
   return {
-    state, view, open, set, base, ready: Boolean(meta && views && state),
+    state, view, open, map, set, base, ready: Boolean(meta && views && state),
     unreadable: Boolean(parsed?.unreadable),
     modified: Boolean(view && state && !sameState(state, viewState(view), meta)),
     bare: [...params.keys()].length === 0,

@@ -68,3 +68,10 @@
   font-variant-numeric: tabular-nums;
   color: var(--mantine-color-dimmed);
 }
+
+.scheme {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 16px;
+}
