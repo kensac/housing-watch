@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import asdict, dataclass, field
 from typing import Literal, get_args
 
@@ -73,8 +74,18 @@ class Listing:
     notes: str | None = None  # free text kept for the digest (e.g. how to apply)
     official_url: str | None = None  # an aggregator's link to the real posting (see Adapter.aggregator)
 
+    def __post_init__(self) -> None:
+        # one space between words, whatever the page used: no-break spaces, tabs, a line break inside a heading
+        self.title = _one_line(self.title)
+        if self.address is not None:
+            self.address = _one_line(self.address) or None
+
     def key(self) -> str:
         return f"{self.source}:{self.ext_id}"
+
+
+def _one_line(s: str) -> str:
+    return re.sub(r"\s+", " ", s).strip()
 
 
 @dataclass
