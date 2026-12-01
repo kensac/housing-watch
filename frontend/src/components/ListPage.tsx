@@ -58,7 +58,8 @@ export function ListPage({ page, chips, summary, children, search = true, error,
         <Alert mt="sm" color="orange" variant="light" icon={<IconAlertTriangle size={16} aria-hidden />}
           title="This link’s filter could not be read">It names a field, operator or value this page does not have, so the list is unfiltered.</Alert>
       )}
-      <Text size="xs" c="dimmed" aria-live="polite" mt="sm" mb="xs">{summary}</Text>
+      {/* the line keeps its height while the first page loads, so the table does not jump down when it arrives */}
+      <Text size="xs" c="dimmed" aria-live="polite" mt="sm" mb="xs" mih="1lh">{summary}</Text>
       {error ? <LoadError what={TITLES[page].toLowerCase()} error={error} retry={retry} /> : children({ ...ctx, state })}
     </Stack>
   )

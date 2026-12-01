@@ -77,7 +77,7 @@ export function TrackerPanel({ x }: { x: Listing }) {
         </Group>
       )}
       <Group gap="xs" align="flex-end">
-        <Select size="xs" w={300} label="Link to a tracker row" placeholder="Pick a row" searchable disabled={busy || !rows.length}
+        <Select size="xs" w={300} label={x.tracker_row ? 'Link to a different row' : 'Link to a tracker row'} placeholder="Pick a row" searchable disabled={busy || !rows.length}
           data={rows.map((r) => ({ value: r.row_key, label: `${r.property}${r.stage ? ` · ${r.stage}` : ''}` }))}
           value={null} onChange={(v) => v && link(v)} nothingFoundMessage="No row matches" />
         {x.tracker_row && x.tracker_match !== 'manual' && (
