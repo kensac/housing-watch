@@ -49,6 +49,7 @@ export function OverviewPage() {
   const m = meta.data
   const p = m.profile
   const statuses = m.statuses.filter((s) => s !== 'gone')
+  const eligibleOpen = filterUrl('listings', { verdict: { in: ['eligible'] }, status: { in: ['open'] } })
   const count = (v: Verdict, s: Status) => o.matrix.find((c) => c.verdict === v && c.status === s)?.count ?? 0
   return (
     <Stack gap="lg">
@@ -65,17 +66,23 @@ export function OverviewPage() {
       )}
       <div className={classes.stats}>
         <Stat label="Eligible & open" value={o.eligible_open} hint={`${num(o.eligible_live)} incl. waitlist / upcoming`}
-          to={filterUrl('listings', { verdict: { in: ['eligible'] }, status: { in: ['open'] } })} />
+          to={eligibleOpen} />
         <Stat label="New in 24h" value={o.new_24h} hint={`${num(o.new_7d)} in 7 days${o.baseline_24h ? ` · ${num(o.baseline_24h)} first-run` : ''}`} />
         <Stat label="Changed in 24h" value={o.changed_24h} hint={`${num(o.changed_7d)} in 7 days`} />
-        <Stat label="Digest pending" value={o.pending} hint={`last sent ${ago(o.last_digest)}`} />
+        <Stat label="Digest pending" value={o.pending}
+          hint={o.pending && o.digest && !o.digest.subject ? 'nothing to mail yet' : `last sent ${ago(o.last_digest)}`} />
         <Stat label="Sources" value={o.n_sources} hint={o.failing.length ? `${o.failing.length} failing` : 'all healthy'} to="/sources" />
         <Stat label="Listings" value={o.total} to="/listings" />
       </div>
 
       <SimpleGrid cols={{ base: 1, lg: 2 }} spacing="md">
         <Card>
-          <Title order={2} mb="sm">Eligible Now</Title>
+          <Group justify="space-between" mb="sm">
+            <Title order={2}>Eligible Now</Title>
+            {o.eligible_open > o.eligible_now.length && (
+              <Anchor component={Link} to={eligibleOpen} size="sm">All {num(o.eligible_open)}</Anchor>
+            )}
+          </Group>
           {o.eligible_now.length ? (
             <Table.ScrollContainer minWidth={420}>
               <Table highlightOnHover tabularNums fz="sm" verticalSpacing={6} aria-label="Eligible listings">
@@ -156,11 +163,15 @@ export function OverviewPage() {
         <Card>
           <Group justify="space-between" mb="sm">
             <Title order={2}>Next Digest</Title>
-            {o.digest && <Text size="xs" c="dimmed">{num(o.digest.events)} events</Text>}
+            <Text size="xs" c="dimmed" title={when(o.last_digest)}>
+              {[o.digest && `${num(o.digest.events)} events`, `last sent ${ago(o.last_digest)}`].filter(Boolean).join(' · ')}
+            </Text>
           </Group>
-          {o.digest ? (
-            <Stack gap="xs"><Text size="sm" fw={500}>{o.digest.subject || 'Nothing to mail; these events are marked read'}</Text>
+          {o.digest?.subject ? (
+            <Stack gap="xs"><Text size="sm" fw={500}>{o.digest.subject}</Text>
               {o.digest.text && <Code block mah={320} style={{ overflow: 'auto', whiteSpace: 'pre-wrap' }}>{o.digest.text}</Code>}</Stack>
+          ) : o.digest ? (
+            <Text size="sm" c="dimmed">Nothing to mail: none of the pending events is about a listing you qualify for. The next digest run marks them read without sending.</Text>
           ) : <Text size="sm" c="dimmed">Nothing pending. The next digest collects events as sources run.</Text>}
         </Card>
       </SimpleGrid>

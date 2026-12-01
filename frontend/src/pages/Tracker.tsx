@@ -6,12 +6,12 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 
 import { errorMessage, LinkTrackerDoc, ListingsDoc, request, STAGE_GROUP, type TrackerRow } from '../api'
-import { ApplicationBadge, VerdictBadge } from '../components/Badges'
+import { VerdictBadge } from '../components/Badges'
 import { ListingDrawer } from '../components/ListingDrawer'
 import { PageHeader } from '../components/PageHeader'
 import { Loading, LoadError } from '../components/State'
 import { StageSelect } from '../components/TrackerEdit'
-import { ago, minutes, num, when } from '../format'
+import { ago, minutes, num, stageAge, when } from '../format'
 import { useTitle, useTracker, useTrackerRefresh } from '../hooks'
 
 const borough = (r: TrackerRow) => r.cells.find((c) => c.name === 'Borough')?.value
@@ -41,6 +41,33 @@ function LinkListing({ row }: { row: TrackerRow }) {
       searchValue={search} onSearchChange={setSearch} value={null} onChange={link} filter={({ options }) => options}
       data={(found.data?.edges ?? []).map(({ node: x }) => ({ value: x.key, label: `${x.title} · ${x.source}` }))}
       nothingFoundMessage={q.trim().length < 2 ? 'Type a building or address' : found.isFetching ? 'Searching…' : 'No listing matches'} />
+  )
+}
+
+// a row's matched listings shown before the rest fold behind "N more": a building can match a dozen unit postings
+const SHOWN_LISTINGS = 3
+
+/** A tracker row's matched listings, the first few shown and the rest behind a toggle. */
+function RowListings({ row }: { row: TrackerRow }) {
+  const [all, setAll] = useState(false)
+  const folds = row.listings.length > SHOWN_LISTINGS + 1 // never fold a single listing behind "1 more"
+  const shown = all || !folds ? row.listings : row.listings.slice(0, SHOWN_LISTINGS)
+  return (
+    <>
+      {shown.map((x) => (
+        <Group key={x.key} gap={6} wrap="nowrap">
+          <VerdictBadge v={x.verdict} />
+          <Anchor component={Link} to={`?${new URLSearchParams({ open: x.key })}`} size="sm" c="inherit" lineClamp={1}>{x.title}</Anchor>
+          {x.commute != null && <Text size="xs" c="dimmed">{minutes(x.commute)}</Text>}
+          {x.tracker_match === 'manual' && <Badge size="xs" variant="default" c="dimmed">linked</Badge>}
+        </Group>
+      ))}
+      {folds && (
+        <Anchor component="button" type="button" size="xs" ta="left" onClick={() => setAll(!all)}>
+          {all ? 'Show fewer' : `${num(row.listings.length - shown.length)} more`}
+        </Anchor>
+      )}
+    </>
   )
 }
 
@@ -77,23 +104,17 @@ export function TrackerPage() {
                 </Table.Td>
                 <Table.Td>
                   <StageSelect row={r} />
-                  <Group gap={6} mt={4}>
-                    <ApplicationBadge s={r.stage} group={r.group} since={r.stage_since} baseline={r.stage_since_baseline} />
-                    {r.group && <Text size="xs" c="dimmed">{STAGE_GROUP[r.group]}</Text>}
-                  </Group>
+                  {r.group && (
+                    <Text size="xs" c="dimmed" mt={4} title={when(r.stage_since)}>
+                      {[r.group !== 'done' && stageAge(r.stage_since, r.stage_since_baseline), STAGE_GROUP[r.group]].filter(Boolean).join(' · ')}
+                    </Text>
+                  )}
                   {r.status && r.status !== r.stage && <Text size="xs" c="dimmed">written as: {r.status}</Text>}
                 </Table.Td>
                 <Table.Td maw={340}>
                   {r.listings.length ? (
                     <Stack gap={4}>
-                      {r.listings.map((x) => (
-                        <Group key={x.key} gap={6} wrap="nowrap">
-                          <VerdictBadge v={x.verdict} />
-                          <Anchor component={Link} to={`?${new URLSearchParams({ open: x.key })}`} size="sm" c="inherit" lineClamp={1}>{x.title}</Anchor>
-                          {x.commute != null && <Text size="xs" c="dimmed">{minutes(x.commute)}</Text>}
-                          {x.tracker_match === 'manual' && <Badge size="xs" variant="default" c="dimmed">linked</Badge>}
-                        </Group>
-                      ))}
+                      <RowListings row={r} />
                     </Stack>
                   ) : <LinkListing row={r} />}
                 </Table.Td>

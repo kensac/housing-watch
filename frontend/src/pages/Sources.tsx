@@ -50,19 +50,22 @@ export function SourcesPage() {
                 <Table.Td maw={320}>
                   <Text size="sm" fw={500} translate="no">{s.url ? <Anchor href={s.url} target="_blank" rel="noopener noreferrer" inherit c="inherit">{s.source}</Anchor> : s.source}</Text>
                   {s.title && <Text size="xs" c="dimmed" lineClamp={1}>{s.title}</Text>}
+                  {s.health === 'failing' && s.last_error && (
+                    <Text size="xs" c="red.8" lineClamp={2} title={s.last_error} ff="monospace" mt={2}>{s.last_error}</Text>
+                  )}
                 </Table.Td>
                 <Table.Td>
                   <Tooltip label={s.last_error} disabled={!s.last_error} multiline w={420} withinPortal transitionProps={motion}
                     events={{ hover: true, focus: true, touch: true }}>
-                    <Badge color={HEALTH[s.health]} tt="capitalize" tabIndex={s.last_error ? 0 : undefined}
+                    <Badge color={HEALTH[s.health]} tt="capitalize" style={{ minWidth: 'max-content' }} tabIndex={s.last_error ? 0 : undefined}
                       aria-label={s.last_error ? `${s.health}, last error: ${s.last_error}` : undefined}>
                       {s.health === 'ok' ? 'OK' : s.health}{s.consecutive_failures ? ` ×${s.consecutive_failures}` : ''}
                     </Badge>
                   </Tooltip>
                 </Table.Td>
                 <Table.Td ta="right">{s.every_hours == null ? '—' : `${num(s.every_hours)}h`}</Table.Td>
-                <Table.Td ta="right" title={when(s.last_ok)}>{ago(s.last_ok)}</Table.Td>
-                <Table.Td ta="right" title={when(s.next_due)}>{s.next_due ? ago(s.next_due) : '—'}</Table.Td>
+                <Table.Td ta="right" title={when(s.last_ok)} style={{ whiteSpace: 'nowrap' }}>{ago(s.last_ok)}</Table.Td>
+                <Table.Td ta="right" title={when(s.next_due)} style={{ whiteSpace: 'nowrap' }}>{s.next_due ? ago(s.next_due) : '—'}</Table.Td>
                 <Table.Td ta="right">{duration(s.last_duration)}</Table.Td>
                 <Table.Td ta="right"><Anchor component={Link} to={filterUrl('listings', { source: { in: [s.source] } })} size="sm"
                   aria-label={`${num(s.listings)} listings from ${s.source}`}>{num(s.listings)}</Anchor></Table.Td>

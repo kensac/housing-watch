@@ -8,7 +8,7 @@ import { ApplicationBadge, SizeBadge, StatusBadge, VerdictBadge } from '../compo
 import { LeadTd, ListPage, ListRows, ListTable, MoreRow, SortTh, Summary, type Cells } from '../components/ListPage'
 import { hasFilter } from '../filters'
 import { ListingDrawer } from '../components/ListingDrawer'
-import { ago, date, minutes, money, pct, range, when } from '../format'
+import { ago, date, minutes, money, pct, place, range, when } from '../format'
 import { useListState } from '../hooks'
 
 const CELLS: Cells<Listing, ListingColumn> = {
@@ -34,7 +34,7 @@ const dim = (x: Listing) => x.status === 'gone'
 const lead = (x: Listing, to: string | null) => (
   <LeadTd>
     <Anchor component={Link} to={to!} c="inherit" size="sm" fw={500} lineClamp={1}>{x.title}</Anchor>
-    <Text size="xs" c="dimmed" lineClamp={1}>{[x.address, x.borough && BOROUGH[x.borough]].filter(Boolean).join(' · ') || x.source}</Text>
+    <Text size="xs" c="dimmed" lineClamp={1}>{place(x.title, x.address, x.borough && BOROUGH[x.borough]).join(' · ') || x.source}</Text>
   </LeadTd>
 )
 

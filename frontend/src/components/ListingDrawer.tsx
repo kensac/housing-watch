@@ -45,8 +45,30 @@ function Section({ title, right, children }: { title: ReactNode; right?: ReactNo
 
 type DrawerUnit = NonNullable<ListingQuery['listing']>['units'][number]
 
+/** The units, identical ones (a source listing two unnumbered apartments at one rent) folded into one row with
+ * their count, in the source's order. */
+function grouped(units: DrawerUnit[]): { u: DrawerUnit; n: number }[] {
+  const out = new Map<string, { u: DrawerUnit; n: number }>()
+  for (const u of units) {
+    const k = JSON.stringify(u)
+    const g = out.get(k)
+    if (g) g.n += 1
+    else out.set(k, { u, n: 1 })
+  }
+  return [...out.values()]
+}
+
+const URL_RE = /(https?:\/\/[^\s<>()]+[^\s<>().,;:!?'"])/
+
+/** A source's free text, its links clickable. */
+function Linked({ text }: { text: string }) {
+  return text.split(URL_RE).map((part, i) => (i % 2
+    ? <Anchor key={i} href={part} target="_blank" rel="noopener noreferrer" inherit style={{ overflowWrap: 'anywhere' }}>{part}</Anchor>
+    : part))
+}
+
 /** One unit: size and tags, rent, AMI, the income band for each household size (yours in bold), and its verdict. */
-function UnitRow({ u, household }: { u: DrawerUnit; household: number }) {
+function UnitRow({ u, n, household }: { u: DrawerUnit; n: number; household: number }) {
   // the ad prints an older HUD chart, so the verdict was taken on the current one; criteria.py words that reason
   // "eligible on 2026 limits (ad prints 2025 limits: ...)", and no other unit reason says "limits"
   const rechecked = u.reason.includes('limits')
@@ -55,6 +77,7 @@ function UnitRow({ u, household }: { u: DrawerUnit; household: number }) {
       <Table.Td>
         <Group gap={4}>
           <SizeBadge s={u.size} />{u.unit_no && <Text size="sm">#{u.unit_no}</Text>}
+          {n > 1 && <Text size="sm" c="dimmed" aria-label={`${n} identical units`}>×{n}</Text>}
           {u.set_aside && <Badge color="orange">{u.set_aside}</Badge>}
           {u.available === false && <Badge variant="default" c="dimmed">Rented</Badge>}
           {u.chart_year && <Badge variant={rechecked ? 'light' : 'default'} color="orange" c={rechecked ? undefined : 'dimmed'}>{u.chart_year} chart</Badge>}
@@ -161,7 +184,7 @@ export function ListingDrawer({ k, onClose }: { k: string | null; onClose: () =>
                     <Table.Tr><Table.Th>Unit</Table.Th><Table.Th ta="right">Rent</Table.Th><Table.Th ta="right">AMI</Table.Th><Table.Th>Income Band</Table.Th><Table.Th>Verdict</Table.Th></Table.Tr>
                   </Table.Thead>
                   <Table.Tbody>
-                    {d.units.map((u, i) => <UnitRow key={i} u={u} household={d.household} />)}
+                    {grouped(d.units).map(({ u, n }, i) => <UnitRow key={i} u={u} n={n} household={d.household} />)}
                   </Table.Tbody>
                 </Table>
               </Table.ScrollContainer>
@@ -173,8 +196,8 @@ export function ListingDrawer({ k, onClose }: { k: string | null; onClose: () =>
           {d.pdfs.length > 0 && <Section title="Application"><ApplicationsPanel k={x.key} /></Section>}
 
           {d.notes && (
-            <Section title="Notes">
-              <Code block style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{d.notes}</Code>
+            <Section title="From the Source">
+              <Text size="sm" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}><Linked text={d.notes} /></Text>
             </Section>
           )}
 

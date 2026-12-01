@@ -9,7 +9,7 @@ import { ApplicationBadge, SizeBadge, StatusBadge, VerdictBadge } from '../compo
 import { LeadTd, ListPage, ListRows, ListTable, MoreRow, SortTh, Summary, type Cells } from '../components/ListPage'
 import { ListingDrawer } from '../components/ListingDrawer'
 import { hasFilter } from '../filters'
-import { ago, date, minutes, money, pct, when } from '../format'
+import { ago, date, minutes, money, pct, place, when } from '../format'
 import { useListState } from '../hooks'
 
 const UnitsDoc = graphql(`
@@ -49,7 +49,7 @@ const lead = (u: Unit, to: string | null) => (
       <Anchor component={Link} to={to!} c="inherit" size="sm" fw={500} lineClamp={1}>{u.title}</Anchor>
       {u.set_aside && <Badge color="orange" style={{ minWidth: 'max-content' }}>{u.set_aside}</Badge>}
     </Group>
-    <Text size="xs" c="dimmed" lineClamp={1}>{[u.address, u.source].filter(Boolean).join(' · ')}</Text>
+    <Text size="xs" c="dimmed" lineClamp={1}>{[...place(u.title, u.address, null), u.source].join(' · ')}</Text>
   </LeadTd>
 )
 

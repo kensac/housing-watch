@@ -28,6 +28,13 @@ const STALE_AFTER_S = 600
 const HEALTH_COLOR = { live: 'green', late: 'yellow', stale: 'red' } as const
 const health = (ageS: number): keyof typeof HEALTH_COLOR => (ageS < LATE_AFTER_S ? 'live' : ageS < STALE_AFTER_S ? 'late' : 'stale')
 
+/** "4 workers", or "4 live workers · 1 stale" when some have stopped checking in. */
+function workerCount(workers: { age: number }[]): string {
+  const stale = workers.filter((w) => health(w.age) === 'stale').length
+  const live = workers.length - stale
+  return stale ? `${num(live)} live worker${live === 1 ? '' : 's'} · ${num(stale)} stale` : `${num(live)} worker${live === 1 ? '' : 's'}`
+}
+
 /** A table body's single "nothing here" row. */
 const Empty = ({ cols, children }: { cols: number; children: React.ReactNode }) => (
   <Table.Tr><Table.Td colSpan={cols}><Text size="sm" c="dimmed">{children}</Text></Table.Td></Table.Tr>
@@ -43,7 +50,7 @@ export function FleetPage() {
   for (const c of f.queues) queues.set(c.queue, { ...queues.get(c.queue), [c.status]: c.count })
   return (
     <Stack gap="lg">
-      <PageHeader title="Fleet" description={<>Procrastinate workers and job queues on the shared Postgres{f.available ? ` · ${num(f.workers.length)} workers` : ''}</>} />
+      <PageHeader title="Fleet" description={<>Procrastinate workers and job queues on the shared Postgres{f.available ? ` · ${workerCount(f.workers)}` : ''}</>} />
       {!f.available && (
         <Alert color="yellow" variant="light" icon={<IconAlertTriangle size={16} aria-hidden />} title="The job queue isn’t set up yet">
           Procrastinate’s tables don’t exist in this database. Start a worker and it creates them.

@@ -25,6 +25,18 @@ export function commute(min: number | null | undefined, route: Listing['commute_
   return parts.join(' · ')
 }
 
+const words = (s: string) => ` ${s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `
+
+/** The detail line under a listing's title: its address, unless the title already starts with it (many sources
+ * name a listing by its street address), and its borough, unless the address already gives it as the locality
+ * ("…Ave, Brooklyn", "…Ave Brooklyn, NY 11229"; not a street named for it, like Queens Plaza North). */
+export function place(title: string, address: string | null | undefined, borough: string | null | undefined /* a BOROUGH name */): string[] {
+  const out = address && !words(title).startsWith(words(address)) ? [address] : []
+  const named = borough && address && new RegExp(`\\b${borough}\\s*(,|$|\\bNY\\b|\\d{5})`, 'i').test(address)
+  if (borough && !named) out.push(borough)
+  return out
+}
+
 export function range(lo: number | null, hi: number | null, fmt: (v: number) => string): string {
   if (lo == null && hi == null) return '—'
   if (lo == null || hi == null || lo === hi) return fmt((lo ?? hi)!)
