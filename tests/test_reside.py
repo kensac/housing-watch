@@ -326,7 +326,7 @@ def test_the_form_decides_open():
     offered = reside.with_form(page("115-stanwix-st-apartment-unit-218"), options)  # in the form
     assert offered.status == "open" and listing_verdict(offered).verdict == "eligible"
     gone = reside.with_form(page("210-w-150-street-apartment-unit-1e"), options)  # not in the form
-    assert gone.status == "unknown" and "does not offer" in gone.notes
+    assert gone.status == "closed" and "does not offer" in gone.notes
     up = page("1-9-putnam-avenue")
     assert reside.with_form(up, options).status == "upcoming"  # upcoming projects are never in the form
 
@@ -341,11 +341,11 @@ def test_a_chunked_run_applies_the_form(site, monkeypatch):
     stanwix = [x for k, x in by.items() if k.endswith("115-stanwix-st-apartment-unit-218")]
     assert stanwix and all(x.status == "open" for x in stanwix)
     w150 = [x for k, x in by.items() if k.endswith("210-w-150-street-apartment-unit-1e")]
-    assert w150 and all(x.status == "unknown" for x in w150)
+    assert w150 and all(x.status == "closed" for x in w150)
     b = Reside(dict(a.cache))  # a warm run keeps judging cached listings against the form
     monkeypatch.setattr(reside, "read_form", lambda: [x for x in FORM_UNITS if "Stanwix" not in x])
     again = {x.ext_id: x for x in b.fetch().listings}
-    assert all(x.status == "unknown" for k, x in again.items() if k.endswith("115-stanwix-st-apartment-unit-218"))
+    assert all(x.status == "closed" for k, x in again.items() if k.endswith("115-stanwix-st-apartment-unit-218"))
 
 
 def test_a_stale_form_is_not_used(site, monkeypatch):
@@ -388,7 +388,7 @@ def test_size_labels_match_a_page_without_unit_numbers_by_rent():
 def test_rent_alone_never_matches_a_page_that_names_its_unit():
     lst = page("2-blue-slip-apartment-unit-7n")
     (u,) = lst.units
-    assert reside.with_form(lst, [reside.form_option(f"2 Blue Slip - Apt 9D - ${u.rent} -")]).status == "unknown"
+    assert reside.with_form(lst, [reside.form_option(f"2 Blue Slip - Apt 9D - ${u.rent} -")]).status == "closed"
 
 
 def test_page_without_city_leaves_the_borough_to_geocode():
@@ -428,7 +428,7 @@ def test_another_street_or_suffix_does_not_match():
     avenue = page("1975-madison-avenue-apartments")  # "1975 MADISON AVENUE": a suffix of its own
     assert reside.with_form(avenue, [reside.form_option("1975 Madison St - Apt 309 - $3300 -")]).status == "upcoming"
     om = page("1975-madison-om-apartment-one-1-bedroom-unit")  # no suffix: another house number still differs
-    assert reside.with_form(om, [reside.form_option("1977 Madison Ave - Apt 309 - $3300 -")]).status == "unknown"
+    assert reside.with_form(om, [reside.form_option("1977 Madison Ave - Apt 309 - $3300 -")]).status == "closed"
     assert reside.parse.same_street({"180 w 166 st"}, {"180 w 166"})  # the form's "180 W 166"
     assert reside.parse.same_street({"2061 crotona ave"}, {"2061 crotona"})  # and its "2061Crotona"
     assert not reside.parse.same_street({"217 9 st"}, {"217 9 ave"})
