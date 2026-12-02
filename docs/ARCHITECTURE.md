@@ -48,6 +48,10 @@ moves in its contract in the same PR.
   possible). A failed read keeps the last list for 12 h, then statuses fall back to the page labels.
   A label matches by address and unit number, or by rent on a page naming no unit (some labels name a
   size: "Apt 1 BR"); on a multi-unit page the units whose rents the form no longer lists are taken.
+- Reside often posts a building twice: a "units still available" page with only a rent, a household range and an
+  income range, and a page per unit that names its size. A unit of unknown size takes the size another page of
+  the same building (house number and first street word of the title) gives a unit at the same rent, read from the
+  cached pages in each chunk, so it is applied like the form: to the chunk's output, never to the cache.
 
 ## Rules (eligibility)
 

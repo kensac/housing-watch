@@ -1,4 +1,5 @@
 import re
+from dataclasses import asdict
 from pathlib import Path
 
 import pytest
@@ -112,6 +113,52 @@ def test_rent_only_page():
     assert (u.size, u.rent, u.bands) == ("unknown", 2406, []) and "only rent" in lst.notes
 
 
+def test_size_from_abbreviated_copy():
+    # 146 Linden Blvd 7A (2026-12-01) has no <table>: its copy reads "Unit Size Rent AMI ... 1 BDR $2,188.83 130%"
+    (u,) = page("146-linden-blvd-apartment-unit-7a").units
+    assert (u.size, u.rent, bands(u)[0]) == ("1br", 2188, (1, 84646, 154440))
+
+
+def test_household_range_names_the_size_only_one_unit_type_takes():
+    # HPD occupancy: 2-5 people is only a 2BR, whatever the page covers
+    belmont = page("726-belmont-avenue-apartments")  # "2 Units Available", "2-5 people"
+    assert [(u.size, u.rent) for u in belmont.units] == [("2br", 2452)]
+    # 1-3 people is a 1BR on a one-unit page; across a building it can also be studios with 1BRs
+    (one,) = page("88-29-138-street").units  # "1 Unit Available", "1-3 people"
+    assert (one.size, one.rent, [b.household for b in one.bands]) == ("1br", 2117, [1, 2, 3])
+    (many,) = page("21-27-30th-drive-apartments").units  # "1-3", no unit count, no unit in the title
+    assert (many.size, many.rent) == ("unknown", 2600)
+
+
+def test_a_unit_page_that_prints_only_its_rent_stays_unknown():
+    # 885 Rogers Avenue 407 (2026-12-01): rent $2,590.63, no household range, income, copy or floor plan, and no
+    # other Reside page of the building lists a unit at that rent
+    lst = page("885-rogers-avenue-apartment-unit-407")
+    (u,) = lst.units
+    assert (u.size, u.rent, u.unit_no, u.bands) == ("unknown", 2590, None, []) and "only rent" in lst.notes
+
+
+def test_a_building_page_takes_the_size_its_unit_page_gives_the_same_rent():
+    # "1975 MADISON AVENUE APARTMENTS" (2026-12-01) prints $3300 - 4250 and 1-5 people; the building's own page
+    # "1975 Madison - OM Apartment - One 1-Bedroom Unit" is the $3,300 unit
+    madison, om = page("1975-madison-avenue-apartments"), page("1975-madison-om-apartment-one-1-bedroom-unit")
+    assert [(u.size, u.rent) for u in madison.units] == [("unknown", 3300)]
+    assert reside.building(madison.title) == reside.building(om.title) == "1975 madison"
+    plaza, units = (
+        page("25-01-queens-plaza-north-units-still-available"),
+        page("25-01-queens-plaza-north-units-619-325-and-503"),
+    )
+    sized = reside.sized_units([asdict(x) for x in (madison, om, plaza, units)])
+    got = reside.with_siblings(madison, sized)
+    assert [(u.size, u.rent) for u in got.units] == [("1br", 3300)] and "1br at $3,300 per Reside's page" in got.notes
+    assert unit_verdict(got.units[0])[0] == "eligible"
+    assert [(u.size, u.rent) for u in reside.with_siblings(plaza, sized).units] == [("studio", 3299)]
+    assert reside.with_siblings(om, sized) is om  # its size is its own
+    # two pages that disagree at the rent settle nothing
+    sized["1975 madison"].append((3300.0, "studio", "other-page"))
+    assert reside.with_siblings(madison, sized) is madison
+
+
 def test_placeholder_page_says_so():
     lst = page("2512-newkirk-ave-unit-4b")
     assert lst.units == [] and "publishes no unit sizes, rent or income" in lst.notes
@@ -182,6 +229,13 @@ def test_cold_run_spreads_every_page_over_parallel_chunks(site):
     plan = a.cache[PLAN]
     assert [len(p["fetch"]) for p in plan.values()] == [10, 10, 10, 10]
     assert sorted(u for p in plan.values() for u, _ in p["fetch"]) == sorted(pages)
+
+
+def test_a_run_sizes_building_pages_from_their_unit_pages(site):
+    res = Reside().fetch()
+    madison = {x.ext_id.split("-", 1)[1]: x for x in res.listings if "1975-madison" in x.ext_id}
+    assert [u.size for u in madison["1975-madison-avenue-apartments"].units] == ["1br"]
+    assert [u.size for u in madison["1975-madison-om-apartment-one-1-bedroom-unit"].units] == ["1br"]
 
 
 def test_warm_run_fetches_only_changed_pages_and_keeps_the_rest(site):

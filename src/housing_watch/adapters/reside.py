@@ -4,7 +4,10 @@ Only pages whose lastmod moved (or parsed by an older PARSER) are re-fetched, sp
 workers (cache: one top-level key per page url -> {lastmod, v, listing}, so chunks' deltas never overlap).
 Status and city come from the WordPress terms on the page's <article>, else the label right before the title.
 Units come from the page's table; without one, from the header (household range, required income, rent) every
-page prints, with sizes taken from the copy and floor-plan images. Applying is one shared Airtable form.
+page prints, with sizes taken from the copy and floor-plan images, else from the household range when only one
+unit type takes it (parse.OCCUPANCY; 1-3 only on a one-unit page). A unit still of unknown size takes the size
+another page of the same building gives a unit at the same rent (with_siblings, from the cached pages; a page
+first fetched in another chunk counts from the next run). Applying is one shared Airtable form.
 """
 
 from __future__ import annotations
@@ -25,7 +28,7 @@ APPLY = "https://airtable.com/appsseXTOVx59HC0W/pagcVengefPFQvMZC/form"
 FORM = "_form"  # cache: {"at": epoch s, "units": [picker labels]}: the units Reside's form accepts
 FORM_MAX_AGE = 12 * 3600  # an older list is not used to judge status
 MAX_FAILED = 20  # more page failures than this in one run = something is wrong with the site
-PARSER = 7  # bump when parse_page changes, so cached listings are re-parsed rather than kept until lastmod moves
+PARSER = 8  # bump when parse_page changes, so cached listings are re-parsed rather than kept until lastmod moves
 
 
 _W = "one two three four five six seven eight".split()
@@ -34,7 +37,7 @@ _NUM = r"\$?\s*(\d[\d,]*(?:\.\d+)?)"
 _RANGE = re.compile(_NUM + r"\s*\.?\s*[-–—]+\s*" + _NUM)
 _SIZES = re.compile(
     r"\b((?:studio|one|two|three|four|[0-4])(?:[\s-]*(?:,|&|and|or|/)[\s-]*(?:studio|one|two|three|four|[0-4]))*)"
-    r"[\s-]*(?:bed(?:room)?s?|br|bd)\b|(?<!yoga )(?<!fitness )(?<!dance )(?<!art )\bstudios?\b",
+    r"[\s-]*(?:bed(?:room)?s?|bdr|br|bd)\b|(?<!yoga )(?<!fitness )(?<!dance )(?<!art )\bstudios?\b",
     re.I,
 )
 _ASIDE = re.compile(r"\b(mi|mobility|hearing|visual|h/v|senior|62\+)\b", re.I)
@@ -228,6 +231,12 @@ def parse_page(url: str, html: str) -> Listing:
         bands, year = _bands(hh, inc, None) if hh else ([], None)
         if bands or rents:
             rent = rents[0] if rents else None
+            if not sizes:  # the household range names the size when only one unit type takes it (parse.OCCUPANCY)
+                one = bool(
+                    m or re.search(r"\bml\b", slug.replace("-", " "), re.I) or re.match(r"1 unit\b", avail or "", re.I)
+                )
+                sz = parse.occupancy_size(_hh(hh))
+                sizes = [sz] if sz != "unknown" and (sz != "1br" or one) else []
             units = [Unit(size=sz, rent=rent, bands=list(bands), chart_year=year) for sz in sizes or ["unknown"]]
             notes.append("no unit table: header range for the whole building" if bands else "page publishes only rent")
         else:
@@ -330,6 +339,51 @@ def with_form(lst: Listing, options: list[Option]) -> Listing:
     return lst
 
 
+_DIR = {"east": "e", "west": "w", "north": "n", "south": "s"}
+
+
+def building(text: str | None) -> str | None:
+    """House number and first street word, loose enough for Reside's own titles of one building:
+    "1975 MADISON AVENUE APARTMENTS" and "1975 Madison - OM Apartment" -> "1975 madison"."""
+    m = re.search(r"\b(\d+(?:-\d+)?)\s+(?:(east|west|north|south|[nsew])\.?\s+)?([a-z]+|\d+)", (text or "").lower())
+    if not m:
+        return None
+    d = _DIR.get(m.group(2) or "", m.group(2) or "")
+    return " ".join(x for x in (m.group(1), d, m.group(3)) if x)
+
+
+Sizes = dict[str, list[tuple[float, str, str]]]  # building -> (rent, size, page) of every sized unit with a rent
+
+
+def sized_units(pages: list[dict]) -> Sizes:
+    """Index the sized units of Reside's pages (cached listings, as JSON) by building."""
+    out: Sizes = {}
+    for p in pages:
+        b = building(p.get("title"))
+        for u in p.get("units") or []:
+            if b and u.get("rent") and u.get("size") not in (None, "unknown"):
+                out.setdefault(b, []).append((u["rent"], u["size"], p["ext_id"]))
+    return out
+
+
+def with_siblings(lst: Listing, sized: Sizes) -> Listing:
+    """A unit of unknown size takes the size another Reside page of the same building gives a unit at the same rent,
+    when the pages agree on one: a building's "units still available" page prints a rent and a household range, and
+    each unit's own page its size ("1975 Madison - OM Apartment - One 1-Bedroom Unit", $3,300)."""
+    near = [x for x in sized.get(building(lst.title) or "", []) if x[2] != lst.ext_id]
+    units, told = [], []
+    for u in lst.units:
+        found = {sz for r, sz, _ in near if u.size == "unknown" and _same(r, u.rent)}
+        if len(found) == 1:
+            sz = found.pop()
+            u = replace(u, size=sz)
+            told.append(f"{sz} at ${u.rent:,.0f} per Reside's page for that unit")
+        units.append(u)
+    if not told:
+        return lst
+    return replace(lst, units=units, notes="; ".join([lst.notes or "", *told]).lstrip("; "))
+
+
 def property_sitemaps(index: str) -> list[str]:
     """The property sitemaps a Yoast sitemap index lists."""
     return re.findall(r"<loc>\s*(https://residenewyork\.com/property-sitemap\d*\.xml)\s*</loc>", index)
@@ -407,6 +461,8 @@ class Reside(Adapter):
             out.append(lst)
         if len(failed) > MAX_FAILED // int(key.split("/")[1]):  # the run's allowance, shared by its chunks
             raise RuntimeError(f"{len(failed)} Reside pages failed to fetch, e.g. {failed[:3]}")
+        sized = sized_units([e["listing"] for u, e in self.cache.items() if u.startswith("http") and e.get("listing")])
+        out = [with_siblings(x, sized) for x in out]
         if (options := self._form_options()) is not None:
             out = [with_form(x, options) for x in out]
         return Result(listings=out)
