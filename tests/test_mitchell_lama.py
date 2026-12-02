@@ -65,3 +65,12 @@ def test_new_revision_with_a_change_is_detected(store):
     assert db.record_snapshots(c, "mitchell_lama", [pdf_snapshot("mitchell_lama", url, v2)]) == 1
     db.record_listings(c, "mitchell_lama", parse_open_lists(v1, LIMITS))
     assert db.record_listings(c, "mitchell_lama", parse_open_lists(v2, LIMITS)) == 1  # Goodwill changed
+
+
+def test_development_with_no_open_list_is_closed():
+    assert by_id()["atlantic-terminal-2"].status == "waitlist"  # only its Four Plus list is open
+    row = "Cooperative   Closed   Closed   Closed   Closed     Open      1776"
+    shut = TEXT.replace(row, row.replace("Open  ", "Closed"))
+    assert shut != TEXT
+    lst = {x.ext_id: x for x in parse_open_lists(shut, LIMITS)}["atlantic-terminal-2"]
+    assert (lst.status, lst.kind) == ("closed", "waitlist")

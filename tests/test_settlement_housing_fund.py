@@ -35,6 +35,8 @@ def test_form_without_tables_still_lists_units():
     assert (u.size, u.ami, u.unit_no, u.rent) == ("1br", 130, "310", None)
     assert by["30 Kent Street"].borough == "Brooklyn" and by["7 Dey Street"].borough == "Manhattan"
     assert listing_verdict(by["515 W 36th Street"]).verdict == "possible"  # 130% but no income table
+    assert {lst.status for lst in by.values()} == {"open"}  # the form is Active: its units take applications
+    assert {lst.status for lst in parse_form({**FORM, "status": "Inactive"}, FORM_URL, {})} == {"closed"}
 
 
 def test_form_with_ocr_tables(shf_tables):
@@ -105,6 +107,7 @@ def test_read_blocks_live_shapes():
 def test_pronto_waterside():
     lst = parse_pronto(json.loads((F / "pronto-7409.json").read_text()), "https://bit.ly/WatersidePlazaListings")
     assert (lst.borough, lst.deadline, len(lst.units)) == ("Manhattan", "2027-08-10", 11)
+    assert (lst.status, lst.kind) == ("open", "re-rental")
     st = next(u for u in lst.units if u.unit_no == "10-06H")
     assert (st.size, st.rent, st.ami) == ("studio", 2428, 130) and bands(st)[0] == (1, 88458, 154440)
     br = next(u for u in lst.units if u.unit_no == "10-18K")

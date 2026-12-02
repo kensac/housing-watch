@@ -25,3 +25,8 @@ def test_rented_badge_closes():
     html = HTML.replace(">Available</div>", ">Rented</div>", 1)
     (lst,) = parse_page(html)
     assert lst.status == "closed" and lst.units[0].available is False
+
+
+def test_waitlist_badge_is_waitlist():
+    (lst,) = parse_page(HTML.replace(">Available</div>", ">Waitlist</div>", 1))
+    assert lst.status == "waitlist" and lst.units[0].available is None
