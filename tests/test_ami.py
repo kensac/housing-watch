@@ -56,4 +56,6 @@ def test_older_chart_judged_on_current_limits():
     poor = Unit("studio", ami=130, bands=[Band(1, 151000, 147420)], chart_year=2025)
     assert unit_verdict(poor, P) == ("excluded", "under income (min $151,000)")
     unknown = Unit("unknown", bands=[Band(1, 77303, 147420)], chart_year=2025)  # AMI from the cap itself
-    assert unit_verdict(unknown, P)[1].startswith("income fits on 2026 limits")
+    assert unit_verdict(unknown, P)[1] == (
+        "eligible on 2026 limits (ad prints 2025 limits: max $147,420), studio or 1BR (from household 1)"
+    )

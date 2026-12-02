@@ -61,7 +61,9 @@ moves in its contract in the same PR.
 function of a `models.Listing` and the profile in force (`profiles.current`: the `profile` row the owner set,
 else the `HW_*` env vars); verdicts are never stored, so changing the profile re-judges everything.
 A listing an adapter marks `outside_nyc` (its address is beyond the five boroughs; its borough stays empty) is
-excluded as "outside NYC".
+excluded as "outside NYC". A unit of unknown size with income bands is judged by the sizes HPD occupancy allows
+for its bands' household range (`parse.occupancy_sizes`): as a wanted size when the profile takes all of them,
+excluded when it takes none, possible otherwise. The stored size stays unknown.
 
 ## Store (Postgres, SQLAlchemy 2.0, Alembic)
 

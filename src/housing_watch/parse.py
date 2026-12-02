@@ -41,6 +41,16 @@ def occupancy_fits(size: str, households: list[int]) -> bool:
     return bool(households) and lo <= min(households) and max(households) <= hi
 
 
+def occupancy_sizes(households: list[int]) -> list[str]:
+    """Every unit size a unit whose income rows name these household sizes may be: a type taking all of them (the
+    rows are one unit's), or a type taking only sizes among them (a range over several types). 1-2 -> studio, 1BR;
+    1-3 -> studio, 1BR; 2-5 -> 2BR."""
+    if not households:
+        return []
+    lo, hi = min(households), max(households)
+    return [sz for sz, (a, b) in OCCUPANCY.items() if occupancy_fits(sz, households) or lo <= a and b <= hi]
+
+
 def occupancy_size(households: list[int]) -> str:
     """The one unit size HPD occupancy lets take every household size given, else "unknown"."""
     fits = [sz for sz in OCCUPANCY if occupancy_fits(sz, households)]
