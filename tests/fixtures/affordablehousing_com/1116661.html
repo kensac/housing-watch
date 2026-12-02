@@ -1,0 +1,1032 @@
+<html><body>
+<script>
+propertyDetailsModel.domain.isIncomeRestricted(true);
+propertyDetailsModel.domain.serverSideVariables.propertyCity("Brooklyn");
+propertyDetailsModel.domain.serverSideVariables.proposedCounty("Kings");
+propertyDetailsModel.domain.serverSideVariables.propertyState("NY");
+propertyDetailsModel.domain.serverSideVariables.propertyStateName("New York");
+propertyDetailsModel.domain.serverSideVariables.propertyLatitude("40.66224");
+propertyDetailsModel.domain.serverSideVariables.propertyLongitude("-73.8806");
+propertyDetailsModel.domain.serverSideVariables.propertyAddress("812 Ashford St");
+propertyDetailsModel.domain.serverSideVariables.communityName("Boulevard Together ");
+propertyDetailsModel.domain.serverSideVariables.listingStatus("1");
+propertyDetailsModel.domain.serverSideVariables.listingStatusCode("active");
+propertyDetailsModel.domain.serverSideVariables.deactivedOwner("False");
+propertyDetailsModel.domain.serverSideVariables.publicHousingHaId("");
+propertyDetailsModel.domain.serverSideVariables.isEnterpriseOwner("False");
+</script>
+<h1 class="prop--adrs">
+                     Boulevard Together  
+                      
+                      <i class="prop--go8--icon">
+<img alt="Property Go8 Icon" class="svg" src="/images/AffordableHousing/property-go8-icon.svg"/></i>
+</h1>
+<div class="prop--dtls--blk cmn--blk--shadow scroll--section" data-section="details" id="pdpDetails">
+<div class="dtl--cmn--hdr">
+<h2 class="dtl--cmn--ttl">Property details</h2>
+</div>
+<div class="prop--cont--blk no-padding-bottom">
+<ul class="prop--dtls--opt">
+<li>
+<div class="opt--icon">
+<i class="pets--icon">
+<img alt="Pets Allowed" class="svg" src="/images/AffordableHousing/pets-icon.svg"/></i>
+</div>
+<div class="dtls--opt--cont"><span class="normal--fonts">Pets Allowed</span> <small>(1 Max)</small></div>
+</li>
+<li>
+<div class="opt--icon">
+<i class="age--icon">
+<img alt="Age Restrictions" class="svg" src="/images/AffordableHousing/age-icon.svg"/></i>
+</div>
+<div class="dtls--opt--cont"><span>No</span><small>Age Restrictions</small></div>
+</li>
+<li>
+<div class="opt--icon">
+<i class="year--icon">
+<img alt="Year Built" src="/images/AffordableHousing/year-icon.svg"/></i>
+</div>
+<div class="dtls--opt--cont"><span>1955</span><small>Year Built</small></div>
+</li>
+</ul>
+</div>
+<div class="prop--cont--divider"></div>
+<div class="prop--cont--blk">
+<p id="communityTitle">NEWLY RENOVATED ONE-BEDROOM APARTMENTS IN EAST NEW YORK! </p>
+<p class="community-desc" data-bind="visible: !propertyDetailsModel.view.communityDescription.isExpanded()" id="communityDescription">Now leasing newly renovated one-bedroom apartments in East New York, Brooklyn! Move-in-ready apartments available for immediate occupancy. Conveniently located near public transportation, shopping, schools, parks, and neighborhood amenities. Accepting tenant-based Section 8 voucher holders. Applicants must have a valid NYCHA voucher and meet applicable eligibility requirements. Contact our leasing office today to schedule a viewing! Don't Miss out on this Opportunity. </p>
+</div>
+</div>
+<div class="unit--row unit--row--new CommunityModelRow" data-bedroomcount="1">
+<div class="unit--col unit--col--sm text-center">
+   
+        1
+        <small class="mbl--lbl">Beds</small>
+</div>
+<div class="unit--col unit--col--sm text-center">
+   
+        1
+        <small class="mbl--lbl">Baths</small>
+</div>
+<div class="unit--col unit--col--lg rent--range--col">
+<!-- ko ifnot: propertyDetails.isModelListRentCalculated(4308377) -->
+        $2,734
+        <!-- /ko -->
+<!-- ko if: propertyDetails.isModelListRentCalculated(4308377) -->
+<span data-bind="text: propertyDetails.getModelListRentCalculatedTotal(4308377)"></span>
+<!-- /ko -->
+</div>
+<div class="unit--col sqft--range--col">
+                                                            --
+                                                              
+                                                        </div>
+<div class="unit--col model--col model--cont">
+<small class="mbl--lbl">Model:</small>
+<div data-track="pdp-floorplan-model-view" data-track-id="4308377" onclick="ShowViewModel(4308377)">
+<a class="model-link" data-track="pdp-floorplan-model-view" data-track-id="4308377" href="javascript:;"><span class="model-text">One-Bedroom Renovated Apt</span><span class="eye-link"><i class="fas fa-eye"></i></span></a>
+</div>
+</div>
+<div class="unit--col avl--col" data-bind="visible: helper.isUndefinedOrNullOrEmpty(propertyDetailsModel.domain.serverSideVariables.publicHousingHaId())">
+<small class="mbl--lbl">Availability:</small>
+<span data-bind="css: {'avl--text avl--text--now' : propertyDetailsModel.domain.isCollectModelApps() &amp;&amp; !propertyDetailsModel.domain.hasUnits() }">Available Now</span>
+</div>
+<div class="unit--col avl--col" data-bind="visible: !helper.isUndefinedOrNullOrEmpty(propertyDetailsModel.domain.serverSideVariables.publicHousingHaId())">
+<small class="mbl--lbl">Subsidized Units:</small> 0
+                                                            </div>
+<div class="unit--col unit--col--lg text-right model--btn--col oneclickonCommunityModel">
+<!-- ko if: propertyDetailsModel.domain.isModelHaWl() === true -->
+<button class="cmn--btn btn_6894494-2026-11-21-16-57-15-496" data-bind="                                                   
+                                                                    text: 'Join Waiting List',
+                                                                    class: 'cmn--btn--ylw' " data-track="pdp-floorplan-apply" data-track-id="4308377" onclick="propertyDetailsModel.domain.isCollectModelApps() ? propertyDetails.redirectToAppform(null) : ShowViewModel(4308377)">
+                                                                    &gt;
+                                                                </button>
+<!-- /ko -->
+<!-- ko ifnot: propertyDetailsModel.domain.isModelHaWl() === true -->
+<button class="cmn--btn cmn--btn--sm btn_6894494-2026-11-21-16-57-15-496 pdp_apply_now" data-bind="text: !propertyDetailsModel.domain.isCollectModelApps() ? 'Select Unit to Apply' : propertyDetails.isModelApplied('True') ? 'Applied' : 'Apply Now',
+                                                                               css: {'cmn--btn--grey': propertyDetails.isModelApplied('True') &amp;&amp; propertyDetailsModel.domain.isCollectModelApps(),
+                                                                                     'cmn--btn--green' : !propertyDetails.isModelApplied('True') || !propertyDetailsModel.domain.isCollectModelApps()},
+                                                                               attr: {'disabled' : propertyDetails.isModelApplied('True') &amp;&amp; propertyDetailsModel.domain.isCollectModelApps()}" data-track="pdp-floorplan-apply" data-track-id="4308377" onclick="propertyDetailsModel.domain.isCollectModelApps() ? propertyDetails.apply(null, '6894494-2026-11-21-16-57-15-496', 'Available') : ShowViewModel(4308377)">
+</button>
+<!-- /ko -->
+<!-- ko if: (propertyDetailsModel.domain.submittedPropertybyTenantCount() > 0 && !propertyDetails.isModelApplied('True') && propertyDetailsModel.domain.isCollectModelApps()) -->
+<div class="one--click--apply--hint img_6894494-2026-11-21-16-57-15-496" data-bind="visible:helper.isUndefinedOrNullOrEmpty(propertyDetailsModel.domain.serverSideVariables.publicHousingHaId())&amp;&amp;(propertyDetailsModel.domain.submittedPropertybyTenantCount() &gt; 0 &amp;&amp; !propertyDetails.isModelApplied('True') &amp;&amp; propertyDetailsModel.domain.isCollectModelApps())" style="display: none">
+<img class="one--click--grey--icon" src="/Images/AffordableHousing/one-click-app-grey-icon.svg"/>
+                                                                    One-click Apply
+                                                                </div>
+<!-- /ko -->
+</div>
+<div class="newmodalsmall floorplanmodel unitmodel_4308377 zindex-1" style="display:none">
+<div class="newmodalsmallcontainer">
+<div class="newmodalsmallcontents">
+<div class="modal--hdr--bar">
+<h4 class="modal--popup--title">Model details: One-Bedroom Renovated Apt</h4>
+<span class="modal--cls--btn fas fa-times closemodal" data-track="modal-close-unit-model"><span class="fontsize0">close</span></span>
+</div>
+<div class="mbl--mid--cont mbl--mid--cont--4308377">
+<div class="unit--basic">
+<div class="unit--basic--top">
+<div class="unit--basic--lt">
+</div>
+<div class="unit--basic--rt modal-apply-buttons">
+<div class="modelinfosendMessage" data-bind="visible: helper.isUndefinedOrNullOrEmpty(propertyDetailsModel.domain.serverSideVariables.publicHousingHaId())">
+<button class="cmn--btn modelSendMessage" data-bind="click: propertyDetailsModel.view.isPreviewMode() == true ? null : function () { propertyDetails.showUnitModelDisection(true) }" data-track="pdp-model-send-message" data-track-id="4308377">
+            Send Message
+        </button>
+</div>
+<div class="modelinfoPopUp">
+<!-- ko ifnot: propertyDetailsModel.domain.isModelHaWl() === true -->
+<button class="cmn--btn btn_6894494-2026-11-21-16-57-15-496" data-bind="click: propertyDetailsModel.view.isPreviewMode() == true ? null : function () { propertyDetails.apply(null, '6894494-2026-11-21-16-57-15-496', 'Available')},
+                   css: propertyDetails.isModelApplied('True') ? 'cmn--btn--grey' : 'cmn--btn--green',
+                   attr: {'disabled' : propertyDetails.isModelApplied('True'), 'data-track': 'pdp-model-apply-now', 'data-track-id': '4308377'},
+                   text: propertyDetails.isModelApplied('True') ? 'Applied' : 'Apply Now'">
+</button>
+<!-- /ko -->
+<!-- ko if: propertyDetailsModel.domain.isModelHaWl() === true -->
+<button class="cmn--btn btn_6894494-2026-11-21-16-57-15-496" data-bind="                                                   
+        text: 'Join Waiting List',
+        class: 'cmn--btn--ylw' " onclick="propertyDetailsModel.view.isPreviewMode() == true ? null : function () { propertyDetails.redirectToAppform(null)}">
+</button>
+<!-- /ko -->
+<!-- ko if: (propertyDetailsModel.domain.submittedPropertybyTenantCount() > 0 && !propertyDetails.isModelApplied('True') && propertyDetailsModel.domain.isCollectModelApps())-->
+<div class="one--click--apply--hint img_6894494-2026-11-21-16-57-15-496" data-bind="visible:helper.isUndefinedOrNullOrEmpty(propertyDetailsModel.domain.serverSideVariables.publicHousingHaId()) &amp;&amp; (propertyDetailsModel.domain.submittedPropertybyTenantCount() &gt; 0 &amp;&amp; !propertyDetails.isModelApplied('True') &amp;&amp; propertyDetailsModel.domain.isCollectModelApps())" style="display: none">
+<img class="one--click--grey--icon" src="/Images/AffordableHousing/one-click-app-grey-icon.svg"/>
+        One-click Apply
+    </div>
+<!-- /ko -->
+</div>
+</div>
+</div>
+</div>
+<div class="unit--floorplan--row tmpl--floorplan--row">
+<div class="unit--floorplan--lt">
+<div class="floorplan--gallery--outer">
+<div class="owl-carousel owl-theme floorplan--gallery--slider" id="main_4308377">
+<div class="item">
+<div class="floorplan--card tmlp-img--card--placeholder floorplan--card--4308377">
+<div class="floorplan--img">
+<img alt="" class="owl-lazy" data-src="https://photouploader.affordablehousing.com/propertyphotos/700x700/NY/11207/1116661/650952_6ad9b23825864dc98f8bf7e620bffc48.jpg"/>
+</div>
+</div>
+</div>
+<div class="item">
+<div class="floorplan--card tmlp-img--card--placeholder floorplan--card--4308377">
+<div class="floorplan--img">
+<img alt="" class="owl-lazy" data-src="https://photouploader.affordablehousing.com/propertyphotos/700x700/NY/11207/1116661/650952_66553a082cad462aa1e3016341918a4b.jpg"/>
+</div>
+</div>
+</div>
+<div class="item">
+<div class="floorplan--card tmlp-img--card--placeholder floorplan--card--4308377">
+<div class="floorplan--img">
+<img alt="" class="owl-lazy" data-src="https://photouploader.affordablehousing.com/propertyphotos/700x700/NY/11207/1116661/650952_aeacccb9808d449083d8c91137aa2179.jpg"/>
+</div>
+</div>
+</div>
+<div class="item">
+<div class="floorplan--card tmlp-img--card--placeholder floorplan--card--4308377">
+<div class="floorplan--img">
+<img alt="" class="owl-lazy" data-src="https://photouploader.affordablehousing.com/propertyphotos/700x700/NY/11207/1116661/650952_e5a05ac8f919495faa916163a535cdfe.jpg"/>
+</div>
+</div>
+</div>
+</div>
+<div class="owl-carousel owl-theme floorplan--thumbs--slider" id="thumbs_4308377">
+<div class="item">
+<div class="floorplan--thumb--card">
+<img alt="" class="owl-lazy" data-src="https://photouploader.affordablehousing.com/propertyphotos/700x700/NY/11207/1116661/650952_6ad9b23825864dc98f8bf7e620bffc48.jpg"/>
+</div>
+</div>
+<div class="item">
+<div class="floorplan--thumb--card">
+<img alt="" class="owl-lazy" data-src="https://photouploader.affordablehousing.com/propertyphotos/700x700/NY/11207/1116661/650952_66553a082cad462aa1e3016341918a4b.jpg"/>
+</div>
+</div>
+<div class="item">
+<div class="floorplan--thumb--card">
+<img alt="" class="owl-lazy" data-src="https://photouploader.affordablehousing.com/propertyphotos/700x700/NY/11207/1116661/650952_aeacccb9808d449083d8c91137aa2179.jpg"/>
+</div>
+</div>
+<div class="item">
+<div class="floorplan--thumb--card">
+<img alt="" class="owl-lazy" data-src="https://photouploader.affordablehousing.com/propertyphotos/700x700/NY/11207/1116661/650952_e5a05ac8f919495faa916163a535cdfe.jpg"/>
+</div>
+</div>
+</div>
+<div class="slider-counter"></div>
+</div>
+</div>
+<div class="unit--details--tabs--wrapper">
+<div class="tab" id="tabPdpModal">
+<div class="tab-menu unit--desc--tabs">
+<a class="tab-menu-link active" data-bind="click: function (data, event) {
+    var $wrapper = $(event.currentTarget).closest('.unit--details--tabs--wrapper');
+
+    setTimeout(function () {
+        $wrapper.find('.floorplan--data--scroll')
+            .mCustomScrollbar('scrollTo', 'top', {
+                scrollInertia: 0
+            });
+    }, 0);
+
+    return true;
+}" data-content="unit--details--tab" data-track="pdp-model-tab-unit-details" href="javascript:;">
+<span data-title="unit--details--tab">Unit Details</span>
+</a>
+<a class="tab-menu-link" data-bind="click: function (data, event) {
+       var $wrapper = $(event.currentTarget).closest('.unit--details--tabs--wrapper');
+
+       setTimeout(function () {
+           $wrapper.find('.floorplan--data--scroll')
+               .mCustomScrollbar('scrollTo', 'top', {
+                   scrollInertia: 0
+               });
+       }, 0);
+
+       return true;
+   }" data-content="unit--cost--tab" data-track="pdp-model-tab-cost-fees" href="javascript:;">
+<span data-title="unit--cost--tab">Cost &amp; Fees</span>
+</a>
+</div>
+<div class="mCustomScrollbar floorplan--data--scroll mCustomScrollbar--4308377">
+<div class="tab-bar">
+<div class="tab-bar-content active" id="unit--details--tab">
+<div class="unit--basic--info--wrapper">
+<div class="unit--basic--info">
+<div class="unit--basic--info--header">
+<div class="unit--basic--info--left">
+<span class="unit--info--name">One-Bedroom Renovated Apt</span>
+</div>
+<div class="unit--basic--info--right">
+<span class="unit--info--availability avl--badge avl--badge--now">Available Now</span>
+</div>
+</div>
+<div class="unit--info--price">
+<span class="unit--info--price--amount">
+        $2,734
+        
+    </span>
+<span class="unit--info--price--label">
+<i class="fa-regular fa-circle-check"></i>
+<span data-bind="attr: { 'data-track': 'pdp-model-price-total-monthly-info' }, tooltipster: { content: 'Total Monthly Leasing Price includes base rent, all mandatory monthly fees and any user-selected optional fees. Excludes variable or usage-based fees and required charges due at or prior to move-in or at move-out.', contentAsHTML: true, trigger: helper.isMobileAndTablet() ? 'click' : 'hover', side: 'right' }">
+            Total Monthly Price
+        </span>
+</span>
+</div>
+<div class="unit--info--specs">
+<span class="unit--info--spec"><strong>1</strong> beds</span>
+<span class="unit--info--spec--divider">|</span>
+<span class="unit--info--spec"><strong>1</strong> baths</span>
+</div>
+<div class="unit--info--description">
+<p class="unit--info--desc--text" data-bind="css: { 'expanded': propertyDetailsModel.view.isDescriptionExpanded() }">Newly renovated one-bedroom apartments in East New York, Brooklyn! Move-in-ready apartments available for immediate occupancy. Conveniently located near public transportation, shopping, schools, parks, and neighborhood amenities. Accepting tenant-based Section 8 voucher holders. Applicants must have a valid voucher and meet applicable eligibility requirements. Contact our leasing office today to schedule a viewing!</p>
+</div>
+<div class="unit--info--view--more">
+<a class="unit--info--view--more--link" data-bind="click: function() { propertyDetailsModel.view.isDescriptionExpanded(!propertyDetailsModel.view.isDescriptionExpanded()); }, css: { 'expanded': propertyDetailsModel.view.isDescriptionExpanded() }" data-track="pdp-model-description-toggle" href="javascript:void(0);">
+<span data-bind="text: propertyDetailsModel.view.isDescriptionExpanded() ? 'View less' : 'View more'"></span> <i class="fas" data-bind="css: { 'fa-chevron-down': !propertyDetailsModel.view.isDescriptionExpanded(), 'fa-chevron-up': propertyDetailsModel.view.isDescriptionExpanded() }"></i>
+</a>
+</div>
+</div>
+</div>
+<div class="unit--model--features--wrapper">
+<div class="avl--unit--blk">
+<h6 class="unit-subhdr">Model features</h6>
+<div class="amenities--unit cmn--blk--shadow">
+<div class="prop--dtls--blk cmn--blk--shadow">
+<div class="prop--cont--blk">
+<div class="prop--cont--row">
+<h2 class="dtl--cmn--ttl">Indoor</h2>
+<ul class="accessibility--list">
+<li class="line-through">Ceiling Fans</li>
+<li class="line-through">Cable Included</li>
+<li class="line-through">Hook-ups</li>
+<li class="line-through">Fireplace</li>
+<li class="line-through">Dryer</li>
+<li class="line-through">Smoking Allowed</li>
+<li class="line-through">Washer</li>
+<li class="line-through">Security System</li>
+</ul>
+</div>
+<div class="prop--cont--row">
+<h2 class="dtl--cmn--ttl">Kitchen</h2>
+<ul class="accessibility--list">
+<li class="line-through">Dishwasher</li>
+<li class="">Stove</li>
+<li class="">Refrigerator</li>
+<li class="line-through">Microwave</li>
+<li class="line-through">Garbage Disposal</li>
+</ul>
+</div>
+<div class="prop--cont--row">
+<h2 class="dtl--cmn--ttl">Outdoor</h2>
+<ul class="accessibility--list">
+<li class="line-through">Swimming Pool</li>
+<li class="line-through">Balcony</li>
+<li class="line-through">Porch</li>
+<li class="line-through">Patio</li>
+<li class="line-through">Fenced Yard</li>
+<li class="line-through">Deck</li>
+<li class="">Parking: None</li>
+</ul>
+</div>
+<div class="prop--cont--row">
+<h2 class="dtl--cmn--ttl">Community Amenities</h2>
+<ul class="accessibility--list">
+<li class="line-through">Additional Storage</li>
+<li class="line-through">Bicycle Storage</li>
+<li class="">On-Site Management</li>
+<li class="">Online Payment</li>
+<li class="">On-Site Laundry</li>
+<li class="line-through">Gym/Fitness Center</li>
+<li class="line-through">Swimming Pool</li>
+<li class="line-through">Tennis Court</li>
+<li class="line-through">Barbeque Area</li>
+<li class="">Playground</li>
+<li class="line-through">Game Room</li>
+<li class="line-through">Lounge</li>
+<li class="line-through">Wi-Fi Access in Common Areas</li>
+<li class="line-through">Electric Car Charging Stations</li>
+<li class="line-through">Club House</li>
+<li class="">Elevator</li>
+<li class="line-through">Water Views</li>
+</ul>
+</div>
+<div class="prop--cont--row">
+<h2 class="dtl--cmn--ttl">Security Features</h2>
+<ul class="accessibility--list">
+<li class="line-through">Gated Community</li>
+<li class="line-through">Controlled Access</li>
+<li class="line-through">24 Hour Security</li>
+</ul>
+</div>
+<p class="disclaimer--txt"><strong>Disclaimer:</strong> Features and amenities may not be available for all units</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="tab-bar-content" id="unit--cost--tab">
+<h3 class="pdp--dtl--cmn--subttl">Your Summary</h3>
+<div aria-label="Fee summary" class="fees--summary--block" role="group">
+<div aria-labelledby="Total Monthly Price" class="fees--block total" role="group">
+<h4 aria-label="Total Monthly Price" class="fees--label">TOTAL MONTHLY<i class="fa fa-info-circle info--tooltip--lgt" data-bind="attr: { 'data-track': 'pdp-model-fees-total-monthly-info' }, tooltipster: { content: 'Total Monthly Leasing Price  includes base rent, all mandatory monthly fees and any user-selected optional fees. Excludes variable or usage-based fees and required charges due at or prior to move-in or at move-out.', contentAsHTML: true, trigger: helper.isMobileAndTablet() ? 'click' : 'hover', side : 'right' }"></i></h4>
+<div class="fees--amt">
+<!-- ko ifnot: propertyDetailsModel.view.modelUnitFeesSummary.subNavRentRangeText.showCalculatedTotal -->
+ $2,734
+ <!-- /ko -->
+<!-- ko if: propertyDetailsModel.view.modelUnitFeesSummary.subNavRentRangeText.showCalculatedTotal -->
+<div data-bind="text: propertyDetails.getModelUnitSubNavRentCalculatedTotal()"></div>
+<!-- /ko -->
+</div>
+</div>
+<div class="fees--block--vsep"></div>
+<div aria-labelledby="MOVE-IN FEES" class="fees--block move-in" role="group">
+<h4 aria-label="MOVE-IN FEES" class="fees--label">MOVE-IN FEES <i class="fa fa-info-circle info--tooltip--lgt" data-bind="attr: { 'data-track': 'pdp-model-fees-move-in-info' }, tooltipster: { content: 'Estimated Move-In Fees include one-time fees due at the time of move-in unless specified otherwise in the application or lease agreement.', contentAsHTML: true, trigger: helper.isMobileAndTablet() ? 'click' : 'hover', side : 'right' }"></i></h4>
+<div class="fees--amt">
+<!-- ko ifnot: propertyDetailsModel.view.modelUnitFeesSummary.moveInCost.showCalculatedTotal -->
+<span class="js-fallback-move-in-estimate-4308377">
+                                                        $2,734
+                                                    </span>
+<!-- /ko -->
+<!-- ko if: propertyDetailsModel.view.modelUnitFeesSummary.moveInCost.showCalculatedTotal -->
+<span data-bind="text: propertyDetails.getModelUnitMoveInCalculatedTotal()"></span>
+<!-- /ko -->
+</div>
+</div>
+<div class="fees--block--vsep"></div>
+<div aria-labelledby="MOVE-OUT FEES" class="fees--block move-out" role="group">
+<h4 aria-label="MOVE-OUT FEES" class="fees--label">MOVE-OUT FEES <i class="fa fa-info-circle info--tooltip--lgt" data-bind="attr: { 'data-track': 'pdp-model-fees-move-out-info' }, tooltipster: { content: 'Estimated Move-Out Fees include one-time charges due at the time of move-out and exclude base rent, all monthly mandatory fees, and any user selected optional fees and variable, usage-based, and required charges.', contentAsHTML: true, trigger: helper.isMobileAndTablet() ? 'click' : 'hover', side : 'right' }"></i></h4>
+<div class="fees--amt">
+<!-- ko ifnot: propertyDetailsModel.view.modelUnitFeesSummary.moveOutCost.showCalculatedTotal -->
+                                                    $0
+                                                    <!-- /ko -->
+<!-- ko if: propertyDetailsModel.view.modelUnitFeesSummary.moveOutCost.showCalculatedTotal -->
+<span data-bind="text: propertyDetails.getModelUnitMoveOutCalculatedTotal()"></span>
+<!-- /ko -->
+</div>
+</div>
+</div>
+<div class="fees--breakdown--wrapper">
+<ul class="ah--accord minnesota--price--option" data-bind="visible: propertyDetailsModel.domain.serverSideVariables.propertyStateName() == 'Minnesota' || propertyDetailsModel.domain.serverSideVariables.propertyStateName() == 'Nevada'" id="model-accordion1">
+<li class="accordion-dropdown" id="MonthlyPrice">
+<div class="links">
+<a aria-expanded="false" href="javascript:void(0);"><i class="fa-regular fa-circle-info"></i> About Total Monthly Price</a>
+</div>
+<div class="accordion-submenu" id="MonthlyPriceDetails">
+<div data-bind="visible: propertyDetailsModel.domain.serverSideVariables.propertyStateName() == 'Minnesota'">
+<p class="highlighted--text"> Total Monthly Leasing Price includes base rent, all monthly mandatory and any user-selected optional fees. Excludes variable/usage-based utilities and services, deposits, and required one-time fees due at or prior to move-in or at move-out.</p>
+<p>The total price varies based on selected options, third-party rates, and other variable factors, including usage-based rates. Security Deposit may change based on screening results, but total will not exceed legal maximums. Some items may be taxed under applicable law. Some fees may not apply to rental homes subject to an affordable program. All fees are subject to application and/or lease terms, which may be requested prior to applying. Prices and availability subject to change. Resident is responsible for damages beyond ordinary wear and tear. Resident may need to maintain insurance and to activate and maintain utility services, including but not limited to electricity, water, gas, and internet, per the lease.</p>
+</div>
+<div data-bind="visible: propertyDetailsModel.domain.serverSideVariables.propertyStateName() == 'Nevada'">
+<p class="highlighted--text">Total Monthly Leasing Price (TMLP) includes base rent, all monthly mandatory and any user-selected optional fees. Excludes variable/usage-based water, gas, and electric utility fees as permitted by applicable law, deposits, and required one-time fees due at or prior to move in, during tenancy, or at move-out.</p>
+<p>TMLP may initially be shown as a range until a desired term is selected by the user. Security Deposit may change based on screening results, but total will not exceed legal maximums. Some items may be taxed under applicable law. Some fees may not apply to rental homes subject to an affordable program. All fees are subject to application and/or lease terms, which may be requested prior to applying. Prices and availability subject to change. Resident is responsible for damages beyond ordinary wear and tear. Resident may need to maintain insurance and to activate and maintain specific utility services, and to undertake other obligations, which may incur costs from 3rd parties.</p>
+</div>
+<div class="pricing--disclosures--text">
+<button class="disclosure--link" data-bind="click: function() { pricingDisclosuresModal.resetTabs(); propertyDetails.showPricingDisclosures(true) }" data-track="pdp-pricing-disclosures" id="pricingDisclosuresButton2" type="button"> View all pricing disclosures</button>
+</div>
+<div class="acc--footer--text">
+                                                           This disclosure is provided to comply with pricing transparency requirements in the State of <!-- ko text: propertyDetailsModel.domain.serverSideVariables.propertyStateName() --><!-- /ko -->.
+                                                       </div>
+</div>
+</li>
+</ul>
+<ul class="ah--accord" id="model-accordion2">
+<li class="accordion-dropdown open" id="MonthlyRentandFees2">
+<div class="links">
+<a aria-expanded="false" data-track="pdp-model-fees-monthly-toggle" href="javascript:void(0);">Monthly Rent and Fees</a>
+</div>
+<div class="accordion-submenu open" id="MonthlyRentandFeesDetails">
+<h4 class="acc--sec--title">Required</h4>
+<div class="acc--sec--required">
+<div class="acc--sec--row">
+<div class="item--info">
+<h5 class="item--title"><span class="item--title--text--mob" data-bind="tooltipster: { content: 'Monthly cost to occupy the unit', trigger: helper.isMobileAndTablet() ? 'click' : 'hover', side: 'right' }">Base Rent</span> Base Rent</h5>
+<p class="item--desc">Monthly cost to occupy the unit</p>
+</div>
+<div class="item--amt">
+<!-- ko ifnot: propertyDetailsModel.view.modelUnitFeesSummary.hasData -->
+																$2,734
+																<!-- /ko -->
+<!-- ko if: propertyDetailsModel.view.modelUnitFeesSummary.hasData && propertyDetails.getModelUnitBaseRent() == "Contact for Details"-->
+<span>Contact for Details</span>
+<!-- /ko -->
+<!-- ko ifnot: propertyDetailsModel.view.modelUnitFeesSummary.hasData && propertyDetails.getModelUnitBaseRent() == "Contact for Details"-->
+<div data-bind="text: propertyDetails.getModelUnitBaseRent()"></div>
+<!-- /ko -->
+</div>
+</div>
+</div>
+<div class="acc--sec--optional">
+</div>
+<div class="acc--total--row">
+<div class="total--label">
+									Estimated monthly total
+								</div>
+<div class="total--amt" id="estimatedMonthlyFeesTotal">
+<!-- ko ifnot: propertyDetailsModel.view.modelUnitFeesSummary.monthlyFees.estimatedMonthlyFeesTotal.showCalculatedTotal -->
+									$2,734
+			<!-- /ko -->
+<!-- ko if: propertyDetailsModel.view.modelUnitFeesSummary.monthlyFees.estimatedMonthlyFeesTotal.showCalculatedTotal -->
+<span data-bind="text: propertyDetails.getModelUnitMonthlyCalculatedTotal()"></span>
+<!-- /ko -->
+</div>
+</div>
+</div>
+</li>
+<li class="accordion-dropdown open" id="OneTimeFees2">
+<div class="links">
+<a aria-expanded="false" data-track="pdp-model-fees-one-time-toggle" href="javascript:void(0);">One-Time Fees</a>
+</div>
+<div class="accordion-submenu open" id="OneTimeFeesDetails">
+<h4 class="acc--sec--title">Required</h4>
+<div class="acc--sec--required">
+<div class="acc--sec--row model-security-deposit" data-bind="visible: propertyDetailsModel.view.modelUnitFeesSummary.securityDeposit.isVisible">
+<div class="item--info">
+<h5 class="item--title">
+<span class="item--title--text--mob" data-bind="tooltipster: { content: 'Deposit due at move-in to cover damages beyond normal wear', trigger: helper.isMobileAndTablet() ? 'click' : 'hover', side: 'right' }">Security Deposit</span> Security Deposit
+                                                             </h5>
+<div class="badge--cnt">
+<!-- ko if: propertyDetailsModel.view.modelUnitFeesSummary.securityDeposit.isNegotiable -->
+<span class="sec--fees--badge">Negotiable</span>
+<!-- /ko -->
+<!-- ko if: propertyDetailsModel.view.modelUnitFeesSummary.securityDeposit.isRefundable -->
+<span class="sec--fees--badge">Refundable</span>
+<!-- /ko -->
+</div>
+<p class="item--desc">Deposit due at move-in to cover damages beyond normal wear</p>
+</div>
+<div class="item--amt">
+<!-- ko if: propertyDetailsModel.view.modelUnitFeesSummary.securityDeposit.amount() == "Contact for Details"-->
+<span>Contact for Details</span>
+<!-- /ko -->
+<!-- ko ifnot: propertyDetailsModel.view.modelUnitFeesSummary.securityDeposit.amount() == "Contact for Details"-->
+<div data-bind="text: propertyDetailsModel.view.modelUnitFeesSummary.securityDeposit.amount"></div>
+<div class="amt--info">at move-in</div>
+<!-- /ko -->
+</div>
+</div>
+</div>
+<div class="acc--sec--optional">
+</div>
+<div class="acc--total--row">
+<div class="total--label">
+                                                          Estimated one-time total
+                                                      </div>
+<div class="total--amt" id="estimatedOneTimeFeesTotal">
+<!-- ko ifnot: propertyDetailsModel.view.modelUnitFeesSummary.oneTimeFees.estimatedOneTimeFeesTotal.showCalculatedTotal -->
+														  $2,734
+														<!-- /ko -->
+<!-- ko if: propertyDetailsModel.view.modelUnitFeesSummary.oneTimeFees.estimatedOneTimeFeesTotal.showCalculatedTotal -->
+<span data-bind="text: propertyDetails.getModelUnitOneTimeCalculatedTotal()"></span>
+<!-- /ko -->
+</div>
+</div>
+</div>
+</li>
+<li class="accordion-dropdown" id="AdditionalFees2">
+<div class="links">
+<a aria-expanded="false" data-track="pdp-model-fees-additional-toggle" href="javascript:void(0);">Additional Fees <span>Extra fees that may apply during your lease</span></a>
+</div>
+<div class="accordion-submenu additionalfee--content" id="AdditionalFeesDetails" style="display: none;">
+<h4 class="acc--sec--title">Required</h4>
+<div class="acc--sec--required">
+<div class="acc--sec--row">
+<div class="item--info">
+<h5 class="item--title"><span class="item--title--text--mob" data-bind="tooltipster: { content: 'Insurance coverage for renterâ€™s belongings and liability', trigger: helper.isMobileAndTablet() ? 'click' : 'hover', side: 'right' }">Renter's Insurance</span> Renter's Insurance </h5>
+<p class="item--desc">Insurance coverage for renter's belongings and liability</p>
+</div>
+<div class="item--amt">
+<span class="paid--by--status">Not Required</span>
+</div>
+</div>
+<div class="acc--sec--row">
+<div class="item--info">
+<h5 class="item--title"><span class="item--title--text--mob" data-bind="tooltipster: { content: 'Regular preventative pest control services', trigger: helper.isMobileAndTablet() ? 'click' : 'hover', side: 'right' }">Pest Control</span> Pest Control</h5>
+<p class="item--desc">Regular preventative pest control services</p>
+</div>
+<div class="item--amt">
+<span class="paid--by--status">Paid by Owner</span>
+</div>
+</div>
+<div class="acc--sec--row">
+<div class="item--info">
+<h5 class="item--title"><span class="item--title--text--mob" data-bind="tooltipster: { content: 'Maintenance of outdoor areas and seasonal services', trigger: helper.isMobileAndTablet() ? 'click' : 'hover', side: 'right' }">Lawn Care / Snow Removal</span> Lawn Care / Snow Removal</h5>
+<p class="item--desc">Maintenance of outdoor areas and seasonal services</p>
+</div>
+<div class="item--amt">
+<span class="paid--by--status">Paid by Owner</span>
+</div>
+</div>
+</div>
+</div>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="newmodalsmall floorplanmodel unitmodel_4308377 zindex-1" style="display:none">
+<div class="newmodalsmallcontainer">
+<div class="newmodalsmallcontents">
+<div class="modal--hdr--bar">
+<h4 class="modal--popup--title">Model details: One-Bedroom Renovated Apt</h4>
+<span class="modal--cls--btn fas fa-times closemodal" data-track="modal-close-unit-model"><span class="fontsize0">close</span></span>
+</div>
+<div class="mbl--mid--cont mbl--mid--cont--4308377">
+<div class="unit--basic">
+<div class="unit--basic--top">
+<div class="unit--basic--lt">
+</div>
+<div class="unit--basic--rt modal-apply-buttons">
+<div class="modelinfosendMessage" data-bind="visible: helper.isUndefinedOrNullOrEmpty(propertyDetailsModel.domain.serverSideVariables.publicHousingHaId())">
+<button class="cmn--btn modelSendMessage" data-bind="click: propertyDetailsModel.view.isPreviewMode() == true ? null : function () { propertyDetails.showUnitModelDisection(true) }" data-track="pdp-model-send-message" data-track-id="4308377">
+            Send Message
+        </button>
+</div>
+<div class="modelinfoPopUp">
+<!-- ko ifnot: propertyDetailsModel.domain.isModelHaWl() === true -->
+<button class="cmn--btn btn_6894494-2026-11-21-16-57-15-496" data-bind="click: propertyDetailsModel.view.isPreviewMode() == true ? null : function () { propertyDetails.apply(null, '6894494-2026-11-21-16-57-15-496', 'Available')},
+                   css: propertyDetails.isModelApplied('True') ? 'cmn--btn--grey' : 'cmn--btn--green',
+                   attr: {'disabled' : propertyDetails.isModelApplied('True'), 'data-track': 'pdp-model-apply-now', 'data-track-id': '4308377'},
+                   text: propertyDetails.isModelApplied('True') ? 'Applied' : 'Apply Now'">
+</button>
+<!-- /ko -->
+<!-- ko if: propertyDetailsModel.domain.isModelHaWl() === true -->
+<button class="cmn--btn btn_6894494-2026-11-21-16-57-15-496" data-bind="                                                   
+        text: 'Join Waiting List',
+        class: 'cmn--btn--ylw' " onclick="propertyDetailsModel.view.isPreviewMode() == true ? null : function () { propertyDetails.redirectToAppform(null)}">
+</button>
+<!-- /ko -->
+<!-- ko if: (propertyDetailsModel.domain.submittedPropertybyTenantCount() > 0 && !propertyDetails.isModelApplied('True') && propertyDetailsModel.domain.isCollectModelApps())-->
+<div class="one--click--apply--hint img_6894494-2026-11-21-16-57-15-496" data-bind="visible:helper.isUndefinedOrNullOrEmpty(propertyDetailsModel.domain.serverSideVariables.publicHousingHaId()) &amp;&amp; (propertyDetailsModel.domain.submittedPropertybyTenantCount() &gt; 0 &amp;&amp; !propertyDetails.isModelApplied('True') &amp;&amp; propertyDetailsModel.domain.isCollectModelApps())" style="display: none">
+<img class="one--click--grey--icon" src="/Images/AffordableHousing/one-click-app-grey-icon.svg"/>
+        One-click Apply
+    </div>
+<!-- /ko -->
+</div>
+</div>
+</div>
+</div>
+<div class="unit--floorplan--row tmpl--floorplan--row">
+<div class="unit--floorplan--lt">
+<div class="floorplan--gallery--outer">
+<div class="owl-carousel owl-theme floorplan--gallery--slider" id="main_4308377">
+<div class="item">
+<div class="floorplan--card tmlp-img--card--placeholder floorplan--card--4308377">
+<div class="floorplan--img">
+<img alt="" class="owl-lazy" data-src="https://photouploader.affordablehousing.com/propertyphotos/700x700/NY/11207/1116661/650952_6ad9b23825864dc98f8bf7e620bffc48.jpg"/>
+</div>
+</div>
+</div>
+<div class="item">
+<div class="floorplan--card tmlp-img--card--placeholder floorplan--card--4308377">
+<div class="floorplan--img">
+<img alt="" class="owl-lazy" data-src="https://photouploader.affordablehousing.com/propertyphotos/700x700/NY/11207/1116661/650952_66553a082cad462aa1e3016341918a4b.jpg"/>
+</div>
+</div>
+</div>
+<div class="item">
+<div class="floorplan--card tmlp-img--card--placeholder floorplan--card--4308377">
+<div class="floorplan--img">
+<img alt="" class="owl-lazy" data-src="https://photouploader.affordablehousing.com/propertyphotos/700x700/NY/11207/1116661/650952_aeacccb9808d449083d8c91137aa2179.jpg"/>
+</div>
+</div>
+</div>
+<div class="item">
+<div class="floorplan--card tmlp-img--card--placeholder floorplan--card--4308377">
+<div class="floorplan--img">
+<img alt="" class="owl-lazy" data-src="https://photouploader.affordablehousing.com/propertyphotos/700x700/NY/11207/1116661/650952_e5a05ac8f919495faa916163a535cdfe.jpg"/>
+</div>
+</div>
+</div>
+</div>
+<div class="owl-carousel owl-theme floorplan--thumbs--slider" id="thumbs_4308377">
+<div class="item">
+<div class="floorplan--thumb--card">
+<img alt="" class="owl-lazy" data-src="https://photouploader.affordablehousing.com/propertyphotos/700x700/NY/11207/1116661/650952_6ad9b23825864dc98f8bf7e620bffc48.jpg"/>
+</div>
+</div>
+<div class="item">
+<div class="floorplan--thumb--card">
+<img alt="" class="owl-lazy" data-src="https://photouploader.affordablehousing.com/propertyphotos/700x700/NY/11207/1116661/650952_66553a082cad462aa1e3016341918a4b.jpg"/>
+</div>
+</div>
+<div class="item">
+<div class="floorplan--thumb--card">
+<img alt="" class="owl-lazy" data-src="https://photouploader.affordablehousing.com/propertyphotos/700x700/NY/11207/1116661/650952_aeacccb9808d449083d8c91137aa2179.jpg"/>
+</div>
+</div>
+<div class="item">
+<div class="floorplan--thumb--card">
+<img alt="" class="owl-lazy" data-src="https://photouploader.affordablehousing.com/propertyphotos/700x700/NY/11207/1116661/650952_e5a05ac8f919495faa916163a535cdfe.jpg"/>
+</div>
+</div>
+</div>
+<div class="slider-counter"></div>
+</div>
+</div>
+<div class="unit--details--tabs--wrapper">
+<div class="tab" id="tabPdpModal">
+<div class="tab-menu unit--desc--tabs">
+<a class="tab-menu-link active" data-bind="click: function (data, event) {
+    var $wrapper = $(event.currentTarget).closest('.unit--details--tabs--wrapper');
+
+    setTimeout(function () {
+        $wrapper.find('.floorplan--data--scroll')
+            .mCustomScrollbar('scrollTo', 'top', {
+                scrollInertia: 0
+            });
+    }, 0);
+
+    return true;
+}" data-content="unit--details--tab" data-track="pdp-model-tab-unit-details" href="javascript:;">
+<span data-title="unit--details--tab">Unit Details</span>
+</a>
+<a class="tab-menu-link" data-bind="click: function (data, event) {
+       var $wrapper = $(event.currentTarget).closest('.unit--details--tabs--wrapper');
+
+       setTimeout(function () {
+           $wrapper.find('.floorplan--data--scroll')
+               .mCustomScrollbar('scrollTo', 'top', {
+                   scrollInertia: 0
+               });
+       }, 0);
+
+       return true;
+   }" data-content="unit--cost--tab" data-track="pdp-model-tab-cost-fees" href="javascript:;">
+<span data-title="unit--cost--tab">Cost &amp; Fees</span>
+</a>
+</div>
+<div class="mCustomScrollbar floorplan--data--scroll mCustomScrollbar--4308377">
+<div class="tab-bar">
+<div class="tab-bar-content active" id="unit--details--tab">
+<div class="unit--basic--info--wrapper">
+<div class="unit--basic--info">
+<div class="unit--basic--info--header">
+<div class="unit--basic--info--left">
+<span class="unit--info--name">One-Bedroom Renovated Apt</span>
+</div>
+<div class="unit--basic--info--right">
+<span class="unit--info--availability avl--badge avl--badge--now">Available Now</span>
+</div>
+</div>
+<div class="unit--info--price">
+<span class="unit--info--price--amount">
+        $2,734
+        
+    </span>
+<span class="unit--info--price--label">
+<i class="fa-regular fa-circle-check"></i>
+<span data-bind="attr: { 'data-track': 'pdp-model-price-total-monthly-info' }, tooltipster: { content: 'Total Monthly Leasing Price includes base rent, all mandatory monthly fees and any user-selected optional fees. Excludes variable or usage-based fees and required charges due at or prior to move-in or at move-out.', contentAsHTML: true, trigger: helper.isMobileAndTablet() ? 'click' : 'hover', side: 'right' }">
+            Total Monthly Price
+        </span>
+</span>
+</div>
+<div class="unit--info--specs">
+<span class="unit--info--spec"><strong>1</strong> beds</span>
+<span class="unit--info--spec--divider">|</span>
+<span class="unit--info--spec"><strong>1</strong> baths</span>
+</div>
+<div class="unit--info--description">
+<p class="unit--info--desc--text" data-bind="css: { 'expanded': propertyDetailsModel.view.isDescriptionExpanded() }">Newly renovated one-bedroom apartments in East New York, Brooklyn! Move-in-ready apartments available for immediate occupancy. Conveniently located near public transportation, shopping, schools, parks, and neighborhood amenities. Accepting tenant-based Section 8 voucher holders. Applicants must have a valid voucher and meet applicable eligibility requirements. Contact our leasing office today to schedule a viewing!</p>
+</div>
+<div class="unit--info--view--more">
+<a class="unit--info--view--more--link" data-bind="click: function() { propertyDetailsModel.view.isDescriptionExpanded(!propertyDetailsModel.view.isDescriptionExpanded()); }, css: { 'expanded': propertyDetailsModel.view.isDescriptionExpanded() }" data-track="pdp-model-description-toggle" href="javascript:void(0);">
+<span data-bind="text: propertyDetailsModel.view.isDescriptionExpanded() ? 'View less' : 'View more'"></span> <i class="fas" data-bind="css: { 'fa-chevron-down': !propertyDetailsModel.view.isDescriptionExpanded(), 'fa-chevron-up': propertyDetailsModel.view.isDescriptionExpanded() }"></i>
+</a>
+</div>
+</div>
+</div>
+<div class="unit--model--features--wrapper">
+<div class="avl--unit--blk">
+<h6 class="unit-subhdr">Model features</h6>
+<div class="amenities--unit cmn--blk--shadow">
+<div class="prop--dtls--blk cmn--blk--shadow">
+<div class="prop--cont--blk">
+<div class="prop--cont--row">
+<h2 class="dtl--cmn--ttl">Indoor</h2>
+<ul class="accessibility--list">
+<li class="line-through">Ceiling Fans</li>
+<li class="line-through">Cable Included</li>
+<li class="line-through">Hook-ups</li>
+<li class="line-through">Fireplace</li>
+<li class="line-through">Dryer</li>
+<li class="line-through">Smoking Allowed</li>
+<li class="line-through">Washer</li>
+<li class="line-through">Security System</li>
+</ul>
+</div>
+<div class="prop--cont--row">
+<h2 class="dtl--cmn--ttl">Kitchen</h2>
+<ul class="accessibility--list">
+<li class="line-through">Dishwasher</li>
+<li class="">Stove</li>
+<li class="">Refrigerator</li>
+<li class="line-through">Microwave</li>
+<li class="line-through">Garbage Disposal</li>
+</ul>
+</div>
+<div class="prop--cont--row">
+<h2 class="dtl--cmn--ttl">Outdoor</h2>
+<ul class="accessibility--list">
+<li class="line-through">Swimming Pool</li>
+<li class="line-through">Balcony</li>
+<li class="line-through">Porch</li>
+<li class="line-through">Patio</li>
+<li class="line-through">Fenced Yard</li>
+<li class="line-through">Deck</li>
+<li class="">Parking: None</li>
+</ul>
+</div>
+<div class="prop--cont--row">
+<h2 class="dtl--cmn--ttl">Community Amenities</h2>
+<ul class="accessibility--list">
+<li class="line-through">Additional Storage</li>
+<li class="line-through">Bicycle Storage</li>
+<li class="">On-Site Management</li>
+<li class="">Online Payment</li>
+<li class="">On-Site Laundry</li>
+<li class="line-through">Gym/Fitness Center</li>
+<li class="line-through">Swimming Pool</li>
+<li class="line-through">Tennis Court</li>
+<li class="line-through">Barbeque Area</li>
+<li class="">Playground</li>
+<li class="line-through">Game Room</li>
+<li class="line-through">Lounge</li>
+<li class="line-through">Wi-Fi Access in Common Areas</li>
+<li class="line-through">Electric Car Charging Stations</li>
+<li class="line-through">Club House</li>
+<li class="">Elevator</li>
+<li class="line-through">Water Views</li>
+</ul>
+</div>
+<div class="prop--cont--row">
+<h2 class="dtl--cmn--ttl">Security Features</h2>
+<ul class="accessibility--list">
+<li class="line-through">Gated Community</li>
+<li class="line-through">Controlled Access</li>
+<li class="line-through">24 Hour Security</li>
+</ul>
+</div>
+<p class="disclaimer--txt"><strong>Disclaimer:</strong> Features and amenities may not be available for all units</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="tab-bar-content" id="unit--cost--tab">
+<h3 class="pdp--dtl--cmn--subttl">Your Summary</h3>
+<div aria-label="Fee summary" class="fees--summary--block" role="group">
+<div aria-labelledby="Total Monthly Price" class="fees--block total" role="group">
+<h4 aria-label="Total Monthly Price" class="fees--label">TOTAL MONTHLY<i class="fa fa-info-circle info--tooltip--lgt" data-bind="attr: { 'data-track': 'pdp-model-fees-total-monthly-info' }, tooltipster: { content: 'Total Monthly Leasing Price  includes base rent, all mandatory monthly fees and any user-selected optional fees. Excludes variable or usage-based fees and required charges due at or prior to move-in or at move-out.', contentAsHTML: true, trigger: helper.isMobileAndTablet() ? 'click' : 'hover', side : 'right' }"></i></h4>
+<div class="fees--amt">
+<!-- ko ifnot: propertyDetailsModel.view.modelUnitFeesSummary.subNavRentRangeText.showCalculatedTotal -->
+ $2,734
+ <!-- /ko -->
+<!-- ko if: propertyDetailsModel.view.modelUnitFeesSummary.subNavRentRangeText.showCalculatedTotal -->
+<div data-bind="text: propertyDetails.getModelUnitSubNavRentCalculatedTotal()"></div>
+<!-- /ko -->
+</div>
+</div>
+<div class="fees--block--vsep"></div>
+<div aria-labelledby="MOVE-IN FEES" class="fees--block move-in" role="group">
+<h4 aria-label="MOVE-IN FEES" class="fees--label">MOVE-IN FEES <i class="fa fa-info-circle info--tooltip--lgt" data-bind="attr: { 'data-track': 'pdp-model-fees-move-in-info' }, tooltipster: { content: 'Estimated Move-In Fees include one-time fees due at the time of move-in unless specified otherwise in the application or lease agreement.', contentAsHTML: true, trigger: helper.isMobileAndTablet() ? 'click' : 'hover', side : 'right' }"></i></h4>
+<div class="fees--amt">
+<!-- ko ifnot: propertyDetailsModel.view.modelUnitFeesSummary.moveInCost.showCalculatedTotal -->
+<span class="js-fallback-move-in-estimate-4308377">
+                                                        $2,734
+                                                    </span>
+<!-- /ko -->
+<!-- ko if: propertyDetailsModel.view.modelUnitFeesSummary.moveInCost.showCalculatedTotal -->
+<span data-bind="text: propertyDetails.getModelUnitMoveInCalculatedTotal()"></span>
+<!-- /ko -->
+</div>
+</div>
+<div class="fees--block--vsep"></div>
+<div aria-labelledby="MOVE-OUT FEES" class="fees--block move-out" role="group">
+<h4 aria-label="MOVE-OUT FEES" class="fees--label">MOVE-OUT FEES <i class="fa fa-info-circle info--tooltip--lgt" data-bind="attr: { 'data-track': 'pdp-model-fees-move-out-info' }, tooltipster: { content: 'Estimated Move-Out Fees include one-time charges due at the time of move-out and exclude base rent, all monthly mandatory fees, and any user selected optional fees and variable, usage-based, and required charges.', contentAsHTML: true, trigger: helper.isMobileAndTablet() ? 'click' : 'hover', side : 'right' }"></i></h4>
+<div class="fees--amt">
+<!-- ko ifnot: propertyDetailsModel.view.modelUnitFeesSummary.moveOutCost.showCalculatedTotal -->
+                                                    $0
+                                                    <!-- /ko -->
+<!-- ko if: propertyDetailsModel.view.modelUnitFeesSummary.moveOutCost.showCalculatedTotal -->
+<span data-bind="text: propertyDetails.getModelUnitMoveOutCalculatedTotal()"></span>
+<!-- /ko -->
+</div>
+</div>
+</div>
+<div class="fees--breakdown--wrapper">
+<ul class="ah--accord minnesota--price--option" data-bind="visible: propertyDetailsModel.domain.serverSideVariables.propertyStateName() == 'Minnesota' || propertyDetailsModel.domain.serverSideVariables.propertyStateName() == 'Nevada'" id="model-accordion1">
+<li class="accordion-dropdown" id="MonthlyPrice">
+<div class="links">
+<a aria-expanded="false" href="javascript:void(0);"><i class="fa-regular fa-circle-info"></i> About Total Monthly Price</a>
+</div>
+<div class="accordion-submenu" id="MonthlyPriceDetails">
+<div data-bind="visible: propertyDetailsModel.domain.serverSideVariables.propertyStateName() == 'Minnesota'">
+<p class="highlighted--text"> Total Monthly Leasing Price includes base rent, all monthly mandatory and any user-selected optional fees. Excludes variable/usage-based utilities and services, deposits, and required one-time fees due at or prior to move-in or at move-out.</p>
+<p>The total price varies based on selected options, third-party rates, and other variable factors, including usage-based rates. Security Deposit may change based on screening results, but total will not exceed legal maximums. Some items may be taxed under applicable law. Some fees may not apply to rental homes subject to an affordable program. All fees are subject to application and/or lease terms, which may be requested prior to applying. Prices and availability subject to change. Resident is responsible for damages beyond ordinary wear and tear. Resident may need to maintain insurance and to activate and maintain utility services, including but not limited to electricity, water, gas, and internet, per the lease.</p>
+</div>
+<div data-bind="visible: propertyDetailsModel.domain.serverSideVariables.propertyStateName() == 'Nevada'">
+<p class="highlighted--text">Total Monthly Leasing Price (TMLP) includes base rent, all monthly mandatory and any user-selected optional fees. Excludes variable/usage-based water, gas, and electric utility fees as permitted by applicable law, deposits, and required one-time fees due at or prior to move in, during tenancy, or at move-out.</p>
+<p>TMLP may initially be shown as a range until a desired term is selected by the user. Security Deposit may change based on screening results, but total will not exceed legal maximums. Some items may be taxed under applicable law. Some fees may not apply to rental homes subject to an affordable program. All fees are subject to application and/or lease terms, which may be requested prior to applying. Prices and availability subject to change. Resident is responsible for damages beyond ordinary wear and tear. Resident may need to maintain insurance and to activate and maintain specific utility services, and to undertake other obligations, which may incur costs from 3rd parties.</p>
+</div>
+<div class="pricing--disclosures--text">
+<button class="disclosure--link" data-bind="click: function() { pricingDisclosuresModal.resetTabs(); propertyDetails.showPricingDisclosures(true) }" data-track="pdp-pricing-disclosures" id="pricingDisclosuresButton2" type="button"> View all pricing disclosures</button>
+</div>
+<div class="acc--footer--text">
+                                                           This disclosure is provided to comply with pricing transparency requirements in the State of <!-- ko text: propertyDetailsModel.domain.serverSideVariables.propertyStateName() --><!-- /ko -->.
+                                                       </div>
+</div>
+</li>
+</ul>
+<ul class="ah--accord" id="model-accordion2">
+<li class="accordion-dropdown open" id="MonthlyRentandFees2">
+<div class="links">
+<a aria-expanded="false" data-track="pdp-model-fees-monthly-toggle" href="javascript:void(0);">Monthly Rent and Fees</a>
+</div>
+<div class="accordion-submenu open" id="MonthlyRentandFeesDetails">
+<h4 class="acc--sec--title">Required</h4>
+<div class="acc--sec--required">
+<div class="acc--sec--row">
+<div class="item--info">
+<h5 class="item--title"><span class="item--title--text--mob" data-bind="tooltipster: { content: 'Monthly cost to occupy the unit', trigger: helper.isMobileAndTablet() ? 'click' : 'hover', side: 'right' }">Base Rent</span> Base Rent</h5>
+<p class="item--desc">Monthly cost to occupy the unit</p>
+</div>
+<div class="item--amt">
+<!-- ko ifnot: propertyDetailsModel.view.modelUnitFeesSummary.hasData -->
+																$2,734
+																<!-- /ko -->
+<!-- ko if: propertyDetailsModel.view.modelUnitFeesSummary.hasData && propertyDetails.getModelUnitBaseRent() == "Contact for Details"-->
+<span>Contact for Details</span>
+<!-- /ko -->
+<!-- ko ifnot: propertyDetailsModel.view.modelUnitFeesSummary.hasData && propertyDetails.getModelUnitBaseRent() == "Contact for Details"-->
+<div data-bind="text: propertyDetails.getModelUnitBaseRent()"></div>
+<!-- /ko -->
+</div>
+</div>
+</div>
+<div class="acc--sec--optional">
+</div>
+<div class="acc--total--row">
+<div class="total--label">
+									Estimated monthly total
+								</div>
+<div class="total--amt" id="estimatedMonthlyFeesTotal">
+<!-- ko ifnot: propertyDetailsModel.view.modelUnitFeesSummary.monthlyFees.estimatedMonthlyFeesTotal.showCalculatedTotal -->
+									$2,734
+			<!-- /ko -->
+<!-- ko if: propertyDetailsModel.view.modelUnitFeesSummary.monthlyFees.estimatedMonthlyFeesTotal.showCalculatedTotal -->
+<span data-bind="text: propertyDetails.getModelUnitMonthlyCalculatedTotal()"></span>
+<!-- /ko -->
+</div>
+</div>
+</div>
+</li>
+<li class="accordion-dropdown open" id="OneTimeFees2">
+<div class="links">
+<a aria-expanded="false" data-track="pdp-model-fees-one-time-toggle" href="javascript:void(0);">One-Time Fees</a>
+</div>
+<div class="accordion-submenu open" id="OneTimeFeesDetails">
+<h4 class="acc--sec--title">Required</h4>
+<div class="acc--sec--required">
+<div class="acc--sec--row model-security-deposit" data-bind="visible: propertyDetailsModel.view.modelUnitFeesSummary.securityDeposit.isVisible">
+<div class="item--info">
+<h5 class="item--title">
+<span class="item--title--text--mob" data-bind="tooltipster: { content: 'Deposit due at move-in to cover damages beyond normal wear', trigger: helper.isMobileAndTablet() ? 'click' : 'hover', side: 'right' }">Security Deposit</span> Security Deposit
+                                                             </h5>
+<div class="badge--cnt">
+<!-- ko if: propertyDetailsModel.view.modelUnitFeesSummary.securityDeposit.isNegotiable -->
+<span class="sec--fees--badge">Negotiable</span>
+<!-- /ko -->
+<!-- ko if: propertyDetailsModel.view.modelUnitFeesSummary.securityDeposit.isRefundable -->
+<span class="sec--fees--badge">Refundable</span>
+<!-- /ko -->
+</div>
+<p class="item--desc">Deposit due at move-in to cover damages beyond normal wear</p>
+</div>
+<div class="item--amt">
+<!-- ko if: propertyDetailsModel.view.modelUnitFeesSummary.securityDeposit.amount() == "Contact for Details"-->
+<span>Contact for Details</span>
+<!-- /ko -->
+<!-- ko ifnot: propertyDetailsModel.view.modelUnitFeesSummary.securityDeposit.amount() == "Contact for Details"-->
+<div data-bind="text: propertyDetailsModel.view.modelUnitFeesSummary.securityDeposit.amount"></div>
+<div class="amt--info">at move-in</div>
+<!-- /ko -->
+</div>
+</div>
+</div>
+<div class="acc--sec--optional">
+</div>
+<div class="acc--total--row">
+<div class="total--label">
+                                                          Estimated one-time total
+                                                      </div>
+<div class="total--amt" id="estimatedOneTimeFeesTotal">
+<!-- ko ifnot: propertyDetailsModel.view.modelUnitFeesSummary.oneTimeFees.estimatedOneTimeFeesTotal.showCalculatedTotal -->
+														  $2,734
+														<!-- /ko -->
+<!-- ko if: propertyDetailsModel.view.modelUnitFeesSummary.oneTimeFees.estimatedOneTimeFeesTotal.showCalculatedTotal -->
+<span data-bind="text: propertyDetails.getModelUnitOneTimeCalculatedTotal()"></span>
+<!-- /ko -->
+</div>
+</div>
+</div>
+</li>
+<li class="accordion-dropdown" id="AdditionalFees2">
+<div class="links">
+<a aria-expanded="false" data-track="pdp-model-fees-additional-toggle" href="javascript:void(0);">Additional Fees <span>Extra fees that may apply during your lease</span></a>
+</div>
+<div class="accordion-submenu additionalfee--content" id="AdditionalFeesDetails" style="display: none;">
+<h4 class="acc--sec--title">Required</h4>
+<div class="acc--sec--required">
+<div class="acc--sec--row">
+<div class="item--info">
+<h5 class="item--title"><span class="item--title--text--mob" data-bind="tooltipster: { content: 'Insurance coverage for renterâ€™s belongings and liability', trigger: helper.isMobileAndTablet() ? 'click' : 'hover', side: 'right' }">Renter's Insurance</span> Renter's Insurance </h5>
+<p class="item--desc">Insurance coverage for renter's belongings and liability</p>
+</div>
+<div class="item--amt">
+<span class="paid--by--status">Not Required</span>
+</div>
+</div>
+<div class="acc--sec--row">
+<div class="item--info">
+<h5 class="item--title"><span class="item--title--text--mob" data-bind="tooltipster: { content: 'Regular preventative pest control services', trigger: helper.isMobileAndTablet() ? 'click' : 'hover', side: 'right' }">Pest Control</span> Pest Control</h5>
+<p class="item--desc">Regular preventative pest control services</p>
+</div>
+<div class="item--amt">
+<span class="paid--by--status">Paid by Owner</span>
+</div>
+</div>
+<div class="acc--sec--row">
+<div class="item--info">
+<h5 class="item--title"><span class="item--title--text--mob" data-bind="tooltipster: { content: 'Maintenance of outdoor areas and seasonal services', trigger: helper.isMobileAndTablet() ? 'click' : 'hover', side: 'right' }">Lawn Care / Snow Removal</span> Lawn Care / Snow Removal</h5>
+<p class="item--desc">Maintenance of outdoor areas and seasonal services</p>
+</div>
+<div class="item--amt">
+<span class="paid--by--status">Paid by Owner</span>
+</div>
+</div>
+</div>
+</div>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</body></html>

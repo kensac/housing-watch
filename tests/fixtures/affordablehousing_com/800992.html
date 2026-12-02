@@ -1,0 +1,122 @@
+<html><body>
+<script>
+propertyDetailsModel.domain.isIncomeRestricted(true);
+propertyDetailsModel.domain.serverSideVariables.propertyCity("Brooklyn");
+propertyDetailsModel.domain.serverSideVariables.proposedCounty("Kings");
+propertyDetailsModel.domain.serverSideVariables.propertyState("NY");
+propertyDetailsModel.domain.serverSideVariables.propertyStateName("New York");
+propertyDetailsModel.domain.serverSideVariables.propertyLatitude("40.6477444");
+propertyDetailsModel.domain.serverSideVariables.propertyLongitude("-73.9597006");
+propertyDetailsModel.domain.serverSideVariables.propertyAddress("280 E 21st St");
+propertyDetailsModel.domain.serverSideVariables.communityName("");
+propertyDetailsModel.domain.serverSideVariables.listingStatus("1");
+propertyDetailsModel.domain.serverSideVariables.listingStatusCode("active");
+propertyDetailsModel.domain.serverSideVariables.deactivedOwner("False");
+propertyDetailsModel.domain.serverSideVariables.publicHousingHaId("");
+propertyDetailsModel.domain.serverSideVariables.isEnterpriseOwner("False");
+</script>
+<h1 class="prop--adrs">
+                                                   
+                                                        1 Bedroom Apartment
+                                                   
+                                                        280 E 21St St in Brooklyn, NY 11226
+                                                   
+                                                    
+                                                    <i class="prop--go8--icon">
+<img alt="Property Go8 Icon" src="/images/AffordableHousing/property-go8-icon.png"/></i>
+</h1>
+<div class="prop--facl--col prop--facl--col--new cmn--blk--shadow" id="divsinglePropertyDetail">
+<ul>
+<li id="liBedCount"><small class="fac--lbl">Beds</small><span class="fac--count" id="spanBedCount">1</span></li>
+<li id="liBathCount"><small class="fac--lbl">Baths </small><span class="fac--count" id="spanBathCount">1</span></li>
+<li id="liRentRange">
+<small class="fac--lbl">
+                                        
+                                        Rent
+                                        
+                                      </small>
+<span class="fac--count" id="spanRentRange">$2,227</span>
+</li>
+<li class="avl--prop--col mob-visible" data-bind="visible: helper.isUndefinedOrNullOrEmpty(propertyDetailsModel.domain.serverSideVariables.publicHousingHaId())" id="availablePropertyColumn"><small class="fac--lbl">Availability</small>
+<span class="fac--count avl--lbl" id="spanAvailable">Available Now</span>
+</li>
+<li data-bind="visible: !helper.isUndefinedOrNullOrEmpty(propertyDetailsModel.domain.serverSideVariables.publicHousingHaId())" id="SubsidizedUnits"><small class="fac--lbl">Subsidized Units</small><span class="fac--count" id="spanSubsidizedUnit">0</span></li>
+<!-- ko if: !propertyDetailsModel.view.isPreviewMode() -->
+<li id="desktop-applied-stub">
+<button class="cmn--btn cmn--btn--grey" data-track="apply-now-applied" disabled="">Applied</button></li>
+<li id="liAvailable">
+<!-- ko ifnot: propertyDetailsModel.domain.isModelHaWl() === true -->
+<button data-bind="
+                                                    click: function () { propertyDetails.apply(propertyDetailsModel.domain.singleUnitModelId(), null, 'Available') },
+                                                    disable: propertyDetailsModel.view.isApplied,
+                                                    attr: { 'data-track': propertyDetailsModel.view.applyTrackName }, text: propertyDetailsModel.view.applyCaption,
+                                                    class: propertyDetailsModel.view.applyBtnClass">
+</button>
+<!-- /ko -->
+<!-- ko if: propertyDetailsModel.domain.isModelHaWl() === true -->
+<button class="cmn--btn" data-bind="
+                                                    click: function () { propertyDetails.redirectToAppform(null)},                                                   
+                                                    text: 'Join Waiting List',
+                                                    class: 'cmn--btn--ylw' " data-track="apply-waitlist">
+</button>
+<!-- /ko -->
+<!-- ko if: propertyDetailsModel.domain.submittedPropertybyTenantCount() > 0 -->
+<div class="one--click--apply--hint" data-bind="attr: { id: 'single_' + propertyDetailsModel.domain.singleUnitModelId() },visible:helper.isUndefinedOrNullOrEmpty(propertyDetailsModel.domain.serverSideVariables.publicHousingHaId()) &amp;&amp; propertyDetailsModel.domain.submittedPropertybyTenantCount() &gt; 0" style="display: none">
+<img class="one--click--grey--icon" src="/Images/AffordableHousing/one-click-app-grey-icon.svg"/>
+                                            One-click Apply
+                                        </div>
+<!-- /ko -->
+</li>
+<!-- /ko -->
+</ul>
+</div>
+<div class="prop--dtls--blk cmn--blk--shadow scroll--section" data-section="details" id="pdpDetails">
+<div class="dtl--cmn--hdr">
+<h2 class="dtl--cmn--ttl">Property details</h2>
+</div>
+<div class="prop--cont--blk no-padding-bottom">
+<ul class="prop--dtls--opt">
+<li>
+<div class="opt--icon"><i class="property-type--icon"><img alt="Apartment" src="/images/AffordableHousing/apt-icon.svg"/></i></div>
+<div class="dtls--opt--cont"><span>Apartment</span><small> Type</small></div>
+</li>
+<li>
+<div class="opt--icon">
+<i class="pets--icon">
+<img alt="Pets Allowed" class="svg" src="/images/AffordableHousing/pets-icon.svg"/></i>
+</div>
+<div class="dtls--opt--cont"><span>No</span><small>Pets Allowed </small></div>
+</li>
+<li>
+<div class="opt--icon">
+<i class="age--icon">
+<img alt="Age Restrictions" class="svg" src="/images/AffordableHousing/age-icon.svg"/></i>
+</div>
+<div class="dtls--opt--cont"><span>No</span><small>Age Restrictions</small></div>
+</li>
+</ul>
+</div>
+<div class="prop--cont--divider"></div>
+<div class="prop--cont--blk">
+<p id="communityTitle">280 E. 21st st Apt 5F Brooklyn, NY 11226</p>
+<p class="community-desc" data-bind="visible: !propertyDetailsModel.view.communityDescription.isExpanded()" id="communityDescription">Apartment Rent restricted</p>
+</div>
+<div class="lease--incentives--wrapper">
+<div class="lease--incentive--block">
+<div class="incentive--info">
+<div class="title--row">
+<h4 class="incentive--title">Lease Incentive</h4>
+<div class="incentive--badge"><span class="badge">Special Offer</span></div>
+</div>
+<div class="incentive--desc">
+                                                     Reach out to the property owner for more information on this special offer
+                                                 </div>
+</div>
+<div class="vertical--divider"></div>
+<div class="incentive--amt">
+                                                 Contact for Details
+                                             </div>
+</div>
+</div>
+</div>
+</body></html>

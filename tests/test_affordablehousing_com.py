@@ -6,12 +6,13 @@ from housing_watch.adapters import affordablehousing_com as ah
 from housing_watch.eligibility import Profile, listing_verdict, unit_verdict
 
 F = Path(__file__).parent / "fixtures" / "affordablehousing_com"
+COUNTIES = ("kings-county-ny", "queens-county-ny", "bronx-county-ny")
 NO_BRONX = Profile(household=1, income=150000, sizes=frozenset({"studio", "1br"}), excluded_boroughs=frozenset())
 
 
 def cards():
     out = {}
-    for county in ("kings-county-ny", "bronx-county-ny"):
+    for county in COUNTIES:
         _, cs = ah.parse_search((F / f"{county}.html").read_text())
         out.update({c["id"]: c for c in cs})
     return out
@@ -23,7 +24,7 @@ def detail(cid):
 
 def test_search_page_cards():
     total, cs = ah.parse_search((F / "kings-county-ny.html").read_text())
-    assert total == 21 and len(cs) == 21
+    assert total == 24 and len(cs) == 24
     c = next(c for c in cs if c["id"] == "800990")
     assert c["url"] == "https://www.affordablehousing.com/brooklyn-ny/280-e-21st-st-800990/"
     assert (c["price"], c["avail"], c["address"]) == (
@@ -77,10 +78,59 @@ def test_range_without_ami_bounds_one_person():
     assert unit_verdict(u, NO_BRONX) == ("excluded", "over income (max $114,525)")
 
 
-def test_age_restricted_flag_is_senior():
-    lst = detail("800990")
-    assert lst.senior_only and lst.units[0].rent == 1835.0 and lst.units[0].unit_no == "6F"
-    assert listing_verdict(lst).reason == "senior only"
+def test_age_flag_alone_is_not_senior():
+    # Same owner, same rent-stabilized building: 6F has the Age Restrictions toggle on, 5F off, and neither names an
+    # age limit. The toggle alone does not make a listing senior only; it is noted instead.
+    six, five = detail("800990"), detail("800992")
+    assert (six.units[0].rent, six.units[0].unit_no, five.units[0].rent, five.units[0].unit_no) == (
+        1835.0,
+        "6F",
+        2227.0,
+        "5F",
+    )
+    assert not six.senior_only and not five.senior_only
+    assert listing_verdict(six).reason == listing_verdict(five).reason == "no income table"
+    assert "The Age Restrictions flag is set, but the listing names no age limit." in six.notes
+    assert "Age Restrictions" not in five.notes
+
+
+def test_senior_text_is_senior():
+    card = {k: "" for k in ("id", "url", "price", "avail", "details", "address", "comment")}
+    card |= {"id": "1", "address": "2550 Webb Ave, Bronx, NY 10468", "details": "Studio", "price": "$2,167"}
+    html = (F / "800990.html").read_text().replace("Parment Rent Restricted", "Independent Senior Housing")
+    lst = ah.parse_detail(card, html)
+    assert lst.senior_only and "Age Restrictions" not in lst.notes
+
+
+def test_size_first_household_caps():
+    # "1 person income limit $35,700 2 person $40,800 3 person $45,900": read forwards this pairs $35,700 with 2
+    lst = detail("1092982")
+    assert lst.borough == "Queens" and lst.title == "SACL Farmers LLC (11835 Farmers Blvd, Saint Albans, NY 11412)"
+    (u,) = lst.units
+    assert (u.size, u.rent, u.ami) == ("1br", 1459.0, None)
+    assert [(b.household, b.income_min, b.income_max) for b in u.bands] == [
+        (1, None, 35700),
+        (2, None, 40800),
+        (3, None, 45900),
+    ]
+    assert unit_verdict(u, NO_BRONX) == ("excluded", "over income (max $35,700)")
+
+
+@pytest.mark.parametrize("cid", ["1116646", "1116661"])
+def test_nycha_voucher_required_is_voucher_only(cid):
+    # "Applicants must have a valid NYCHA voucher" (and on 1116646 "NYCHA Residents Only")
+    lst = detail(cid)
+    assert [(u.size, u.rent, u.set_aside) for u in lst.units] == [("1br", 2734.0, "voucher only")]
+    assert listing_verdict(lst).reason == "set aside (voucher only)"
+
+
+def test_spring_creek_publishes_no_income_data():
+    # Spring Creek Towers' listings carry an empty description and no models' text: nothing to derive limits from
+    lst = detail("1062025")
+    assert lst.status == "open" and lst.address == "1201 Pennsylvania Ave, 12F, Brooklyn, NY 11239"
+    assert [(u.size, u.rent, u.ami, u.unit_no, u.bands) for u in lst.units] == [("1br", 3150.0, None, "12F", [])]
+    assert lst.notes == "The listing publishes no income limits or AMI."
+    assert listing_verdict(lst).reason == "no income table"
 
 
 def test_disability_set_aside():
@@ -109,7 +159,7 @@ def test_fetch_paginates_caches_and_drops_unrestricted(monkeypatch):
 
     def fake_html(url, **kw):
         calls.append(url)
-        for county in ("kings-county-ny", "bronx-county-ny"):
+        for county in COUNTIES:
             if url == f"{ah.BASE}/{county}/income-restricted/":
                 return (F / f"{county}.html").read_text()
         if "/income-restricted/" in url:
@@ -124,10 +174,23 @@ def test_fetch_paginates_caches_and_drops_unrestricted(monkeypatch):
     a = ah.AffordableHousingCom()
     res = a.fetch()
     got = {lst.ext_id for lst in res.listings}
-    assert got == {"980978", "1084028", "800990", "1013542", "1074392", "709906", "1051684"}
-    assert len(a.cache["detail"]) == 30  # every card cached, unrestricted ones as None
+    assert got == {
+        "980978",
+        "1084028",
+        "800990",
+        "800992",
+        "1013542",
+        "1074392",
+        "709906",
+        "1051684",
+        "1062025",
+        "1092982",
+        "1116646",
+        "1116661",
+    }
+    assert len(a.cache["detail"]) == 36  # every card cached, unrestricted ones as None
     first = len(calls)
-    assert first == 5 + 30
+    assert first == 5 + 36
 
     calls.clear()
     again = ah.AffordableHousingCom(a.cache).fetch()
@@ -140,7 +203,7 @@ def test_fetch_paginates_caches_and_drops_unrestricted(monkeypatch):
 def _site(calls, refuse=()):
     def fake_html(url, **kw):
         calls.append(url)
-        for county in ("kings-county-ny", "bronx-county-ny"):
+        for county in COUNTIES:
             if url == f"{ah.BASE}/{county}/income-restricted/":
                 return (F / f"{county}.html").read_text()
         if "/income-restricted/" in url:
