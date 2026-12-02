@@ -1,0 +1,194 @@
+{
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.97545,
+          40.681942
+        ]
+      },
+      "properties": {
+        "name": "461 DEAN STREET",
+        "housenumber": "461",
+        "street": "DEAN STREET",
+        "postalcode": "11217",
+        "borough": "Brooklyn",
+        "layer": "venue",
+        "label": "461 DEAN STREET, Brooklyn, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.988367,
+          40.687084
+        ]
+      },
+      "properties": {
+        "name": "97 DEAN STREET",
+        "housenumber": "97",
+        "street": "DEAN STREET",
+        "postalcode": "11201",
+        "borough": "Brooklyn",
+        "layer": "venue",
+        "label": "97 DEAN STREET, Brooklyn, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.988367,
+          40.687084
+        ]
+      },
+      "properties": {
+        "name": "103 DEAN STREET",
+        "housenumber": "103",
+        "street": "DEAN STREET",
+        "postalcode": "11201",
+        "borough": "Brooklyn",
+        "layer": "venue",
+        "label": "103 DEAN STREET, Brooklyn, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.988367,
+          40.687084
+        ]
+      },
+      "properties": {
+        "name": "117 DEAN STREET",
+        "housenumber": "117",
+        "street": "DEAN STREET",
+        "postalcode": "11201",
+        "borough": "Brooklyn",
+        "layer": "venue",
+        "label": "117 DEAN STREET, Brooklyn, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.988367,
+          40.687084
+        ]
+      },
+      "properties": {
+        "name": "123 DEAN STREET",
+        "housenumber": "123",
+        "street": "DEAN STREET",
+        "postalcode": "11201",
+        "borough": "Brooklyn",
+        "layer": "venue",
+        "label": "123 DEAN STREET, Brooklyn, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.990988,
+          40.687928
+        ]
+      },
+      "properties": {
+        "name": "47 DEAN STREET",
+        "housenumber": "47",
+        "street": "DEAN STREET",
+        "postalcode": "11201",
+        "borough": "Brooklyn",
+        "layer": "venue",
+        "label": "47 DEAN STREET, Brooklyn, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.985702,
+          40.685846
+        ]
+      },
+      "properties": {
+        "name": "199 DEAN STREET",
+        "housenumber": "199",
+        "street": "DEAN STREET",
+        "postalcode": "11217",
+        "borough": "Brooklyn",
+        "layer": "venue",
+        "label": "199 DEAN STREET, Brooklyn, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.986194,
+          40.686029
+        ]
+      },
+      "properties": {
+        "name": "185 DEAN STREET",
+        "housenumber": "185",
+        "street": "DEAN STREET",
+        "postalcode": "11217",
+        "borough": "Brooklyn",
+        "layer": "venue",
+        "label": "185 DEAN STREET, Brooklyn, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.986444,
+          40.686141
+        ]
+      },
+      "properties": {
+        "name": "177 DEAN STREET",
+        "housenumber": "177",
+        "street": "DEAN STREET",
+        "postalcode": "11217",
+        "borough": "Brooklyn",
+        "layer": "venue",
+        "label": "177 DEAN STREET, Brooklyn, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.986508,
+          40.686167
+        ]
+      },
+      "properties": {
+        "name": "175 DEAN STREET",
+        "housenumber": "175",
+        "street": "DEAN STREET",
+        "postalcode": "11217",
+        "borough": "Brooklyn",
+        "layer": "venue",
+        "label": "175 DEAN STREET, Brooklyn, NY, USA"
+      }
+    }
+  ]
+}

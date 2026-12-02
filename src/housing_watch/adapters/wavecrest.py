@@ -167,6 +167,7 @@ def parse_flyer(heading: str, url: str, blurb: str, text: str) -> Listing:
         url=url,
         address=addr,
         borough=None if outside else parse.borough(where),
+        outside_nyc=bool(outside),
         status=status,
         kind=status if status == "waitlist" else "re-rental",
         units=units,

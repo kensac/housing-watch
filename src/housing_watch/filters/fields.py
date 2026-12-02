@@ -10,6 +10,7 @@ from sqlalchemy import Table, func
 
 from .. import tracker as T
 from ..criteria import Verdict
+from ..models import Borough
 from ..models import values as values_of
 from ..orm import BandRow, EventRow, ListingRow, UnitRow
 
@@ -44,13 +45,14 @@ OP_DOC: dict[Op, str] = {  # what each operator means, for the API docs
 
 # Internal columns nobody filters on, and labels that read better than the column name.
 HIDDEN = {
-    "listings": {"key", "fingerprint", "ext_id", "url", "updated", "official_url"},
+    # borough: the read model's, BOROUGH below
+    "listings": {"key", "fingerprint", "ext_id", "url", "updated", "official_url", "borough"},
     "units": {"id", "listing_key", "pos"},
     "bands": {"id", "unit_id"},
     "events": {"id", "key", "detail"},
 }
 LABELS = {
-    "gone_since": "Removed", "last_changed": "Last changed", "senior_only": "Senior only",
+    "gone_since": "Removed", "last_changed": "Last changed", "senior_only": "Senior only", "outside_nyc": "Outside NYC",
     "units.size": "Unit size", "units.rent": "Rent", "units.ami": "AMI %", "units.unit_no": "Unit #",
     "units.set_aside": "Set-aside", "units.available": "Available", "units.bands.household": "Household size",
     "units.bands.income_min": "Income min", "units.bands.income_max": "Income max", "at": "Time",
@@ -114,7 +116,10 @@ def _columns(table: Table, prefix: str, scope: str, hidden: set[str]) -> list[Fi
     return out
 
 
+# The read model's borough, where it stood among the columns: geocode.py fills it in where the source names none
+BOROUGH = Field("borough", "Borough", "Listing", "enum", "computed", values=Borough)
 COMPUTED = [
+    BOROUGH,
     Field("verdict", "Verdict", "Verdict", "enum", "computed", values=Verdict),
     Field("reason", "Verdict reason", "Verdict", "text", "computed"),
     Field("eligible_units", "Eligible units", "Verdict", "number", "computed"),
@@ -132,9 +137,11 @@ COMPUTED = [
 
 def listing_fields(listings: Table = ListingRow.__table__, prefix: str = "") -> dict[str, Field]:
     fs = _columns(listings, prefix, "listing", HIDDEN["listings"])
+    at = next(i for i, f in enumerate(fs) if f.name == prefix + "address") + 1
+    fs.insert(at, replace(BOROUGH, name=prefix + BOROUGH.name))
     fs += _columns(UnitRow.__table__, prefix + "units.", "unit", HIDDEN["units"])
     fs += _columns(BandRow.__table__, prefix + "units.bands.", "band", HIDDEN["bands"])
-    computed = [replace(f, name=prefix + f.name) for f in COMPUTED]
+    computed = [replace(f, name=prefix + f.name) for f in COMPUTED if f is not BOROUGH]
     return {f.name: f for f in fs + computed}
 
 

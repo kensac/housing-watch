@@ -100,6 +100,8 @@ def unit_verdict(u: Unit, p: Profile = PROFILE, source: str | None = None) -> tu
 def listing_verdict(lst: Listing, p: Profile = PROFILE) -> Judgement:
     if lst.status == "closed":
         return Judgement(EXCLUDED, "closed")
+    if lst.outside_nyc:
+        return Judgement(EXCLUDED, "outside NYC")
     if lst.borough in p.excluded_boroughs:
         return Judgement(EXCLUDED, f"in {lst.borough}")
     if lst.senior_only:

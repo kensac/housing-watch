@@ -1,0 +1,194 @@
+{
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.92025,
+          40.82846
+        ]
+      },
+      "properties": {
+        "name": "947 SHERIDAN AVENUE",
+        "housenumber": "947",
+        "street": "SHERIDAN AVENUE",
+        "postalcode": "10456",
+        "borough": "Bronx",
+        "layer": "venue",
+        "label": "947 SHERIDAN AVENUE, Bronx, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.92284,
+          40.82174
+        ]
+      },
+      "properties": {
+        "name": "686 SHERIDAN AVENUE",
+        "housenumber": "686",
+        "street": "SHERIDAN AVENUE",
+        "postalcode": "10451",
+        "borough": "Bronx",
+        "layer": "venue",
+        "label": "686 SHERIDAN AVENUE, Bronx, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.92284,
+          40.82174
+        ]
+      },
+      "properties": {
+        "name": "702 SHERIDAN AVENUE",
+        "housenumber": "702",
+        "street": "SHERIDAN AVENUE",
+        "postalcode": "10451",
+        "borough": "Bronx",
+        "layer": "venue",
+        "label": "702 SHERIDAN AVENUE, Bronx, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.92284,
+          40.82174
+        ]
+      },
+      "properties": {
+        "name": "712 SHERIDAN AVENUE",
+        "housenumber": "712",
+        "street": "SHERIDAN AVENUE",
+        "postalcode": "10451",
+        "borough": "Bronx",
+        "layer": "venue",
+        "label": "712 SHERIDAN AVENUE, Bronx, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.92284,
+          40.82174
+        ]
+      },
+      "properties": {
+        "name": "718 SHERIDAN AVENUE",
+        "housenumber": "718",
+        "street": "SHERIDAN AVENUE",
+        "postalcode": "10451",
+        "borough": "Bronx",
+        "layer": "venue",
+        "label": "718 SHERIDAN AVENUE, Bronx, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.92284,
+          40.82174
+        ]
+      },
+      "properties": {
+        "name": "724 SHERIDAN AVENUE",
+        "housenumber": "724",
+        "street": "SHERIDAN AVENUE",
+        "postalcode": "10451",
+        "borough": "Bronx",
+        "layer": "venue",
+        "label": "724 SHERIDAN AVENUE, Bronx, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.922861,
+          40.823214
+        ]
+      },
+      "properties": {
+        "name": "754 SHERIDAN AVENUE",
+        "housenumber": "754",
+        "street": "SHERIDAN AVENUE",
+        "postalcode": "10451",
+        "borough": "Bronx",
+        "layer": "venue",
+        "label": "754 SHERIDAN AVENUE, Bronx, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.922861,
+          40.823214
+        ]
+      },
+      "properties": {
+        "name": "758 SHERIDAN AVENUE",
+        "housenumber": "758",
+        "street": "SHERIDAN AVENUE",
+        "postalcode": "10451",
+        "borough": "Bronx",
+        "layer": "venue",
+        "label": "758 SHERIDAN AVENUE, Bronx, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.921839,
+          40.825172
+        ]
+      },
+      "properties": {
+        "name": "812 SHERIDAN AVENUE",
+        "housenumber": "812",
+        "street": "SHERIDAN AVENUE",
+        "postalcode": "10451",
+        "borough": "Bronx",
+        "layer": "venue",
+        "label": "812 SHERIDAN AVENUE, Bronx, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.920293,
+          40.82669
+        ]
+      },
+      "properties": {
+        "name": "894 SHERIDAN AVENUE",
+        "housenumber": "894",
+        "street": "SHERIDAN AVENUE",
+        "postalcode": "10451",
+        "borough": "Bronx",
+        "layer": "venue",
+        "label": "894 SHERIDAN AVENUE, Bronx, NY, USA"
+      }
+    }
+  ]
+}

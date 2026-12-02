@@ -19,6 +19,16 @@ from ._pagekit import snapshot
 
 URL = "https://www.clintonmanagement.com/availabilities/affordable/"
 CONTACT = "cm_leasing@cmnyc.com, (347) 287-3100"
+# A card with no address names its borough only by the abbreviation in its title ("Atlantic Bk")
+_ABBR = {"bk": "Brooklyn", "bx": "Bronx"}
+_ABBR_RE = re.compile(r"\b(bk|bx)\b", re.I)
+
+
+def _borough(addr: str | None, title: str) -> str | None:
+    if b := parse.borough(addr, title):
+        return b
+    m = _ABBR_RE.search(title)
+    return _ABBR[m.group(1).lower()] if m else None
 
 
 def parse_cards(html: str, url: str = URL) -> list[Listing]:
@@ -58,7 +68,7 @@ def parse_cards(html: str, url: str = URL) -> list[Listing]:
                     title=title,
                     url=links[0] if open_ and links else url,
                     address=addr,
-                    borough=parse.borough(addr, title),
+                    borough=_borough(addr, title),
                     status="open" if open_ else "closed",
                     units=units,
                     senior_only=senior,

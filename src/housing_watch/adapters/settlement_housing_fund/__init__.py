@@ -45,6 +45,7 @@ KNOWN_BOROUGH = {
     "30 kent": "Brooklyn",
     "146 pierrepont": "Brooklyn",
     "3333 broadway": "Manhattan",
+    "the biltmore": "Manhattan",  # 271 West 47th Street
 }
 _DIRS = {"w", "west", "e", "east", "n", "north", "s", "south"}
 
@@ -261,7 +262,6 @@ def parse_pronto(d: dict, page_url: str) -> Listing:
     waitlist = p.get("is_waitlist") or p.get("waitlist_only")
     how = p.get("application_link") or page_url
     contact = p.get("contact_email") or "marketinginfo@shfinc.org"
-    outside = "" if parse.borough(p.get("address")) else " Outside NYC."
     return Listing(
         source=SOURCE,
         ext_id=f"pronto-{p['id']}",
@@ -269,11 +269,12 @@ def parse_pronto(d: dict, page_url: str) -> Listing:
         url=page_url,
         address=p.get("address"),
         borough=parse.borough(p.get("address")),
+        outside_nyc=parse.outside_nyc(p.get("address")),
         status="waitlist" if waitlist else "open",
         kind="waitlist" if waitlist else "re-rental",
         units=units,
         deadline=p.get("application_deadline"),
-        notes=f"Apply online via Pronto (account required): {how}. Contact {contact}.{outside}",
+        notes=f"Apply online via Pronto (account required): {how}. Contact {contact}.",
     )
 
 

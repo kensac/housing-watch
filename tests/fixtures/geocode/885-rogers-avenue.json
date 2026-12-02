@@ -1,0 +1,194 @@
+{
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.951823,
+          40.648589
+        ]
+      },
+      "properties": {
+        "name": "885 ROGERS AVENUE",
+        "housenumber": "885",
+        "street": "ROGERS AVENUE",
+        "postalcode": "11226",
+        "borough": "Brooklyn",
+        "layer": "venue",
+        "label": "885 ROGERS AVENUE, Brooklyn, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.953298,
+          40.661061
+        ]
+      },
+      "properties": {
+        "name": "463 ROGERS AVENUE",
+        "housenumber": "463",
+        "street": "ROGERS AVENUE",
+        "postalcode": "11225",
+        "borough": "Brooklyn",
+        "layer": "venue",
+        "label": "463 ROGERS AVENUE, Brooklyn, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.953304,
+          40.661116
+        ]
+      },
+      "properties": {
+        "name": "461 ROGERS AVENUE",
+        "housenumber": "461",
+        "street": "ROGERS AVENUE",
+        "postalcode": "11225",
+        "borough": "Brooklyn",
+        "layer": "venue",
+        "label": "461 ROGERS AVENUE, Brooklyn, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.953706,
+          40.660485
+        ]
+      },
+      "properties": {
+        "name": "478 ROGERS AVENUE",
+        "housenumber": "478",
+        "street": "ROGERS AVENUE",
+        "postalcode": "11225",
+        "borough": "Brooklyn",
+        "layer": "venue",
+        "label": "478 ROGERS AVENUE, Brooklyn, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.953662,
+          40.660113
+        ]
+      },
+      "properties": {
+        "name": "500 ROGERS AVENUE",
+        "housenumber": "500",
+        "street": "ROGERS AVENUE",
+        "postalcode": "11225",
+        "borough": "Brooklyn",
+        "layer": "venue",
+        "label": "500 ROGERS AVENUE, Brooklyn, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.953218,
+          40.660343
+        ]
+      },
+      "properties": {
+        "name": "485 ROGERS AVENUE",
+        "housenumber": "485",
+        "street": "ROGERS AVENUE",
+        "postalcode": "11225",
+        "borough": "Brooklyn",
+        "layer": "venue",
+        "label": "485 ROGERS AVENUE, Brooklyn, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.953171,
+          40.660514
+        ]
+      },
+      "properties": {
+        "name": "479 ROGERS AVENUE",
+        "housenumber": "479",
+        "street": "ROGERS AVENUE",
+        "postalcode": "11225",
+        "borough": "Brooklyn",
+        "layer": "venue",
+        "label": "479 ROGERS AVENUE, Brooklyn, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.953619,
+          40.659722
+        ]
+      },
+      "properties": {
+        "name": "502 ROGERS AVENUE",
+        "housenumber": "502",
+        "street": "ROGERS AVENUE",
+        "postalcode": "11225",
+        "borough": "Brooklyn",
+        "layer": "venue",
+        "label": "502 ROGERS AVENUE, Brooklyn, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.953619,
+          40.659722
+        ]
+      },
+      "properties": {
+        "name": "504 ROGERS AVENUE",
+        "housenumber": "504",
+        "street": "ROGERS AVENUE",
+        "postalcode": "11225",
+        "borough": "Brooklyn",
+        "layer": "venue",
+        "label": "504 ROGERS AVENUE, Brooklyn, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.953151,
+          40.659634
+        ]
+      },
+      "properties": {
+        "name": "511 ROGERS AVENUE",
+        "housenumber": "511",
+        "street": "ROGERS AVENUE",
+        "postalcode": "11225",
+        "borough": "Brooklyn",
+        "layer": "venue",
+        "label": "511 ROGERS AVENUE, Brooklyn, NY, USA"
+      }
+    }
+  ]
+}

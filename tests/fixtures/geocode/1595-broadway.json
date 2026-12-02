@@ -1,0 +1,194 @@
+{
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.985113,
+          40.760648
+        ]
+      },
+      "properties": {
+        "name": "1595 BROADWAY",
+        "housenumber": "1595",
+        "street": "BROADWAY",
+        "postalcode": "10019",
+        "borough": "Manhattan",
+        "layer": "venue",
+        "label": "1595 BROADWAY, New York, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.91479,
+          40.68574
+        ]
+      },
+      "properties": {
+        "name": "1595 B'WAY",
+        "housenumber": "1595",
+        "street": "B'WAY",
+        "postalcode": "11207",
+        "borough": "Brooklyn",
+        "layer": "venue",
+        "label": "1595 B'WAY, Brooklyn, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.91479,
+          40.68574
+        ]
+      },
+      "properties": {
+        "name": "1595 BROADWAY",
+        "housenumber": "1595",
+        "street": "BROADWAY",
+        "postalcode": "11207",
+        "borough": "Brooklyn",
+        "layer": "venue",
+        "label": "1595 BROADWAY, Brooklyn, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.985113,
+          40.760648
+        ]
+      },
+      "properties": {
+        "name": "1595 B'WAY",
+        "housenumber": "1595",
+        "street": "B'WAY",
+        "postalcode": "10019",
+        "borough": "Manhattan",
+        "layer": "venue",
+        "label": "1595 B'WAY, New York, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.91479,
+          40.68574
+        ]
+      },
+      "properties": {
+        "name": "1595 BWAY EAST",
+        "housenumber": "1595",
+        "street": "BWAY EAST",
+        "postalcode": "11207",
+        "borough": "Brooklyn",
+        "layer": "venue",
+        "label": "1595 BWAY EAST, Brooklyn, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.972126,
+          40.795188
+        ]
+      },
+      "properties": {
+        "name": "2575 B'WAY",
+        "housenumber": "2575",
+        "street": "B'WAY",
+        "postalcode": "10025",
+        "borough": "Manhattan",
+        "layer": "venue",
+        "label": "2575 B'WAY, New York, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.972126,
+          40.795188
+        ]
+      },
+      "properties": {
+        "name": "2575 BROADWAY",
+        "housenumber": "2575",
+        "street": "BROADWAY",
+        "postalcode": "10025",
+        "borough": "Manhattan",
+        "layer": "venue",
+        "label": "2575 BROADWAY, New York, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.972126,
+          40.795188
+        ]
+      },
+      "properties": {
+        "name": "2563 BROADWAY",
+        "housenumber": "2563",
+        "street": "BROADWAY",
+        "postalcode": "10025",
+        "borough": "Manhattan",
+        "layer": "venue",
+        "label": "2563 BROADWAY, New York, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.971436,
+          40.795641
+        ]
+      },
+      "properties": {
+        "name": "2581 B'WAY",
+        "housenumber": "2581",
+        "street": "B'WAY",
+        "postalcode": "10025",
+        "borough": "Manhattan",
+        "layer": "venue",
+        "label": "2581 B'WAY, New York, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.971436,
+          40.795641
+        ]
+      },
+      "properties": {
+        "name": "2581 BROADWAY",
+        "housenumber": "2581",
+        "street": "BROADWAY",
+        "postalcode": "10025",
+        "borough": "Manhattan",
+        "layer": "venue",
+        "label": "2581 BROADWAY, New York, NY, USA"
+      }
+    }
+  ]
+}

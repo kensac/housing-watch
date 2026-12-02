@@ -83,9 +83,10 @@ def _fp(lst: Listing) -> str:
         ),
         key=repr,  # fields can be None, which tuples won't compare
     )
-    return hashlib.sha256(
-        json.dumps([lst.status, lst.deadline, lst.borough, lst.senior_only, lst.kind, units], default=str).encode()
-    ).hexdigest()
+    facts = [lst.status, lst.deadline, lst.borough, lst.senior_only, lst.kind, units]
+    if lst.outside_nyc:  # only when set, so the hashes stored before the field existed still match
+        facts.append("outside_nyc")
+    return hashlib.sha256(json.dumps(facts, default=str).encode()).hexdigest()
 
 
 def _brief(lst: Listing) -> dict:
@@ -97,6 +98,7 @@ def _brief(lst: Listing) -> dict:
         "kind": lst.kind,
         "borough": lst.borough,
         "senior_only": lst.senior_only,
+        "outside_nyc": lst.outside_nyc,
         "units": [
             [u.size, u.unit_no, u.rent, u.ami, u.available, u.set_aside,
              [[b.household, b.income_min, b.income_max] for b in u.bands]]

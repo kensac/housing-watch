@@ -25,7 +25,9 @@ def test_fields_come_from_the_model():
     band = FS["units.bands.household"]
     assert band.group == "Income band" and band.path == ("units", "bands", "household")
     assert not {"key", "fingerprint", "units.id", "units.bands.unit_id"} & set(FS)  # internal columns stay hidden
-    assert F.EVENT_FIELDS["listing.borough"].scope == "listing" and F.EVENT_FIELDS["first_run"].type == "bool"
+    # the borough is the read model's: geocode.py fills it in where the source names none
+    assert FS["borough"].scope == "computed" and FS["outside_nyc"].type == "bool"
+    assert F.EVENT_FIELDS["listing.kind"].scope == "listing" and F.EVENT_FIELDS["first_run"].type == "bool"
     assert F.EVENT_FIELDS["type"].type == "enum" and F.EVENT_FIELDS["listing.units.bands.household"]
 
 
@@ -126,8 +128,8 @@ def sql(tree: dict) -> str:
 
 
 def test_sql_per_operator():
-    assert sql({"borough": {"in": ["Brooklyn", "Queens"]}}) == "listings.borough IN ('Brooklyn', 'Queens')"
-    assert sql({"borough": {"not_in": ["Bronx"]}}) == "(listings.borough NOT IN ('Bronx')) OR listings.borough IS NULL"
+    assert sql({"kind": {"in": ["lottery", "waitlist"]}}) == "listings.kind IN ('lottery', 'waitlist')"
+    assert sql({"status": {"not_in": ["closed"]}}) == "(listings.status NOT IN ('closed')) OR listings.status IS NULL"
     assert "ILIKE" in sql({"notes": {"contains": "50%"}}) and "50\\" in sql({"notes": {"contains": "50%"}})
     assert sql({"notes": {"not_contains": "x"}}) == "listings.notes NOT ILIKE '%%x%%' OR listings.notes IS NULL"
     assert sql({"address": {"empty": True}}) == "listings.address IS NULL OR listings.address = ''"

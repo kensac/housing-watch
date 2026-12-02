@@ -46,3 +46,13 @@ def test_card_moving_to_current_vacancies_reopens(store):
     assert db.record_listings(c, "clinton", list(after.values())) == 1
     c.flush()  # textual SQL does not autoflush
     assert c.scalar(text("SELECT type FROM events ORDER BY id DESC LIMIT 1")) == "reopened"
+
+
+def test_card_without_address_takes_its_borough_from_the_title():
+    # 2026-12-01: "Atlantic Bk" has vacancies and prints no address
+    ls = by_id(
+        parse_cards((Path(__file__).parent / "fixtures" / "clinton" / "affordable-atlantic-bk.html").read_text())
+    )
+    bk = ls["atlantic-bk"]
+    assert (bk.status, bk.address, bk.borough) == ("open", None, "Brooklyn")
+    assert ls["crossroads-plaza"].borough == "Bronx"

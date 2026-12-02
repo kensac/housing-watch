@@ -76,7 +76,7 @@ export const ChipFieldsDoc = graphql(`
 
 export const ListingFieldsDoc = graphql(`
   fragment ListingFields on Listing {
-    key source title url address borough status kind deadline senior_only first_seen last_changed gone_since
+    key source title url address borough status kind deadline senior_only outside_nyc first_seen last_changed gone_since
     verdict reason units eligible_units sizes rent_min rent_max ami_min ami_max commute
     commute_route { lines walk_min transfers } application application_group application_since
     application_since_baseline application_notes tracker_row tracker_match copy_of copies
@@ -115,7 +115,8 @@ export const FilterFieldsDoc = graphql(`
   fragment ListingFilterFields on ListingFilter {
     source { ...TextFilterFields } title { ...TextFilterFields } address { ...TextFilterFields }
     borough { in not_in empty } status { in not_in empty } kind { in not_in empty } deadline { ...TextFilterFields }
-    senior_only { ...BoolFilterFields } notes { ...TextFilterFields } first_seen { ...TimeFilterFields }
+    senior_only { ...BoolFilterFields } outside_nyc { ...BoolFilterFields } notes { ...TextFilterFields }
+    first_seen { ...TimeFilterFields }
     last_seen { ...TimeFilterFields } last_changed { ...TimeFilterFields } gone_since { ...TimeFilterFields }
     verdict { in not_in empty } reason { ...TextFilterFields } eligible_units { ...NumberFilterFields }
     unit_count { ...NumberFilterFields } commute { ...NumberFilterFields } application { ...TextFilterFields }

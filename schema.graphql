@@ -410,6 +410,7 @@ enum FilterFieldName {
   kind
   deadline
   senior_only
+  outside_nyc
   notes
   first_seen
   last_seen
@@ -447,6 +448,7 @@ enum FilterFieldName {
   listing_kind
   listing_deadline
   listing_senior_only
+  listing_outside_nyc
   listing_notes
   listing_first_seen
   listing_last_seen
@@ -627,6 +629,8 @@ type Listing {
   title: String!
   url: String!
   address: String
+
+  """The source's, else the one NYC GeoSearch places its address in"""
   borough: Borough
 
   """As published, or "gone" once the source stopped listing it"""
@@ -634,6 +638,7 @@ type Listing {
   kind: Kind!
   deadline: Date
   senior_only: Boolean!
+  outside_nyc: Boolean!
   first_seen: DateTime!
   last_changed: DateTime!
   gone_since: DateTime
@@ -766,7 +771,7 @@ type ListingFilter {
   """Address."""
   address: TextFilter
 
-  """Borough."""
+  """Borough (Listing)."""
   borough: BoroughFilter
 
   """Status."""
@@ -780,6 +785,9 @@ type ListingFilter {
 
   """Senior only."""
   senior_only: BoolFilter
+
+  """Outside NYC."""
+  outside_nyc: BoolFilter
 
   """Notes."""
   notes: TextFilter
@@ -840,7 +848,7 @@ input ListingFilterInput {
   """Address."""
   address: TextFilterInput = null
 
-  """Borough."""
+  """Borough (Listing)."""
   borough: BoroughFilterInput = null
 
   """Status."""
@@ -854,6 +862,9 @@ input ListingFilterInput {
 
   """Senior only."""
   senior_only: BoolFilterInput = null
+
+  """Outside NYC."""
+  outside_nyc: BoolFilterInput = null
 
   """Notes."""
   notes: TextFilterInput = null
@@ -1124,6 +1135,7 @@ input OverrideFieldsInput {
   """ISO date (YYYY-MM-DD)."""
   deadline: String
   senior_only: Boolean
+  outside_nyc: Boolean
   notes: String
 }
 

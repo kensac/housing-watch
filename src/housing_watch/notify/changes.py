@@ -43,9 +43,10 @@ def describe(before: dict, after: dict) -> list[str]:
         out.append(f"Status: {before.get('status')} → {after.get('status')}")
     if before.get("deadline") != after.get("deadline"):
         out.append(f"Deadline: {before.get('deadline') or 'none'} → {after.get('deadline') or 'none'}")
-    for k in ("kind", "borough", "senior_only"):
+    for k in ("kind", "borough", "senior_only", "outside_nyc"):
         if k in before and k in after and before[k] != after[k]:
-            out.append(f"{k.replace('_', ' ').capitalize()}: {before[k]} → {after[k]}")
+            name = "Outside NYC" if k == "outside_nyc" else k.replace("_", " ").capitalize()
+            out.append(f"{name}: {before[k]} → {after[k]}")
     b = {_ukey(u): u for u in before.get("units") or []}
     a = {_ukey(u): u for u in after.get("units") or []}
     gone = [u for k, u in b.items() if k not in a]

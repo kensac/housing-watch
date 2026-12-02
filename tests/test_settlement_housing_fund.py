@@ -117,7 +117,18 @@ def test_pronto_waterside():
 
 def test_pronto_sawyer_is_outside_nyc():
     lst = parse_pronto(json.loads((F / "pronto-482.json").read_text()), "https://bit.ly/SawyerPlaceListings")
-    assert lst.borough is None and "Outside NYC" in lst.notes and len(lst.units) == 16
+    assert (lst.borough, lst.outside_nyc, len(lst.units)) == (None, True, 16)
+    assert listing_verdict(lst).reason == "outside NYC"
+    waterside = parse_pronto(json.loads((F / "pronto-7409.json").read_text()), "https://bit.ly/WatersidePlazaListings")
+    assert not waterside.outside_nyc
+
+
+def test_building_named_without_an_address():
+    choices = json.dumps({"Choices": [{"Description": "The Biltmore Unit 15K (130% AMI Studio)"}]})
+    q = {"type": "Question.Choice", "order": 1, "title": "130% AMI", "questionInfo": choices}
+    form = {"status": "Active", "questions": [q]}
+    (lst,) = parse_form(form, FORM_URL, {})
+    assert (lst.title, lst.borough, [u.unit_no for u in lst.units]) == ("The Biltmore", "Manhattan", ["15K"])
 
 
 def test_registration_only_link_takes_window_from_form_config():

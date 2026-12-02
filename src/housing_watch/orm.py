@@ -51,6 +51,7 @@ class ListingRow(Base):
     kind: Mapped[str] = mapped_column(Text, info={"values": Kind})
     deadline: Mapped[str | None] = mapped_column(Text)
     senior_only: Mapped[bool] = mapped_column(Boolean, default=False)
+    outside_nyc: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))
     notes: Mapped[str | None] = mapped_column(Text)
     official_url: Mapped[str | None] = mapped_column(Text)  # an aggregator's link to the real posting
     fingerprint: Mapped[str] = mapped_column(Text)  # hash of the fields whose change is an event
@@ -229,11 +230,12 @@ class GeocodeRow(Base):
     """Where one listing address is, as NYC Planning's GeoSearch placed it (geocode.py)."""
 
     __tablename__ = "geocodes"
-    origin: Mapped[str] = mapped_column(Text, primary_key=True)  # commute.origin(address, borough)
+    origin: Mapped[str] = mapped_column(Text, primary_key=True)  # commute.origin, or geocode.bare when no borough
     lat: Mapped[float | None] = mapped_column(Float)  # None unless status is ok
     lon: Mapped[float | None] = mapped_column(Float)
     status: Mapped[str] = mapped_column(Text)  # ok | miss (no precise match) | failed (the request failed)
-    detail: Mapped[dict | None] = mapped_column(JSONB)  # {"label", "layer"} when ok; {"error", "fails"} when failed
+    # {"label", "layer"} when ok, and "borough" for a bare-address lookup; {"error", "fails"} when failed
+    detail: Mapped[dict | None] = mapped_column(JSONB)
     computed: Mapped[datetime] = mapped_column(TS, server_default=func.now())
 
 

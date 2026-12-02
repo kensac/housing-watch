@@ -1,0 +1,194 @@
+{
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.92722,
+          40.8063
+        ]
+      },
+      "properties": {
+        "name": "40 BRUCKNER BOULEVARD",
+        "housenumber": "40",
+        "street": "BRUCKNER BOULEVARD",
+        "postalcode": "10454",
+        "borough": "Bronx",
+        "layer": "venue",
+        "label": "40 BRUCKNER BOULEVARD, Bronx, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.82909,
+          40.82703
+        ]
+      },
+      "properties": {
+        "name": "BRUCKNER PLAYGROUND",
+        "housenumber": null,
+        "street": "BRUCKNER PLAYGROUND",
+        "postalcode": "10465",
+        "borough": "Bronx",
+        "layer": "venue",
+        "label": "BRUCKNER PLAYGROUND, Bronx, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.82909,
+          40.82703
+        ]
+      },
+      "properties": {
+        "name": "BRUCKNER PLGD",
+        "housenumber": null,
+        "street": "BRUCKNER PLGD",
+        "postalcode": "10465",
+        "borough": "Bronx",
+        "layer": "venue",
+        "label": "BRUCKNER PLGD, Bronx, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.82909,
+          40.82703
+        ]
+      },
+      "properties": {
+        "name": "BRUCKNER PG",
+        "housenumber": null,
+        "street": "BRUCKNER PG",
+        "postalcode": "10465",
+        "borough": "Bronx",
+        "layer": "venue",
+        "label": "BRUCKNER PG, Bronx, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.921027,
+          40.804526
+        ]
+      },
+      "properties": {
+        "name": "125 BRUCKNER BOULEVARD",
+        "housenumber": "125",
+        "street": "BRUCKNER BOULEVARD",
+        "postalcode": "10454",
+        "borough": "Bronx",
+        "layer": "venue",
+        "label": "125 BRUCKNER BOULEVARD, Bronx, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.92722,
+          40.8063
+        ]
+      },
+      "properties": {
+        "name": "54 BRUCKNER BOULEVARD",
+        "housenumber": "54",
+        "street": "BRUCKNER BOULEVARD",
+        "postalcode": "10454",
+        "borough": "Bronx",
+        "layer": "venue",
+        "label": "54 BRUCKNER BOULEVARD, Bronx, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.92722,
+          40.8063
+        ]
+      },
+      "properties": {
+        "name": "58 BRUCKNER BOULEVARD",
+        "housenumber": "58",
+        "street": "BRUCKNER BOULEVARD",
+        "postalcode": "10454",
+        "borough": "Bronx",
+        "layer": "venue",
+        "label": "58 BRUCKNER BOULEVARD, Bronx, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.92722,
+          40.8063
+        ]
+      },
+      "properties": {
+        "name": "62 BRUCKNER BOULEVARD",
+        "housenumber": "62",
+        "street": "BRUCKNER BOULEVARD",
+        "postalcode": "10454",
+        "borough": "Bronx",
+        "layer": "venue",
+        "label": "62 BRUCKNER BOULEVARD, Bronx, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.92722,
+          40.8063
+        ]
+      },
+      "properties": {
+        "name": "46 BRUCKNER BOULEVARD",
+        "housenumber": "46",
+        "street": "BRUCKNER BOULEVARD",
+        "postalcode": "10454",
+        "borough": "Bronx",
+        "layer": "venue",
+        "label": "46 BRUCKNER BOULEVARD, Bronx, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.926196,
+          40.805959
+        ]
+      },
+      "properties": {
+        "name": "80 BRUCKNER BOULEVARD",
+        "housenumber": "80",
+        "street": "BRUCKNER BOULEVARD",
+        "postalcode": "10454",
+        "borough": "Bronx",
+        "layer": "venue",
+        "label": "80 BRUCKNER BOULEVARD, Bronx, NY, USA"
+      }
+    }
+  ]
+}

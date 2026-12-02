@@ -46,7 +46,8 @@ def test_canterbury_senior_staten_island():
 
 def test_outside_nyc_has_no_borough():
     lst = flyer("LaPorteApartments")
-    assert lst.borough is None and lst.notes.startswith("Outside NYC (Mt. Vernon)")
+    assert (lst.borough, lst.outside_nyc) == (None, True) and lst.notes.startswith("Outside NYC (Mt. Vernon)")
+    assert listing_verdict(lst).reason == "outside NYC"
     assert [(u.size, u.rent) for u in lst.units] == [
         ("studio", 1586.0),
         ("1br", 1401.0),
@@ -54,7 +55,9 @@ def test_outside_nyc_has_no_borough():
         ("2br", 2019.0),
     ]
     assert "www.ApplyLaPorte.com" in lst.notes
-    assert flyer("UnionSeniorPlaza").borough is None  # Hempstead zip 11550; office zip 11418 must not count
+    union = flyer("UnionSeniorPlaza")  # Hempstead zip 11550; office zip 11418 must not count
+    assert (union.borough, union.outside_nyc, listing_verdict(union).reason) == (None, True, "outside NYC")
+    assert not flyer("CanterburyHouse").outside_nyc
 
 
 def test_west_61st_manhattan_senior_studio():

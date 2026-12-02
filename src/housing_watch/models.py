@@ -68,6 +68,7 @@ class Listing:
     url: str
     address: str | None = None
     borough: Borough | None = None
+    outside_nyc: bool = False  # the address is outside the five boroughs (borough stays None)
     status: PublishedStatus = "open"
     kind: Kind = "re-rental"
     units: list[Unit] = field(default_factory=list)

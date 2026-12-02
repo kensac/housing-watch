@@ -1,0 +1,194 @@
+{
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.959708,
+          40.73636
+        ]
+      },
+      "properties": {
+        "name": "2 BLUE SLIP",
+        "housenumber": "2",
+        "street": "BLUE SLIP",
+        "postalcode": "11222",
+        "borough": "Brooklyn",
+        "layer": "venue",
+        "label": "2 BLUE SLIP, Brooklyn, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.959142,
+          40.736842
+        ]
+      },
+      "properties": {
+        "name": "1 BLUE SLIP",
+        "housenumber": "1",
+        "street": "BLUE SLIP",
+        "postalcode": "11222",
+        "borough": "Brooklyn",
+        "layer": "venue",
+        "label": "1 BLUE SLIP, Brooklyn, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.959142,
+          40.736842
+        ]
+      },
+      "properties": {
+        "name": "3 BLUE SLIP",
+        "housenumber": "3",
+        "street": "BLUE SLIP",
+        "postalcode": "11222",
+        "borough": "Brooklyn",
+        "layer": "venue",
+        "label": "3 BLUE SLIP, Brooklyn, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.95928,
+          40.736105
+        ]
+      },
+      "properties": {
+        "name": "5 BLUE SLIP",
+        "housenumber": "5",
+        "street": "BLUE SLIP",
+        "postalcode": "11222",
+        "borough": "Brooklyn",
+        "layer": "venue",
+        "label": "5 BLUE SLIP, Brooklyn, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.959708,
+          40.73636
+        ]
+      },
+      "properties": {
+        "name": "41 BLUE SLIP",
+        "housenumber": "41",
+        "street": "BLUE SLIP",
+        "postalcode": "11222",
+        "borough": "Brooklyn",
+        "layer": "venue",
+        "label": "41 BLUE SLIP, Brooklyn, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.959708,
+          40.73636
+        ]
+      },
+      "properties": {
+        "name": "4 BLUE SLIP",
+        "housenumber": "4",
+        "street": "BLUE SLIP",
+        "postalcode": "11222",
+        "borough": "Brooklyn",
+        "layer": "venue",
+        "label": "4 BLUE SLIP, Brooklyn, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -74.00268,
+          40.70821
+        ]
+      },
+      "properties": {
+        "name": "2 PECK SLIP",
+        "housenumber": "2",
+        "street": "PECK SLIP",
+        "postalcode": "10038",
+        "borough": "Manhattan",
+        "layer": "venue",
+        "label": "2 PECK SLIP, New York, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -74.010442,
+          40.703707
+        ]
+      },
+      "properties": {
+        "name": "2 COENTIES SLIP",
+        "housenumber": "2",
+        "street": "COENTIES SLIP",
+        "postalcode": "10004",
+        "borough": "Manhattan",
+        "layer": "venue",
+        "label": "2 COENTIES SLIP, New York, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -74.010364,
+          40.703615
+        ]
+      },
+      "properties": {
+        "name": "2 1/2 COENTIES SLIP",
+        "housenumber": "2 1/2",
+        "street": "COENTIES SLIP",
+        "postalcode": "10004",
+        "borough": "Manhattan",
+        "layer": "venue",
+        "label": "2 1/2 COENTIES SLIP, New York, NY, USA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.983592,
+          40.711173
+        ]
+      },
+      "properties": {
+        "name": "2 GOUVERNEUR SLIP EAST",
+        "housenumber": "2",
+        "street": "GOUVERNEUR SLIP EAST",
+        "postalcode": "10002",
+        "borough": "Manhattan",
+        "layer": "venue",
+        "label": "2 GOUVERNEUR SLIP EAST, New York, NY, USA"
+      }
+    }
+  ]
+}

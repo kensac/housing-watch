@@ -29,11 +29,12 @@ class ListingSummary:
     title: str
     url: str
     address: str | None
-    borough: Borough | None
+    borough: Borough | None  # the source's, else the one NYC GeoSearch places its address in
     status: Status  # as published, or "gone" once the source stopped listing it
     kind: Kind
     deadline: date | None
     senior_only: bool
+    outside_nyc: bool
     first_seen: datetime
     last_changed: datetime
     gone_since: datetime | None
@@ -89,6 +90,7 @@ def _summary(
         kind=lst.kind,
         deadline=day(lst.deadline),
         senior_only=lst.senior_only,
+        outside_nyc=lst.outside_nyc,
         first_seen=r.first_seen,
         last_changed=r.last_changed,
         gone_since=r.gone_since,
@@ -118,12 +120,22 @@ def _with_tracker(x: ListingSummary, ref: T.Ref | None) -> ListingSummary:
                    application_notes=ref.notes, tracker_row=ref.property, tracker_match=ref.how)  # fmt: skip
 
 
+def _with_borough(lst: Listing, boroughs: dict[str, Borough]) -> Listing:
+    """The listing with the borough its bare-address lookup settled on, when its source names none."""
+    b = boroughs.get(G.bare(lst.address, lst.borough, lst.outside_nyc) or "")
+    return replace(lst, borough=b) if b else lst
+
+
 def _point(points: dict, lst: Listing) -> dict:
-    pt = points.get(C.origin(lst.address, lst.borough) or "")
+    if lst.outside_nyc:  # GeoSearch knows only the city: what it found for the address is somewhere else
+        return {}
+    pt = points.get(C.origin(lst.address, lst.borough) or "") or points.get(G.bare(lst.address, None) or "")
     return {"lat": pt[0], "lon": pt[1]} if pt else {}
 
 
 def _commute(commutes: dict, lst: Listing) -> dict:
+    if lst.outside_nyc:
+        return {}
     c = commutes.get(C.origin(lst.address, lst.borough) or "")
     if not (c and c.status == "ok"):
         return {}
@@ -328,9 +340,9 @@ def _judged(engine: Engine, p: Profile) -> _Judged:
             return hit[1]
         with _lock:
             commutes = C.table(engine)
-            points = G.table(engine)
+            points, boroughs = G.table(engine), G.boroughs(engine)
             rows = _load(s)
-            lsts = [listing_from_row(r) for r in rows]
+            lsts = [_with_borough(listing_from_row(r), boroughs) for r in rows]
             out = [_summary(r, lst, p, commutes, points) for r, lst in zip(rows, lsts, strict=True)]
             refs = T.match(out, *T.load(engine), T.history(engine))  # the tracker's rows, matched to listings
             out = [_with_tracker(x, refs.get(x.key)) for x in out]
