@@ -1,8 +1,9 @@
 """Where a listing is, for the map: its address placed by NYC Planning's GeoSearch (free, New York City only, no key).
 
 Each origin (commute.origin: the address with its borough) is looked up once and stored in `geocodes`. A lookup
-that finds nothing precise is kept as a miss; a request that failed is retried after a backoff. Only listed
-listings are looked up. queries/ attaches the point to listings at read time.
+that finds nothing precise is kept as a miss; a request that failed is retried after a backoff. Every listing in
+NYC is looked up, removed ones too (one applied to still belongs on the map), those still listed first, so a
+backlog of removed ones never holds up a new listing. queries/ attaches the point to listings at read time.
 
 A listing whose source names no borough (and that is not outside NYC) has its bare address looked up instead
 (`bare`): the borough is taken only when every building GeoSearch finds at that house number and street is in
@@ -98,18 +99,25 @@ def settle(resp: dict, address: str) -> tuple[float, float, dict] | None:
     return float(lat), float(lon), {"label": props.get("label"), "layer": props.get("layer"), "borough": b}
 
 
-def _wanted(engine: Engine) -> tuple[set[str], set[str]]:
-    """(origins, bare addresses) of the listings still listed."""
+def _wanted(engine: Engine) -> tuple[set[str], set[str], set[str]]:
+    """(origins, bare addresses, those of them a listing still listed has) of every listing not outside NYC."""
     from . import queries  # queries imports this module
 
-    live = [x for x in queries.judged(engine) if not x.gone_since and not x.outside_nyc]
-    origins = {o for x in live if (o := origin(x.address, x.borough))}
-    return origins, {b for x in live if (b := bare(x.address, x.borough))}
+    origins, bares, live = set(), set(), set()
+    for x in queries.judged(engine):
+        if x.outside_nyc:
+            continue
+        o, b = origin(x.address, x.borough), bare(x.address, x.borough)
+        origins.update([o] if o else [])
+        bares.update([b] if b else [])
+        if not x.gone_since:
+            live.update(k for k in (o, b) if k)
+    return origins, bares, live
 
 
 def wanted(engine: Engine) -> set[str]:
-    """Origins and bare addresses of the listings still listed."""
-    origins, bares = _wanted(engine)
+    """Origins and bare addresses of every listing not outside NYC, removed ones included."""
+    origins, bares, _ = _wanted(engine)
     return origins | bares
 
 
@@ -122,8 +130,8 @@ def refresh(engine: Engine, now: datetime | None = None, limit: int = BATCH) -> 
     done = {
         r.origin for r in rows if r.origin not in fails or r.computed > now - RETRY * 2 ** min(fails[r.origin] - 1, 6)
     }
-    origins, bares = _wanted(engine)
-    todo = sorted((origins | bares) - done)[:limit]
+    origins, bares, live = _wanted(engine)
+    todo = sorted((origins | bares) - done, key=lambda o: (o not in live, o))[:limit]  # listed listings first
     found = []
     for src in todo:
         try:

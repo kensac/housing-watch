@@ -1,6 +1,6 @@
 // A list page's state, typed by its page: the filter object (`ListingFilterInput` / `EventFilterInput`, generated
-// from schema.graphql), the search, the sort and the columns. It lives in the URL: `filter` as JSON, `sort` as
-// `field.direction,...`, `cols` as a list. Everything read from the URL, or edited generically by path, is checked
+// from schema.graphql), the search, the sort, the columns and whether removed listings show. It lives in the URL:
+// `filter` as JSON, `sort` as `field.direction,...`, `cols` as a list, `gone=1` when removed listings show. Everything read from the URL, or edited generically by path, is checked
 // against the server's field registry (`meta`) before it is typed; what does not check out is dropped.
 import type {
   EventColumn, EventFilterInput, Field, ListingColumn, ListingFilterInput, Meta, Page, PageFilterInput,
@@ -13,13 +13,13 @@ import type {
 } from './gql/graphql'
 
 export interface Sorted<F extends string> { field: F; direction: SortDirection }
-export interface ListingsState { page: 'listings'; filter: ListingFilterInput; q: string; sort: Sorted<ListingSortField>[]; columns: ListingColumn[] }
-export interface UnitsState { page: 'units'; filter: ListingFilterInput; q: string; sort: Sorted<UnitSortField>[]; columns: UnitColumn[] }
+export interface ListingsState { page: 'listings'; filter: ListingFilterInput; q: string; sort: Sorted<ListingSortField>[]; columns: ListingColumn[]; gone: boolean }
+export interface UnitsState { page: 'units'; filter: ListingFilterInput; q: string; sort: Sorted<UnitSortField>[]; columns: UnitColumn[]; gone: boolean }
 export interface EventsState { page: 'events'; filter: EventFilterInput; columns: EventColumn[] }
 export type ListState = ListingsState | UnitsState | EventsState
 
 /** A change to a page's state, in URL terms; it is checked when the URL is read back. */
-export interface Patch { filter?: unknown; q?: string; sort?: { field: string; direction: SortDirection }[]; columns?: string[] }
+export interface Patch { filter?: unknown; q?: string; sort?: { field: string; direction: SortDirection }[]; columns?: string[]; gone?: boolean }
 
 /** A JSON value: what a filter's operator holds. */
 export type Json = string | number | boolean | null | Json[] | { [k: string]: Json }
@@ -167,6 +167,7 @@ function readFilter(params: URLSearchParams): unknown {
 export function parseState(page: Page, params: URLSearchParams, meta: Meta): { state: ListState; unreadable: boolean } {
   const raw = readFilter(params)
   const q = params.get('q') ?? ''
+  const gone = params.get('gone') === '1'
   if (page === 'events') {
     const pm = meta.pages.events
     const ok = isEventFilter(raw, pm.fields)
@@ -178,13 +179,13 @@ export function parseState(page: Page, params: URLSearchParams, meta: Meta): { s
     const ok = isListingFilter(raw, pm.fields)
     const sort = parseSort(params.get('sort'), pm.sorts.map((s) => s.field), pm.default_sort)
     const columns = parseCols(params.get('cols'), pm.columns.map((c) => c.column), pm.default_columns)
-    return { state: { page, filter: ok ? raw : {}, q, sort, columns }, unreadable: !ok }
+    return { state: { page, filter: ok ? raw : {}, q, sort, columns, gone }, unreadable: !ok }
   }
   const pm = meta.pages.listings
   const ok = isListingFilter(raw, pm.fields)
   const sort = parseSort(params.get('sort'), pm.sorts.map((s) => s.field), pm.default_sort)
   const columns = parseCols(params.get('cols'), pm.columns.map((c) => c.column), pm.default_columns)
-  return { state: { page, filter: ok ? raw : {}, q, sort, columns }, unreadable: !ok }
+  return { state: { page, filter: ok ? raw : {}, q, sort, columns, gone }, unreadable: !ok }
 }
 
 const sortText = (sort: readonly { field: string; direction: SortDirection }[]) => sort.map((s) => `${s.field}.${s.direction}`).join(',')
@@ -198,6 +199,7 @@ export function stateParams(page: Page, st: Patch, meta: Meta | undefined): URLS
   const pm = meta?.pages[page]
   if (st.sort?.length && (!pm || !('default_sort' in pm) || sortText(st.sort) !== sortText(pm.default_sort))) p.set('sort', sortText(st.sort))
   if (st.columns?.length && (!pm || st.columns.join(',') !== pm.default_columns.join(','))) p.set('cols', st.columns.join(','))
+  if (st.gone && page !== 'events') p.set('gone', '1')
   return p
 }
 
@@ -224,9 +226,9 @@ export function viewState(v: SavedView): ListState {
   const s = v.state
   switch (s.__typename) {
     case 'ListingsViewState':
-      return { page: 'listings', filter: s.filter, q: s.q, sort: s.sort, columns: s.columns }
+      return { page: 'listings', filter: s.filter, q: s.q, sort: s.sort, columns: s.columns, gone: s.show_gone }
     case 'UnitsViewState':
-      return { page: 'units', filter: s.filter, q: s.q, sort: s.unit_sort, columns: s.unit_columns }
+      return { page: 'units', filter: s.filter, q: s.q, sort: s.unit_sort, columns: s.unit_columns, gone: s.show_gone }
     case 'EventsViewState':
       return { page: 'events', filter: s.event_filter, columns: s.event_columns }
   }
@@ -236,9 +238,9 @@ export function viewState(v: SavedView): ListState {
 export function stateInput(st: ListState): ViewStateInput {
   switch (st.page) {
     case 'listings':
-      return { listings: { filter: st.filter, q: st.q, sort: st.sort, columns: st.columns } }
+      return { listings: { filter: st.filter, q: st.q, sort: st.sort, columns: st.columns, show_gone: st.gone } }
     case 'units':
-      return { units: { filter: st.filter, q: st.q, sort: st.sort, columns: st.columns } }
+      return { units: { filter: st.filter, q: st.q, sort: st.sort, columns: st.columns, show_gone: st.gone } }
     case 'events':
       return { events: { filter: st.filter, columns: st.columns } }
   }

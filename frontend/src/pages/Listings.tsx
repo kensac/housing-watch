@@ -42,9 +42,9 @@ export function ListingsPage() {
   const ctx = useListState('listings')
   const st = ctx.state?.page === 'listings' ? ctx.state : null
   const q = useInfiniteQuery({
-    queryKey: ['listings', st?.filter, st?.q, st?.sort],
+    queryKey: ['listings', st?.filter, st?.q, st?.sort, st?.gone],
     queryFn: ({ pageParam }) =>
-      request(ListingsDoc, { filter: st?.filter, q: st?.q, sort: st?.sort, after: pageParam }).then((d) => d.listings),
+      request(ListingsDoc, { filter: st?.filter, q: st?.q, sort: st?.sort, show_gone: st?.gone, after: pageParam }).then((d) => d.listings),
     initialPageParam: null as string | null,
     getNextPageParam: (last) => (last.page_info.has_next_page ? last.page_info.end_cursor : null),
     placeholderData: keepPreviousData,
@@ -55,7 +55,8 @@ export function ListingsPage() {
   return (
     <ListPage page="listings" chips={first?.filters ?? []}
       error={q.isError && !q.data ? q.error : undefined} retry={() => q.refetch()}
-      summary={first && <Summary total={first.total} noun="listings" vc={first.verdict_counts} hiddenGone={first.hidden_gone} />}>
+      summary={first && <Summary total={first.total} noun="listings" vc={first.verdict_counts} hiddenGone={first.hidden_gone}
+        gone={st?.gone ?? false} setGone={(gone) => ctx.set({ gone })} />}>
       {({ state, set, base, open }) => {
         const cols = state.page === 'listings' ? state.columns : []
         return (

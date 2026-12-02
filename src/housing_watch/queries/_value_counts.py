@@ -54,13 +54,19 @@ def _values_by_key(s: Session, fld: F.Field, keys: list[str], p: Profile, engine
 
 
 def value_counts(
-    engine: Engine, target: str, fld: F.Field, conds: list[F.Cond], q: str = "", p: Profile = PROFILE
+    engine: Engine,
+    target: str,
+    fld: F.Field,
+    conds: list[F.Cond],
+    q: str = "",
+    p: Profile = PROFILE,
+    show_gone: bool = False,
 ) -> list[tuple[str | None, int]]:
     """Each value of an enum field with how many results it would give, under the other filters."""
     others = [c for c in conds if c.field is not fld]
     counts: dict = {}
     if target == "units":
-        return _sorted_counts(fld, _unit_value_counts(engine, fld, others, q, p, hides_gone(conds)))
+        return _sorted_counts(fld, _unit_value_counts(engine, fld, others, q, p, hides_gone(conds, show_gone)))
     with Session(engine) as s:
         if target == "events" and fld.scope == "event":
             stmt = select(fld.column, func.count()).where(*event_where(engine, others, p)).group_by(fld.column)
@@ -70,7 +76,7 @@ def value_counts(
                 w = select(EventRow.key, func.count()).where(*event_where(engine, others, p), EventRow.key.isnot(None))
                 weights = dict(s.execute(w.group_by(EventRow.key)).all())
             else:
-                weights = {x.key: 1 for x in filter_listings(engine, others, q, p, hides_gone(conds))}
+                weights = {x.key: 1 for x in filter_listings(engine, others, q, p, hides_gone(conds, show_gone))}
             seen: set = set()
             for k, v in _values_by_key(s, fld, list(weights), p, engine):
                 if (k, v) not in seen:

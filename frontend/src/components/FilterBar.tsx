@@ -14,12 +14,13 @@ interface Props {
   filter: unknown // the page's filter object
   chips: Chip[] // its conditions in words, from the server: one per field and operator
   q: string
+  gone: boolean
   onChange: (filter: unknown) => void
 }
 
 /** "More filters" for any field and operator, the conditions the page's filter buttons do not show as chips (click
  * one to edit it, × to remove it), and "Clear all"; every change is in the URL, so the browser's Back undoes it. */
-export function FilterBar({ page, filter, chips, q, onChange }: Props) {
+export function FilterBar({ page, filter, chips, q, gone, onChange }: Props) {
   const fields = useMeta().data?.pages[page].fields ?? []
   const [editing, setEditing] = useState<string | null>(null) // a chip's key, or 'new'
   const motion = useMotion()
@@ -42,7 +43,7 @@ export function FilterBar({ page, filter, chips, q, onChange }: Props) {
         </Popover.Target>
         <Popover.Dropdown aria-label="Add a filter">
           {editing === 'new' && (
-            <FilterEditor page={page} others={filter} q={q} onApply={(c) => { onChange(put(filter, c)); close() }} />
+            <FilterEditor page={page} others={filter} q={q} gone={gone} onApply={(c) => { onChange(put(filter, c)); close() }} />
           )}
         </Popover.Dropdown>
       </Popover>
@@ -59,7 +60,7 @@ export function FilterBar({ page, filter, chips, q, onChange }: Props) {
           </Popover.Target>
           <Popover.Dropdown aria-label={`Edit filter: ${chip.label}`}>
             {editing === key && (
-              <FilterEditor page={page} current={cond} others={without(cond)} q={q}
+              <FilterEditor page={page} current={cond} others={without(cond)} q={q} gone={gone}
                 onApply={(c) => { onChange(put(without(cond), c)); close() }}
                 onRemove={() => { onChange(without(cond)); close() }} />
             )}

@@ -737,7 +737,9 @@ type ListingConnection {
   """Counts by verdict, ignoring a verdict filter."""
   verdict_counts: VerdictCounts!
 
-  """Removed listings are left out: no filter asks about removal."""
+  """
+  Removed listings are left out: not asked for (show_gone), and no filter asks about removal.
+  """
   hidden_gone: Boolean!
 }
 
@@ -971,6 +973,9 @@ type ListingsViewState {
   q: String!
   sort: [ListingSort!]!
   columns: [ListingColumn!]!
+
+  """Removed listings are shown too."""
+  show_gone: Boolean!
 }
 
 input ListingsViewStateInput {
@@ -982,6 +987,9 @@ input ListingsViewStateInput {
 
   """null or []: the default."""
   columns: [ListingColumn!] = null
+
+  """Removed listings too."""
+  show_gone: Boolean! = false
 }
 
 type MatrixCell {
@@ -1273,12 +1281,34 @@ type Query {
   """
   Listings matching the filter and search, one per building or opportunity. `filter` has a field per filterable field, each holding its operators; `meta.pages` describes them.
   """
-  listings(filter: ListingFilterInput = null, q: String! = "", sort: [ListingSortInput!] = null, first: Int! = 200, after: String = null): ListingConnection!
+  listings(
+    filter: ListingFilterInput = null
+    q: String! = ""
+    sort: [ListingSortInput!] = null
+    first: Int! = 200
+    after: String = null
+
+    """
+    Removed listings too. Without it they are left out unless a filter asks about removal (gone_since).
+    """
+    show_gone: Boolean! = false
+  ): ListingConnection!
 
   """
   Every unit or rent tier of the matching listings; unit conditions hold on its own unit. `filter` has a field per filterable field, each holding its operators; `meta.pages` describes them.
   """
-  units(filter: ListingFilterInput = null, q: String! = "", sort: [UnitSortInput!] = null, first: Int! = 200, after: String = null): UnitConnection!
+  units(
+    filter: ListingFilterInput = null
+    q: String! = ""
+    sort: [UnitSortInput!] = null
+    first: Int! = 200
+    after: String = null
+
+    """
+    Removed listings too. Without it they are left out unless a filter asks about removal (gone_since).
+    """
+    show_gone: Boolean! = false
+  ): UnitConnection!
 
   """One listing with every unit, its notes and its history."""
   listing(key: ID!): ListingDetail!
@@ -1292,7 +1322,16 @@ type Query {
   Distinct values of a field with counts under a page's filter (send it without the condition being
   edited); `enum` says whether the field has few enough values to pick from.
   """
-  values(field: FilterFieldName!, filter: PageFilterInput!, q: String! = ""): Values!
+  values(
+    field: FilterFieldName!
+    filter: PageFilterInput!
+    q: String! = ""
+
+    """
+    Removed listings too. Without it they are left out unless a filter asks about removal (gone_since).
+    """
+    show_gone: Boolean! = false
+  ): Values!
 
   """
   What happened, newest first. Listing conditions (`listing`) apply through the event's listing.
@@ -1851,6 +1890,9 @@ type UnitsViewState {
   q: String!
   sort: [UnitSort!]!
   columns: [UnitColumn!]!
+
+  """Units of removed listings are shown too."""
+  show_gone: Boolean!
 }
 
 input UnitsViewStateInput {
@@ -1862,6 +1904,9 @@ input UnitsViewStateInput {
 
   """null or []: the default."""
   columns: [UnitColumn!] = null
+
+  """Units of removed listings too."""
+  show_gone: Boolean! = false
 }
 
 input UnlinkTrackerInput {

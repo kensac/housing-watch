@@ -266,10 +266,12 @@ def build(engine: Engine, p: Profile | None = None, auth=None):
         ] = [],  # noqa: B006
         limit: Annotated[int, Field(ge=1, le=200)] = 50,
         offset: Annotated[int, Field(ge=0)] = 0,
+        show_gone: Annotated[bool, Field(description="removed listings too")] = False,
     ) -> M.ListingsPage:
         """Listings matching a filter, one row per building/opportunity. Removed listings are hidden unless
-        a condition asks about removal (gone_since)."""
-        lq = queries.ListingQuery(views.conds("listings", M.tree(filter)), q, M.sorts("listings", sort), offset, limit)
+        show_gone is set or a condition asks about removal (gone_since)."""
+        conds = views.conds("listings", M.tree(filter))
+        lq = queries.ListingQuery(conds, q, M.sorts("listings", sort), offset, limit, show_gone)
         res = queries.search_listings(engine, lq, P())
         return M.ListingsPage(items=[_summary(x) for x in res.items], total=res.total, next_offset=res.next_offset,
                               verdict_counts=M.VerdictCounts(**res.verdict_counts))  # fmt: skip
@@ -281,10 +283,12 @@ def build(engine: Engine, p: Profile | None = None, auth=None):
         sort: list[M.UnitSort] = [],  # noqa: B006
         limit: Annotated[int, Field(ge=1, le=200)] = 50,
         offset: Annotated[int, Field(ge=0)] = 0,
+        show_gone: Annotated[bool, Field(description="units of removed listings too")] = False,
     ) -> M.UnitsPage:
         """Individual units or rent tiers (size, rent, AMI, income band) with their listing and verdict; unit
-        conditions hold on the row's own unit."""
-        uq = queries.ListingQuery(views.conds("units", M.tree(filter)), q, M.sorts("units", sort), offset, limit)
+        conditions hold on the row's own unit. Removed listings' units are hidden as in find_listings."""
+        uq = queries.ListingQuery(views.conds("units", M.tree(filter)), q, M.sorts("units", sort), offset, limit,
+                                  show_gone)  # fmt: skip
         res = queries.search_units(engine, uq, P())
         return M.UnitsPage(items=[M.UnitModel.model_validate(queries.public(u)) for u in res.items],
                            total=res.total, next_offset=res.next_offset)  # fmt: skip

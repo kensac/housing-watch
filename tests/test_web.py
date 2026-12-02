@@ -18,8 +18,8 @@ HOSTS_DEFAULT = frozenset(DEFAULT.split(","))
 FX = Path(__file__).parent / "fixtures" / "applications"
 SDL = Path(__file__).parent.parent / "schema.graphql"
 LISTINGS = """query($filter: ListingFilterInput, $q: String! = "", $sort: [ListingSortInput!], $after: String,
-                   $first: Int! = 200) {
-  listings(filter: $filter, q: $q, sort: $sort, after: $after, first: $first) {
+                   $first: Int! = 200, $show_gone: Boolean! = false) {
+  listings(filter: $filter, q: $q, sort: $sort, after: $after, first: $first, show_gone: $show_gone) {
     edges { cursor node { key title verdict status sizes tracker_match application_since deadline } }
     page_info { has_next_page has_previous_page start_cursor end_cursor } total
     filters { field op label } hidden_gone verdict_counts { eligible }
@@ -31,7 +31,7 @@ EVENTS = """query($filter: EventFilterInput, $after: String) {
 # the pages' sort and column enums differ, so a selection of both needs aliases (GraphQL's field merging rule)
 STATE = """state { __typename
   ... on ListingsViewState { q filter { borough { in } verdict { in } units { rent { le } } } sort { field direction }
-                             columns }
+                             columns show_gone }
   ... on UnitsViewState { q filter { units { rent { le } } } unit_sort: sort { field direction } unit_columns: columns }
   ... on EventsViewState { filter { type { in } listing { verdict { in } } } event_columns: columns } }"""
 VIEW = f"id page name position is_default warnings count {STATE}"
@@ -89,7 +89,9 @@ def test_meta(client):
 
 def test_listings(client):
     r = listings(client)
-    assert titles(r)[0] == "a 1" and "b 3" not in titles(r)  # gone hidden
+    assert titles(r)[0] == "a 1" and "b 3" not in titles(r) and r["hidden_gone"]  # gone hidden
+    r = listings(client, show_gone=True)
+    assert "b 3" in titles(r) and r["total"] == 5 and not r["hidden_gone"]  # shown when asked for
     x = nodes(r)[0]
     assert x["verdict"] == "eligible" and x["status"] == "open" and x["sizes"] == ["studio"]
     f = {"verdict": {"in": ["excluded"]}, "borough": {"in": ["Bronx"]},
@@ -138,6 +140,10 @@ def test_values(client):
     assert {"value": "Staten_Island", "label": "Staten Island", "count": 0} in v["counts"]  # enum names to send back
     sizes = gql(client, q, field="units_size", filter={"units": {}})["data"]["values"]["counts"]
     assert {"value": "studio", "label": "studio", "count": 3} in sizes
+    q2 = """query($field: FilterFieldName!, $filter: PageFilterInput!) {
+      values(field: $field, filter: $filter, show_gone: true) { counts { value count } } }"""
+    sizes = gql(client, q2, field="units_size", filter={"units": {}})["data"]["values"]["counts"]
+    assert {"value": "studio", "count": 4} in sizes  # b:3's unit too
     assert not gql(client, q, field="units_rent", filter={"listings": {}})["data"]["values"]["enum"]
     ev = gql(client, q, field="type", filter={"events": {}})["data"]["values"]
     assert "source_failed" in {c["value"] for c in ev["counts"]}
@@ -307,7 +313,7 @@ def test_saved_views(client):
     v = res["data"]["createView"]["view"]
     assert v["state"] == {"__typename": "ListingsViewState", "q": "", "columns": v["state"]["columns"],
                           "filter": {"borough": {"in": ["Queens"]}, "verdict": None, "units": None},
-                          "sort": [{"field": "rent", "direction": "desc"}]}  # fmt: skip
+                          "sort": [{"field": "rent", "direction": "desc"}], "show_gone": False}  # fmt: skip
     assert v["is_default"] and v["page"] == "listings" and v["count"] == 1  # a write returns the count too
     assert gql(client, VIEWS)["data"]["views"][0]["count"] == 1
     vid = v["id"]
@@ -436,6 +442,12 @@ def test_units_api(client):
     assert v["createView"]["view"]["page"] == "units"
     assert v["createView"]["view"]["state"]["unit_sort"] == [{"field": "ami", "direction": "asc"}]
     assert gql(client, VIEWS)["data"]["views"][0]["count"] == 3  # a:1, a:2 and closed b:2
+    q = "query($g: Boolean!) { units(show_gone: $g) { total hidden_gone edges { node { key } } } }"
+    hid, shown = (gql(client, q, g=g)["data"]["units"] for g in (False, True))
+    assert hid["hidden_gone"] and not shown["hidden_gone"] and shown["total"] == hid["total"] + 1
+    assert "b:3" in {x["key"] for x in nodes(shown)} - {x["key"] for x in nodes(hid)}
+    v = gql(client, CREATE, SAME, name="All", state={"listings": {"show_gone": True}})["data"]["createView"]["view"]
+    assert v["state"]["show_gone"] is True and v["count"] == 5
 
 
 def test_types_are_derived_from_the_read_model():

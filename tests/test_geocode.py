@@ -24,7 +24,7 @@ def test_place_takes_only_a_precise_result():
     assert G.place({"features": []}) is None and G.place({}) is None
 
 
-def test_refresh_places_listed_listings_once(pg, monkeypatch):
+def test_refresh_places_listings_once(pg, monkeypatch):
     seed(pg)
     sent = []
     monkeypatch.setattr(fetch, "json", lambda url, **kw: sent.append(url) or hit())
@@ -33,7 +33,27 @@ def test_refresh_places_listed_listings_once(pg, monkeypatch):
     assert G.refresh(pg) == 0  # placed: not looked up again
     placed = [x for x in Q.judged(pg) if x.lat is not None]
     assert placed and all((x.lat, x.lon) == (40.7, -73.9) for x in placed)
-    assert all(x.lat is None for x in Q.judged(pg) if x.gone_since)
+
+
+def test_removed_listings_are_placed_after_listed_ones(pg, monkeypatch):
+    with Session(pg) as s, s.begin():
+        add_listing(s, L("r", "applied", "Manhattan", address="1 Gone Street"), gone=True)  # sorts first by name
+        add_listing(s, L("r", "listed", "Queens", address="9 Live Street"))
+        add_listing(s, L("r", "bare", None, address="2 Gone Avenue"), gone=True)  # its borough is looked up too
+        add_listing(s, L("w", "yonkers", None, address="5 Main Street, Yonkers, NY", outside_nyc=True), gone=True)
+    want = {"1 Gone Street, Manhattan, NY", "9 Live Street, Queens, NY", "2 Gone Avenue"}
+    assert G.wanted(pg) == want  # removed listings too, but never one outside NYC
+    sent = []
+
+    def fake(url, **kw):
+        sent.append(parse_qs(urlsplit(url).query)["text"][0])
+        return hit()
+
+    monkeypatch.setattr(fetch, "json", fake)
+    assert G.refresh(pg, limit=1) == 1 and sent == ["9 Live Street, Queens, NY"]  # the listed one goes first
+    assert G.refresh(pg) == 2 and set(sent) == want
+    x = Q.judged_by_key(pg)
+    assert (x["r:applied"].lat, x["r:applied"].lon) == (40.7, -73.9) and x["w:yonkers"].lat is None
 
 
 def test_a_miss_is_kept_and_a_failure_backs_off(pg, monkeypatch):

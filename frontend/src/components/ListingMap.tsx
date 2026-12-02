@@ -21,9 +21,9 @@ setWorkerUrl(workerUrl)
 const PAGE = 500
 
 const MapPointsDoc = graphql(`
-  query MapPoints($filter: ListingFilterInput, $q: String! = "", $first: Int!, $after: String) {
-    listings(filter: $filter, q: $q, first: $first, after: $after) {
-      edges { node { key title address lat lon verdict rent_min rent_max } }
+  query MapPoints($filter: ListingFilterInput, $q: String! = "", $show_gone: Boolean! = false, $first: Int!, $after: String) {
+    listings(filter: $filter, q: $q, show_gone: $show_gone, first: $first, after: $after) {
+      edges { node { key title address lat lon verdict status rent_min rent_max } }
       page_info { has_next_page end_cursor }
       total
     }
@@ -31,7 +31,7 @@ const MapPointsDoc = graphql(`
 `)
 
 type Point = MapPointsQuery['listings']['edges'][number]['node']
-type Pins = FeatureCollection<GeoPoint, { key: string; title: string; sub: string; verdict: Verdict }>
+type Pins = FeatureCollection<GeoPoint, { key: string; title: string; sub: string; verdict: Verdict; gone: boolean }>
 type Scheme = 'light' | 'dark'
 
 // OpenFreeMap's vector styles (free, no key): quiet greys that leave the colour to the pins
@@ -60,7 +60,10 @@ function toPins(points: Point[]): Pins {
       const rent = range(p.rent_min, p.rent_max, money)
       return {
         type: 'Feature', id: i, geometry: { type: 'Point', coordinates: [p.lon!, p.lat!] },
-        properties: { key: p.key, title: p.title, verdict: p.verdict, sub: [p.address, rent === '—' ? null : rent].filter(Boolean).join(' · ') },
+        properties: {
+          key: p.key, title: p.title, verdict: p.verdict, gone: p.status === 'gone',
+          sub: [p.status === 'gone' ? 'Removed' : null, p.address, rent === '—' ? null : rent].filter(Boolean).join(' · '),
+        },
       }
     }),
   }
@@ -89,7 +92,8 @@ function addPins(m: MapLibre, pins: Pins, scheme: Scheme) {
   const colour = (v: Verdict) => cssVar(VERDICT_VAR[v][scheme])
   m.addLayer({
     id: LAYER, type: 'circle', source: SOURCE,
-    layout: { 'circle-sort-key': ['match', ['get', 'verdict'], 'eligible', 3, 'possible', 2, 1] }, // eligible on top
+    // eligible on top; a removed listing's pin under every listed one
+    layout: { 'circle-sort-key': ['case', ['get', 'gone'], 0, ['match', ['get', 'verdict'], 'eligible', 3, 'possible', 2, 1]] },
     paint: {
       'circle-color': ['match', ['get', 'verdict'], 'eligible', colour('eligible'), 'possible', colour('possible'), colour('excluded')],
       // the open listing's pin (feature-state `open`, set by mark) is larger and ringed in the text colour
@@ -98,7 +102,9 @@ function addPins(m: MapLibre, pins: Pins, scheme: Scheme) {
         STREET_ZOOM, ['case', ['boolean', ['feature-state', 'open'], false], 11, 7]],
       'circle-stroke-width': ['case', ['boolean', ['feature-state', 'open'], false], 2.5, 1],
       'circle-stroke-color': ['case', ['boolean', ['feature-state', 'open'], false], cssVar('--mantine-color-text'), cssVar('--mantine-color-body')],
-      'circle-opacity': ['match', ['get', 'verdict'], 'excluded', 0.6, 0.95],
+      // a removed listing's pin is faded, as its row is in the list, unless it is the open one
+      'circle-opacity': ['case', ['boolean', ['feature-state', 'open'], false], 0.95, ['get', 'gone'], 0.3, ['match', ['get', 'verdict'], 'excluded', 0.6, 0.95]],
+      'circle-stroke-opacity': ['case', ['boolean', ['feature-state', 'open'], false], 1, ['get', 'gone'], 0.5, 1],
     },
   })
 }
@@ -112,8 +118,8 @@ function mark(m: MapLibre, pins: Pins, open: string | null) {
 }
 
 /** Every listing the list's filter and search match, as pins coloured by verdict; a pin opens its listing. */
-export default function ListingMap({ filter, q, open, onOpen }: {
-  filter: ListingFilterInput; q: string; open: string | null; onOpen: (key: string) => void
+export default function ListingMap({ filter, q, gone, open, onOpen }: {
+  filter: ListingFilterInput; q: string; gone: boolean; open: string | null; onOpen: (key: string) => void
 }) {
   const scheme = useComputedColorScheme('light')
   const box = useRef<HTMLDivElement>(null)
@@ -126,8 +132,8 @@ export default function ListingMap({ filter, q, open, onOpen }: {
   useEffect(() => { onOpenRef.current = onOpen }, [onOpen])
 
   const q2 = useInfiniteQuery({
-    queryKey: ['map-points', filter, q],
-    queryFn: ({ pageParam }) => request(MapPointsDoc, { filter, q, first: PAGE, after: pageParam }).then((d) => d.listings),
+    queryKey: ['map-points', filter, q, gone],
+    queryFn: ({ pageParam }) => request(MapPointsDoc, { filter, q, show_gone: gone, first: PAGE, after: pageParam }).then((d) => d.listings),
     initialPageParam: null as string | null,
     getNextPageParam: (last) => (last.page_info.has_next_page ? last.page_info.end_cursor : null),
   })
@@ -203,6 +209,7 @@ export default function ListingMap({ filter, q, open, onOpen }: {
             <span className={classes.key}><i data-v="eligible" />Eligible</span>
             <span className={classes.key}><i data-v="possible" />Possible</span>
             <span className={classes.key}><i data-v="excluded" />Excluded</span>
+            {placed.some((p) => p.status === 'gone') && <span className={classes.key}><i data-v="gone" />Removed</span>}
             {unplaced > 0 && <Text size="xs" c="dimmed" title="Listings with no address, or one not placed yet">{num(unplaced)} not on the map</Text>}
           </Group>
         )}
