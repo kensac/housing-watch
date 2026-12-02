@@ -66,6 +66,22 @@ def test_parse_helpers():
     assert parse.size("1 Bedroom") == "1br" and parse.size("Studio") == "studio" and parse.size("2-Bedroom") == "2br"
     assert parse.money_range("$80,511.- $154,440") == (80511, 154440)
     assert parse.household_range("1-3 people") == [1, 2, 3]
+    assert parse.size("1 BDR") == "1br" and parse.sizes_named("Studio and 2 BR homes") == ["studio", "2br"]
+    # HPD occupancy names a size only when one unit type takes every household size given
+    occ = {
+        hh: parse.occupancy_size(list(range(hh[0], hh[1] + 1)))
+        for hh in [(1, 3), (2, 5), (2, 4), (3, 7), (1, 2), (3, 4), (1, 5)]
+    }
+    assert occ == {
+        (1, 3): "1br",
+        (2, 5): "2br",
+        (2, 4): "2br",
+        (3, 7): "3br",
+        (1, 2): "unknown",
+        (3, 4): "unknown",
+        (1, 5): "unknown",
+    }
+    assert parse.occupancy_fits("studio", [1, 2]) and not parse.occupancy_fits("studio", [1, 3])
     b = parse.bands_from_row("1-3 people", "$95,452 – $198,510", 130)
     assert b[0] == Band(1, 95452, 154440) and b[-1] == Band(3, 95452, 198510)
     assert parse.borough("Long Island City, NY 11101") == "Queens"

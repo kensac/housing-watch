@@ -65,6 +65,27 @@ def test_waitlist_tiers_sized_by_household_range_and_junk_rows_dropped():
     assert listing_verdict(caesura).reason == "income fits, size unknown"
 
 
+def test_waitlist_sized_by_the_one_size_its_description_names():
+    house39 = prop(9678)  # "Studio apartments at 60% AMI. Income limits for household sizes 1 and 2 are shown below."
+    assert [(u.size, u.ami, [b.household for b in u.bands]) for u in house39.units] == [("studio", 60, [1, 2])]
+    copy = "Studio apartments at 60% AMI."
+    rows = [{"household_size": h, "min_income": 50000, "max_income": 90000 + h, "ami_percentage": 60} for h in (3, 4)]
+    assert [u.size for u in pronto._waitlist_tiers(rows, copy=copy)] == ["unknown"]  # 3-4 people is no studio
+    two = "Studio and one-bedroom apartments."
+    assert [u.size for u in pronto._waitlist_tiers(rows[:1], copy=two)] == ["unknown"]
+
+
+def test_waitlist_without_units_or_description_stays_unknown():
+    # 8 Court Square (2026-12-01): no units, no offerings, no description, and rows for 1-2 people only, which a
+    # studio or a 1BR takes; Pronto's self-registration config names no unit either
+    lst = prop(12031)
+    assert (lst.title, lst.status, lst.borough) == ("8 Court Square", "waitlist", "Queens")
+    assert [(u.size, u.ami, u.bands) for u in lst.units] == [
+        ("unknown", 130, [Band(1, 102035, 154440), Band(2, 102035, 176410)])
+    ]
+    assert listing_verdict(lst).reason == "income fits, size unknown"
+
+
 def test_waitlists_ruled_out_and_no_bands():
     assert listing_verdict(prop(9678)).reason == "over income (max $71,280)"  # House39 60% AMI
     assert listing_verdict(prop(10389)).reason == "2br not wanted"  # Victoria Tower: 2-5 people

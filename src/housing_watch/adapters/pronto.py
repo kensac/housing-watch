@@ -5,10 +5,11 @@ counts. Each building's detail gives named units (rent, AMI, availability) and, 
 bands per household size with no rent or size ("unit information subject to change"). Rows that all
 repeat the unit's top cap (SVEN: $168,480 on every household = 2025, 2 people) are re-derived per
 household by ami.rows. A tier's size is taken from a named unit with the same minimum income, else from
-a household range only one HPD unit type allows (1-3 = 1BR, 2-5 = 2BR, 3-7 = 3BR; 1-2 fits a studio or
-a 1BR, so it stays "unknown"). Some waitlists carry placeholder bands ("$100-$150"), dropped; some
-publish no tiers at all (said in notes). Details are re-read only when the building's search record
-changes, or once a day.
+a household range only one HPD unit type allows (parse.OCCUPANCY; 1-2 fits a studio or a 1BR), else from
+the one size the building's description names, if its rows fit it (House39: "Studio apartments").
+8 Court Square and Caesura publish 1-2 person rows, no units and no description: their size stays
+"unknown". Some waitlists carry placeholder bands ("$100-$150"), dropped; some publish no tiers at all
+(said in notes). Details are re-read only when the building's search record changes, or once a day.
 """
 
 from __future__ import annotations
@@ -56,21 +57,22 @@ def _real(r: dict) -> bool:
     return float(hi) >= 10_000  # Aura / 8 Court Square carry "$100-$150" placeholder rows
 
 
-OCCUPANCY = {(1, 3): "1br", (2, 5): "2br", (3, 7): "3br"}  # HPD household ranges unique to one unit type
-
-
-def _waitlist_tiers(ranges: list[dict], named: list[Unit] = ()) -> list[Unit]:
-    """Waitlist bands -> one Unit per (AMI, min income) tier, sized by a named unit or the household range."""
+def _waitlist_tiers(ranges: list[dict], named: list[Unit] = (), copy: str = "") -> list[Unit]:
+    """Waitlist bands -> one Unit per (AMI, min income) tier, sized by a named unit, the household range, or the
+    one size the building's copy names ("Studio apartments at 60% AMI")."""
     tiers: dict[tuple, list[dict]] = {}
     for r in ranges:
         if _real(r):
             tiers.setdefault((_pct(r.get("ami_percentage")), parse.whole(r.get("min_income"))), []).append(r)
     by_min = {(u.ami, b.income_min): u.size for u in named for b in u.bands if b.income_min}
+    told = parse.sizes_named(copy)
     out = []
     for (a, lo), rs in tiers.items():
         bands, year = _bands(rs, a)
-        hh = (bands[0].household, bands[-1].household) if bands else None
-        size = by_min.get((a, lo)) or OCCUPANCY.get(hh, "unknown")
+        hh = [b.household for b in bands]
+        size = by_min.get((a, lo)) or parse.occupancy_size(hh)
+        if size == "unknown" and len(told) == 1 and parse.occupancy_fits(told[0], hh):
+            size = told[0]
         out.append(Unit(size=size, ami=a, bands=bands, chart_year=year))
     return out
 
@@ -126,7 +128,7 @@ def parse_property(detail: dict) -> Listing | None:
             units.append(Unit(size=size, rent=rent, ami=a, bands=bands, chart_year=year))
     waitlist = bool(p.get("is_waitlist") or p.get("waitlist_only"))
     if waitlist:
-        units += _waitlist_tiers(p.get("property_income_ranges") or [], units)
+        units += _waitlist_tiers(p.get("property_income_ranges") or [], units, p.get("description") or "")
     open_units = int(p.get("available_units") or 0) > 0
     status = "open" if open_units else ("waitlist" if waitlist else "closed")
     link = p.get("application_link") or p.get("waitlist_link") or ""

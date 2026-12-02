@@ -12,14 +12,39 @@ from .eligibility import ami as _ami
 
 _SIZE_PATTERNS = [
     (r"\b(sro|single room)\b", "sro"),
-    (r"\bstudio|\b0\s*-?\s*(br|bd|bed|bedroom)s?\b|efficiency", "studio"),
-    (r"\b(1|one)\s*-?\s*(br|bd|bed|bedroom)s?\b|\b1\s*bed", "1br"),
-    (r"\b(2|two)\s*-?\s*(br|bd|bed|bedroom)s?\b", "2br"),
-    (r"\b(3|three)\s*-?\s*(br|bd|bed|bedroom)s?\b", "3br"),
-    (r"\b(4|four)\s*-?\s*(br|bd|bed|bedroom)s?\b", "4br"),
-    (r"\b(5|five)\s*-?\s*(br|bd|bed|bedroom)s?\b", "5br"),
-    (r"\b(6|six)\s*-?\s*(br|bd|bed|bedroom)s?\b", "6br"),
+    (r"\bstudio|\b0\s*-?\s*(br|bdr|bd|bed|bedroom)s?\b|efficiency", "studio"),
+    (r"\b(1|one)\s*-?\s*(br|bdr|bd|bed|bedroom)s?\b|\b1\s*bed", "1br"),
+    (r"\b(2|two)\s*-?\s*(br|bdr|bd|bed|bedroom)s?\b", "2br"),
+    (r"\b(3|three)\s*-?\s*(br|bdr|bd|bed|bedroom)s?\b", "3br"),
+    (r"\b(4|four)\s*-?\s*(br|bdr|bd|bed|bedroom)s?\b", "4br"),
+    (r"\b(5|five)\s*-?\s*(br|bdr|bd|bed|bedroom)s?\b", "5br"),
+    (r"\b(6|six)\s*-?\s*(br|bdr|bd|bed|bedroom)s?\b", "6br"),
 ]
+
+
+def sizes_named(text: str | None) -> list[str]:
+    """Every unit size the text names, in _SIZE_PATTERNS order: 'Studio and 1 BR apartments' -> [studio, 1br]."""
+    t = (text or "").lower()
+    return [name for pat, name in _SIZE_PATTERNS if re.search(pat, t)]
+
+
+# HPD occupancy: the household sizes each unit type takes. A household range only one type takes names it: 1-3 is
+# a 1BR, 2-5 a 2BR, 3-7 a 3BR; 1-2 fits a studio or a 1BR. 2-5 and 3-7 are no union of other types, but 1-3 is
+# also studios with 1BRs, so a range that may cover several units (a building's header) names a 1BR only when it
+# is one unit's.
+OCCUPANCY = {"studio": (1, 2), "1br": (1, 3), "2br": (2, 5), "3br": (3, 7), "4br": (4, 9)}
+
+
+def occupancy_fits(size: str, households: list[int]) -> bool:
+    """Whether HPD occupancy lets a unit of this size take every household size given."""
+    lo, hi = OCCUPANCY.get(size, (0, 0))
+    return bool(households) and lo <= min(households) and max(households) <= hi
+
+
+def occupancy_size(households: list[int]) -> str:
+    """The one unit size HPD occupancy lets take every household size given, else "unknown"."""
+    fits = [sz for sz in OCCUPANCY if occupancy_fits(sz, households)]
+    return fits[0] if len(fits) == 1 else "unknown"
 
 
 def size(text: str | None) -> str:
