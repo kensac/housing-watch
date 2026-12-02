@@ -143,6 +143,7 @@ def parse_site(base: str, home: str, floorplans: str | None, ad_text: str | None
             addr_lines.append(x)
     address = ", ".join(addr_lines[1:]) if len(addr_lines) > 1 else None
     closed = bool(re.search(r"waitlist is now closed|no longer accepting", t, re.I))
+    vacancies = bool(re.search(r"to fill (current )?vacancies", t, re.I))  # "accepted to fill current vacancies"
     units: list[Unit] = []
     notes = []
     if ad_text:
@@ -201,7 +202,9 @@ def parse_site(base: str, home: str, floorplans: str | None, ad_text: str | None
         url=base,
         address=address,
         borough=parse.borough(address, flat_ad[:400]),
-        status="closed" if closed else "open",
+        # the home page announcing vacancies, or a floor plan with units available, is a vacancy; otherwise the
+        # site takes names for its waitlist
+        status="closed" if closed else ("open" if vacancies or any(u.available for u in units) else "waitlist"),
         kind="waitlist",
         units=units,
         notes=". ".join(notes),

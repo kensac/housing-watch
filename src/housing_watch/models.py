@@ -10,7 +10,9 @@ from typing import Literal, get_args
 type Borough = Literal["Manhattan", "Brooklyn", "Queens", "Bronx", "Staten Island"]
 type Size = Literal["studio", "sro", "1br", "2br", "3br", "4br", "5br", "6br", "unknown"]  # parse.size's values
 type Kind = Literal["re-rental", "lottery", "waitlist", "homeownership"]
-type PublishedStatus = Literal["open", "waitlist", "upcoming", "unknown", "closed"]  # "unknown": the source shows none
+# open: a vacancy takes applications; waitlist: no vacancy, the list takes names; closed: nothing taken now (on hold
+# included); unknown: the source shows none (docs/agents/adapters.md)
+type PublishedStatus = Literal["open", "waitlist", "upcoming", "unknown", "closed"]
 type EventType = Literal["new", "reopened", "changed", "closed", "gone", "page_changed", "watching", "source_failed",
                          "source_recovered"]  # fmt: skip
 type Key = str  # an opaque identifier ("<source>:<ext_id>", a tracker row key): the API's ID

@@ -316,7 +316,7 @@ def registration_listing(name: str, addr: str, link: str, target: str, cfg: dict
         url=link,
         address=addr or None,
         borough=borough_of(addr or name),
-        status="open",
+        status="waitlist",  # a registration that takes names: no unit is offered
         kind="waitlist",
         deadline=cfg.get("link_closes_date") or None,
         notes=f"No public unit list: neither SHF nor Pronto publishes sizes, rents or income limits. Pronto "

@@ -35,7 +35,7 @@ def test_rockabill_split_labels_and_centred_rents():
 
 def test_canterbury_senior_staten_island():
     lst = flyer("CanterburyHouse")
-    assert (lst.borough, lst.senior_only, lst.kind) == ("Staten Island", True, "waitlist")
+    assert (lst.borough, lst.senior_only, lst.kind, lst.status) == ("Staten Island", True, "waitlist", "waitlist")
     assert [(u.size, u.rent, u.set_aside, bands(u)[0]) for u in lst.units] == [
         ("1br", 1012.0, "senior", (1, 33630, 56700)),
         ("1br", 1065.0, "senior", (1, 35220, 68040)),

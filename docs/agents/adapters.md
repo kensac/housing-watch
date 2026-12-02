@@ -21,6 +21,12 @@ design, including chunking and the Reside and SANEL specifics, is in
   is recorded as "the source lists nothing" and marks every stored listing of
   the source `gone`. Set `min_listings` when a source should never be near
   empty; `fleet.runner.record` refuses a smaller result.
+- **Status says what you can do today.** `open`: a vacancy is taking
+  applications. `waitlist`: no vacancy, but the list takes names. `closed`: no
+  application is taken now, including a unit on hold while earlier
+  applications are reviewed. `upcoming` and `unknown` as named. A list that
+  takes names is `waitlist` even when its `kind` already says so; only an open
+  listing triggers the urgent digest.
 - **Cadence.** `every_hours` defaults to 1 and may not exceed it
   (`test_every_source_runs_at_least_hourly`).
 - **Work with an empty cache.** `self.cache` is scratch that saves refetches
