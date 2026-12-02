@@ -24,6 +24,7 @@ def test_index_lists_five_flyers():
 def test_rockabill_split_labels_and_centred_rents():
     lst = flyer("Rockabill65thStreetLLC")
     assert (lst.borough, lst.senior_only, lst.address) == ("Queens", False, None)
+    assert (lst.status, lst.kind) == ("open", "re-rental")  # a vacancy flyer, no waiting list
     studio, br1, br2 = lst.units
     assert (studio.size, studio.rent, bands(studio)) == ("studio", 1816.0, [(1, 58780, 113400), (2, 58780, 129600)])
     assert (br1.size, br1.rent, bands(br1)[0]) == ("1br", 1990.0, (1, 63800, 113400))

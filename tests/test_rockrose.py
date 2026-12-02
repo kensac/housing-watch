@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from housing_watch.adapters import rockrose
-from housing_watch.adapters.rockrose import Rockrose, units_from_chart
+from housing_watch.adapters.rockrose import Rockrose, parse_detail, units_from_chart
 from housing_watch.eligibility import listing_verdict, unit_verdict
 from housing_watch.models import Band
 
@@ -119,3 +119,11 @@ def test_real_ocr_of_charts():
         assert [u.size for u in units] == ["studio", "1br", "2br"]
         assert {u.ami for u in units} == {ami}
         assert sum(len(u.bands) for u in units) == 9
+
+
+def test_closed_waiting_list_is_closed():
+    url = "https://rockrose.com/affordable-availabilities/lyra-waiting-list/"
+    html = (F / PAGES[url]).read_text()
+    assert parse_detail(url, html, {}).status == "waitlist"
+    shut = html.replace("Submit An Application", "Submit An Application. The waiting list is closed.", 1)
+    assert shut != html and parse_detail(url, shut, {}).status == "closed"
