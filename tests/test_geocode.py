@@ -70,6 +70,16 @@ def test_bare_is_the_address_of_a_listing_with_no_borough():
     assert G.bare("885 Rogers Avenue", None, outside_nyc=True) is None
     assert G.bare("45 Main Street, Yonkers, NY 10701", None) is None  # names the state: an origin, not bare
     assert G.bare("The Biltmore", None) is None and G.bare(None, None) is None  # no house number and street
+    # Reside's titles: the street address alone is looked up
+    assert G.bare("Landon | 520 West 43rd Street", None) == "520 West 43rd Street"
+    assert G.bare("Logan Plaza/1425 Amsterdam", None) == "1425 Amsterdam"
+    assert G.bare("New Rerental Listing – 88-36 139 Street – 2I", None) == "88-36 139 Street"
+    assert G.bare("282 Grand Street Apartments ML-302", None) == "282 Grand Street"
+    assert G.bare("701 Elton Avenue \x96 4B", None) == "701 Elton Avenue"
+    assert G.bare("293-301 Hooper Street", None) == "293 Hooper Street"  # a range: its first building
+    assert G.bare("45-57 Davis Street", None) == "45-57 Davis Street"  # Queens: one building
+    assert G.bare("782 New York Ave", None) == "782 New York Ave"  # Brooklyn's avenue, not the city
+    assert G.bare("151 South Franklin Street, Hempstead", None) is None  # a place we cannot read
 
 
 def test_settle_takes_the_borough_every_match_agrees_on():
@@ -82,6 +92,7 @@ def test_settle_takes_the_borough_every_match_agrees_on():
     assert G.settle(answer("947-sheridan-ave"), "947 Sheridan Ave")[2]["borough"] == "Bronx"
     # 2 Peck Slip and 2 Coenties Slip, in Manhattan, share the number but not the street
     assert G.settle(answer("2-blue-slip"), "2 Blue Slip")[2]["borough"] == "Brooklyn"
+    assert G.settle(answer("40-bruckner"), "40 Bruckner")[2]["borough"] == "Bronx"  # 40 Bruckner Boulevard
 
 
 def test_settle_refuses_an_address_in_two_boroughs():

@@ -58,7 +58,7 @@ def origin(address: str | None, borough: str | None) -> str | None:
     a = " ".join((address or "").split()).strip(" -–—,")
     if not a:
         return None
-    if re.search(r"\bNY\b|New York", a, re.I):
+    if re.search(r"\bNY\b|New York(?!\s+Av)", a, re.I):  # the city, not Brooklyn's New York Avenue
         return a
     return f"{a}, {borough}, NY" if borough else None
 

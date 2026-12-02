@@ -34,6 +34,8 @@ def test_origin():
     assert C.origin("260 Knickerbocker Ave, Brooklyn, NY", "Brooklyn") == "260 Knickerbocker Ave, Brooklyn, NY"
     assert C.origin("  264 Sullivan Place –", "Brooklyn") == "264 Sullivan Place, Brooklyn, NY"
     assert C.origin("1134 Fulton Street", None) is None and C.origin(None, "Queens") is None
+    assert C.origin("782 New York Ave", "Brooklyn") == "782 New York Ave, Brooklyn, NY"  # a street, not the city
+    assert C.origin("100 Broadway, New York 10005", None) == "100 Broadway, New York 10005"
 
 
 def test_departure_is_the_next_weekday_morning():

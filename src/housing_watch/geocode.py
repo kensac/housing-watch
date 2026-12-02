@@ -13,6 +13,7 @@ listing's borough from it at read time, before the verdict.
 from __future__ import annotations
 
 import logging
+import re
 from datetime import UTC, datetime, timedelta
 from urllib.parse import urlencode
 
@@ -38,13 +39,35 @@ PLACED = frozenset({"address", "venue"})
 CANDIDATES = 10  # results a bare-address lookup reads: same-named streets in other boroughs come back among them
 
 
+# From the first house number on ("Landon | 520 West 43rd Street", "Logan Plaza/1425 Amsterdam"), up to a dash or
+# bar that starts something else, or a trailing "Apartments ..." (Reside names buildings that way)
+_FROM_NUMBER = re.compile(r"(?<![\w-])(\d+)(?:-(\d+))?([a-z]?\s+\S.*)", re.I)
+_TAIL = re.compile(r"\s+(?:[–—|/]|-\s).*$|\s+(?:apartments?|apts?)\b.*$", re.I)
+
+
 def bare(address: str | None, borough: str | None, outside_nyc: bool = False) -> str | None:
-    """The key of a borough lookup: the address alone, when the listing has no borough, is not outside NYC, does
-    not name the city (that is an origin already) and has a house number and street to match; else None."""
+    """The key of a borough lookup: the street address alone, when the listing has no borough, is not outside NYC,
+    does not name the city (that is an origin already) and has a house number and street to match; else None."""
     if borough or outside_nyc or origin(address, None):
         return None
-    a = " ".join((address or "").split()).strip(" -–—,")
+    # U+0096 is an en dash decoded as Latin-1 (Reside's "701 Elton Avenue \x96 4B")
+    m = _FROM_NUMBER.search(" ".join((address or "").replace("\x96", "–").split()))
+    if not m:
+        return None
+    lo, hi, rest = m.groups()
+    rest = _TAIL.sub("", rest).rstrip(" -–—,")
+    if "," in rest:  # a place after the street that is no borough: maybe not in the city at all
+        return None
+    # "293-301 Hooper Street" is a range of buildings, the first number one of them; Queens' "45-57 Davis Street"
+    # (its second part always two digits) is one building
+    ranged = hi and len(hi) != 2 and int(hi) > int(lo)
+    a = f"{lo}{'' if not hi or ranged else '-' + hi}{rest}"
     return a if addr_keys(a) else None
+
+
+def _same_street(query: set[str], found: set[str]) -> bool:
+    """A result at the query's house number and street; "40 Bruckner" also takes "40 Bruckner Blvd"."""
+    return any(f == q or f.startswith(q + " ") for q in query for f in found)
 
 
 def place(resp: dict) -> tuple[float, float, dict] | None:
@@ -66,7 +89,7 @@ def settle(resp: dict, address: str) -> tuple[float, float, dict] | None:
     for f in resp.get("features") or []:
         props = f.get("properties") or {}
         coords = (f.get("geometry") or {}).get("coordinates") or []
-        if props.get("layer") in PLACED and len(coords) == 2 and keys & addr_keys(props.get("name")):
+        if props.get("layer") in PLACED and len(coords) == 2 and _same_street(keys, addr_keys(props.get("name"))):
             hits.append((props, coords))
     boroughs = {p.get("borough") for p, _ in hits}
     if len(boroughs) != 1 or (b := boroughs.pop()) not in values(Borough):
