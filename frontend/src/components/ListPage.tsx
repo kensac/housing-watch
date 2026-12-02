@@ -1,4 +1,4 @@
-import { Alert, Button, Center, Group, Loader, Stack, Table, Text, UnstyledButton } from '@mantine/core'
+import { Alert, Anchor, Button, Center, Group, Loader, Stack, Table, Text, UnstyledButton } from '@mantine/core'
 import { useIntersection } from '@mantine/hooks'
 import { IconAlertTriangle, IconArrowDown, IconArrowUp, IconArrowsSort, IconListSearch } from '@tabler/icons-react'
 import { lazy, memo, Suspense, useEffect, type ReactNode } from 'react'
@@ -44,13 +44,15 @@ export function ListPage({ page, chips, summary, children, search = true, error,
   if (setupError) return <LoadError what="the page setup" error={setupError} retry={() => { meta.refetch(); views.refetch() }} />
   const state = ctx.state
   if (!ctx.ready || !state) return <Loading rows={10} label={`Loading ${TITLES[page].toLowerCase()}…`} />
+  const gone = state.page !== 'events' && state.gone
   return (
     <Stack gap={0} h={FILL}>
       <ViewBar state={state} view={ctx.view} modified={ctx.modified} tools={<Toolbar state={state} set={ctx.set} map={state.page === 'events' ? undefined : ctx.map} />} />
       <Group gap={6} mt="md" align="center">
         {search && state.page !== 'events' && <SearchInput page={page} q={state.q} set={ctx.set} />}
-        <Facets page={page} filter={state.filter} q={state.page === 'events' ? '' : state.q} onChange={(filter) => ctx.set({ filter })} />
-        <FilterBar page={page} filter={state.filter} chips={chips} q={state.page === 'events' ? '' : state.q}
+        <Facets page={page} filter={state.filter} q={state.page === 'events' ? '' : state.q} gone={gone}
+          onChange={(filter) => ctx.set({ filter })} />
+        <FilterBar page={page} filter={state.filter} chips={chips} q={state.page === 'events' ? '' : state.q} gone={gone}
           onChange={(filter) => ctx.set({ filter })} />
       </Group>
       {ctx.unreadable && (
@@ -66,7 +68,7 @@ export function ListPage({ page, chips, summary, children, search = true, error,
             <div className={classes.mapPane}>
               <MapBoundary>
                 <Suspense fallback={<Center h="100%"><Loader size="sm" /></Center>}>
-                  <ListingMap filter={state.filter} q={state.q} open={ctx.open} onOpen={(k) => ctx.set({ open: k })} />
+                  <ListingMap filter={state.filter} q={state.q} gone={state.gone} open={ctx.open} onOpen={(k) => ctx.set({ open: k })} />
                 </Suspense>
               </MapBoundary>
             </div>
@@ -76,13 +78,22 @@ export function ListPage({ page, chips, summary, children, search = true, error,
   )
 }
 
-/** "1,234 listings · 12 eligible · 30 possible · 1,192 excluded": verdict counts ignore a verdict filter. */
-export function Summary({ total, noun, vc, hiddenGone }: { total: number; noun: string; vc?: Record<string, number>; hiddenGone: boolean }) {
+/** "1,234 listings · 12 eligible · 30 possible · 1,192 excluded": verdict counts ignore a verdict filter. Removed
+ * listings are hidden unless shown (`gone`, the toggle here, which the list and its map share) or a filter asks
+ * about removal; then there is nothing to toggle. */
+export function Summary({ total, noun, vc, hiddenGone, gone, setGone }: {
+  total: number; noun: string; vc?: Record<string, number>; hiddenGone: boolean; gone: boolean; setGone: (gone: boolean) => void
+}) {
+  const toggle = (label: string) => (
+    <Anchor component="button" type="button" fz="inherit" c="dimmed" underline="always" className={classes.toggle}
+      onClick={() => setGone(!gone)} aria-pressed={gone}>{label}</Anchor>
+  )
   return (
     <>
       <b className={classes.total}>{num(total)}</b> {noun}
       {vc && <span title="Counts by verdict ignore a verdict filter">: {num(vc.eligible)} eligible, {num(vc.possible)} possible, {num(vc.excluded)} excluded</span>}
-      {hiddenGone && <span className={classes.quiet}> · removed listings hidden</span>}
+      {hiddenGone && <span className={classes.quiet}> · removed listings hidden · {toggle('Show removed')}</span>}
+      {gone && <span className={classes.quiet}> · removed listings shown · {toggle('Hide removed')}</span>}
     </>
   )
 }

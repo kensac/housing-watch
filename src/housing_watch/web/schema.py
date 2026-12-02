@@ -19,6 +19,7 @@ import base64
 import enum
 import functools
 import inspect
+from typing import Annotated
 
 import strawberry
 from starlette.concurrency import run_in_threadpool
@@ -165,17 +166,17 @@ def _info(edges: list[Edge], more: bool, earlier: bool) -> PageInfo:
                     end_cursor=edges[-1].cursor if edges else None)  # fmt: skip
 
 
-def _list(cls, page: str, filter, q, sort, first, after, info, search):
+def _list(cls, page: str, filter, q, sort, first, after, show_gone, info, search):
     """A listings or units connection: position cursors over one filtered, sorted list."""
     engine, p = _ctx(info)
     conds = views.conds(page, FT.tree(filter))
     start = (a + 1) if (a := _after(page, after)) is not None else 0
-    res = search(engine, queries.ListingQuery(conds, q, FT.sorts(page, sort), start, _first(first)), p)
+    res = search(engine, queries.ListingQuery(conds, q, FT.sorts(page, sort), start, _first(first), show_gone), p)
     edges = [Edge(cursor=_cursor(page, start + i), node=x) for i, x in enumerate(res.items)]
     return cls(
         edges=edges, page_info=_info(edges, res.next_offset is not None, start > 0), total=res.total,
         verdict_counts=VerdictCounts(**res.verdict_counts),
-        filters=_chips(conds), hidden_gone=queries.hides_gone(conds),
+        filters=_chips(conds), hidden_gone=queries.hides_gone(conds, show_gone),
     )  # fmt: skip
 
 
@@ -188,7 +189,8 @@ def _state(st: ViewStateInput) -> views.State:
     """The page's state from the one page set in the input."""
     page, given = _one_page(st)
     return views.make_state(page, FT.tree(given.filter), getattr(given, "q", ""),
-                            FT.sort_pairs(getattr(given, "sort", None)), FT.values_of(given.columns))  # fmt: skip
+                            FT.sort_pairs(getattr(given, "sort", None)), FT.values_of(given.columns),
+                            getattr(given, "show_gone", False))  # fmt: skip
 
 
 def same_origin(req) -> None:
@@ -239,6 +241,11 @@ def _detail(engine, key: str, p) -> queries.ListingDetail:
 # --- schema ---------------------------------------------------------------------------------------------
 
 LIST = "`filter` has a field per filterable field, each holding its operators; `meta.pages` describes them."
+ShowGone = Annotated[
+    bool,
+    strawberry.argument(description="Removed listings too. Without it they are left out unless a filter asks about "
+                        "removal (gone_since)."),
+]  # fmt: skip
 
 
 @strawberry.type
@@ -273,16 +280,17 @@ class Query:
     @query(description=f"Listings matching the filter and search, one per building or opportunity. {LIST}")
     def listings(self, info: strawberry.Info, filter: FT.ListingFilterInput | None = None, q: str = "",
                  sort: list[FT.ListingSortInput] | None = None, first: int = 200,
-                 after: str | None = None) -> ListingConnection:  # fmt: skip
-        return _list(ListingConnection, "listings", filter, q, sort, first, after, info, queries.search_listings)
+                 after: str | None = None, show_gone: ShowGone = False) -> ListingConnection:  # fmt: skip
+        return _list(ListingConnection, "listings", filter, q, sort, first, after, show_gone, info,
+                     queries.search_listings)  # fmt: skip
 
     @query(
         description=f"Every unit or rent tier of the matching listings; unit conditions hold on its own unit. {LIST}"
     )
     def units(self, info: strawberry.Info, filter: FT.ListingFilterInput | None = None, q: str = "",
               sort: list[FT.UnitSortInput] | None = None, first: int = 200,
-              after: str | None = None) -> UnitConnection:  # fmt: skip
-        return _list(UnitConnection, "units", filter, q, sort, first, after, info, queries.search_units)
+              after: str | None = None, show_gone: ShowGone = False) -> UnitConnection:  # fmt: skip
+        return _list(UnitConnection, "units", filter, q, sort, first, after, show_gone, info, queries.search_units)
 
     @query
     def listing(self, info: strawberry.Info, key: strawberry.ID) -> ListingDetail:
@@ -309,7 +317,7 @@ class Query:
 
     @query
     def values(self, info: strawberry.Info, field: FT.FilterFieldName, filter: PageFilterInput,
-               q: str = "") -> Values:  # fmt: skip
+               q: str = "", show_gone: ShowGone = False) -> Values:  # fmt: skip
         """Distinct values of a field with counts under a page's filter (send it without the condition being
         edited); `enum` says whether the field has few enough values to pick from."""
         engine, p = _ctx(info)
@@ -319,7 +327,7 @@ class Query:
             raise Problem(Code.BAD_USER_INPUT, f"{page} has no field {field.name}")
         conds = views.conds(page, FT.tree(given))
         is_enum = queries.is_enum(engine, fld, p)
-        counts = queries.value_counts(engine, page, fld, conds, q, p) if is_enum else []
+        counts = queries.value_counts(engine, page, fld, conds, q, p, show_gone) if is_enum else []
         name = gql_name if fld.type == "enum" else str
         return Values(enum=is_enum, counts=[ValueCount(value=None if v in (None, "") else name(v),
                                                        label=v or "(empty)", count=n) for v, n in counts])  # fmt: skip

@@ -224,7 +224,8 @@ serialization, retries and worker heartbeats. Its tables (`procrastinate_*`) are
   - Lists are Relay connections (`edges { cursor node }`, `page_info`, `first` ≤ 500, opaque `after`
     cursors: a position for listings and units, an event id for events), carrying `total`, `filters` (each
     condition in words, by field and operator), and for listings and units `verdict_counts` and
-    `hidden_gone`. A filter that is well-typed but meaningless (an empty `in`, blank `contains`) is refused
+    `hidden_gone`. Removed listings are left out unless a filter asks about `gone_since` or `show_gone` (an
+    argument of `listings`, `units` and `values`, and part of a saved view's state) asks for them. A filter that is well-typed but meaningless (an empty `in`, blank `contains`) is refused
     with BAD_USER_INPUT. `values` and the views mutations take a page's input as a `@oneOf` object; a saved
     view's state comes back as the `ViewState` union of the three pages' states.
   - Errors carry `extensions.code`: NOT_FOUND, BAD_USER_INPUT (also every document or variable error),
@@ -238,16 +239,16 @@ serialization, retries and worker heartbeats. Its tables (`procrastinate_*`) are
   `web/dist/`, which the same app serves for every other path. Its documents are written with GraphQL Code
   Generator's `graphql()` (client preset, from `schema.graphql`, into the committed `src/gql/`), so each is a
   TypedDocumentNode sent by `api.ts`'s `request()`; shared shapes are fragments (`ListingFields`, ...).
-  List state (filter, search, sort, columns,
-  saved view, open listing) lives in the app's URL (`filter` as the JSON object, `sort=rent.desc,title.asc`,
-  `cols`); `filters.ts` checks what it reads against the page's fields from `meta` before typing it as the
+  List state (filter, search, sort, columns, removed
+  listings shown, saved view, open listing) lives in the app's URL (`filter` as the JSON object,
+  `sort=rent.desc,title.asc`, `cols`, `gone=1`); `filters.ts` checks what it reads against the page's fields from `meta` before typing it as the
   generated input, and a link whose filter does not check out opens unfiltered with a notice. A typecheck
   fails if the saved-view fragments miss a field of a filter type. Lists scroll in batches of 200. Three list
   pages: Listings (a row per listing; its rent and AMI ranges cover the units that fit and match the unit
   filters), Units (a row per unit, so rent sorts exactly; unit and band filters hold on that unit) and
   Events. It is served by the hetzner worker container (`python -m housing_watch serve` = migrate +
   worker + web, the web started only when `HW_WEB_PORT` is set), reached only through Traefik. The tables it
-  writes are `saved_views` (`views.py`: version 2 JSON, the filter tree + sort pairs + columns per page,
+  writes are `saved_views` (`views.py`: version 2 JSON, the filter tree + sort pairs + columns + `show_gone` per page,
   re-validated against the registries on load), manual tracker links, `listing_overrides`, `profile` and
   `source_state.paused` / `next_due` (`control.py`) and `tracker_rows` / `tracker_events`, through mutations that refuse
   anything not same-origin.
@@ -257,7 +258,8 @@ serialization, retries and worker heartbeats. Its tables (`procrastinate_*`) are
   doubling with each failure in a row up to ~21 h), into `commutes`; a periodic
   `commute` task on the digest worker does it. `queries/` attaches the minutes and lines at read time
   (`commute` filter field, sort and column).
-- `geocode.py` places listed listings for the UI's map: each origin address (as `commute.origin` writes it)
+- `geocode.py` places listings for the UI's map, removed ones too (those still listed go first, so a backlog of
+  removed ones waits behind new listings): each origin address (as `commute.origin` writes it)
   goes once to NYC Planning's GeoSearch (free, no key) and only a building-level result (`address`, `venue`)
   counts; a miss is kept, a failed request retried after an hour, doubling up to ~2.7 days. A periodic
   `geocode` task on the digest worker does it, into `geocodes`; `queries/` attaches `lat`/`lon` at read time.

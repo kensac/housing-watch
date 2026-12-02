@@ -65,6 +65,7 @@ class ListingQuery:
     sort: tuple[Sort, ...] = DEFAULT_SORT
     offset: int = 0  # the list scrolls: each batch starts where the last one ended
     limit: int = 200
+    show_gone: bool = False  # removed listings too, though no filter asks about removal
 
 
 @dataclass
@@ -80,9 +81,9 @@ def _name(f: F.Field) -> str:
     return f.name.removeprefix("listing.")
 
 
-def hides_gone(conds: list[F.Cond]) -> bool:
-    """Removed listings stay out of the way unless a filter asks about removal."""
-    return not any(_name(c.field) == "gone_since" for c in conds)
+def hides_gone(conds: list[F.Cond], show_gone: bool = False) -> bool:
+    """Removed listings stay out of the way unless a filter asks about removal or they are asked for."""
+    return not show_gone and not any(_name(c.field) == "gone_since" for c in conds)
 
 
 def hides_copies(conds: list[F.Cond]) -> bool:
@@ -149,7 +150,8 @@ def _ranges_over(rows: list[ListingSummary], units: list[UnitSummary]) -> list[L
 
 def search_listings(engine: Engine, f: ListingQuery, p: Profile = PROFILE) -> ListingPage:
     verdict = [c for c in f.filters if c.field.name == "verdict"]
-    base = filter_listings(engine, [c for c in f.filters if c not in verdict], f.q, p, hides_gone(f.filters))
+    others = [c for c in f.filters if c not in verdict]
+    base = filter_listings(engine, others, f.q, p, hides_gone(f.filters, f.show_gone))
     counts = {v: 0 for v in VERDICTS}
     for x in base:
         counts[x.verdict] += 1
@@ -231,7 +233,7 @@ class UnitPage:
 
 def search_units(engine: Engine, f: ListingQuery, p: Profile = PROFILE) -> UnitPage:
     verdict = [c for c in f.filters if c.field.name == "verdict"]
-    base = filter_units(engine, [c for c in f.filters if c not in verdict], f.q, p, hides_gone(f.filters))
+    base = filter_units(engine, [c for c in f.filters if c not in verdict], f.q, p, hides_gone(f.filters, f.show_gone))
     counts = {v: 0 for v in VERDICTS}
     for u in base:
         counts[u.verdict] += 1

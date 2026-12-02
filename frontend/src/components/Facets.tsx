@@ -10,10 +10,10 @@ import { money, num } from '../format'
 import { useMeta, useMotion } from '../hooks'
 import classes from './Facets.module.css'
 
-interface Props { page: Page; filter: unknown; q: string; onChange: (filter: unknown) => void }
+interface Props { page: Page; filter: unknown; q: string; gone: boolean; onChange: (filter: unknown) => void }
 
 /** The page's filter buttons, in a row. */
-export function Facets({ page, filter, q, onChange }: Props) {
+export function Facets({ page, filter, q, gone, onChange }: Props) {
   const fields = useMeta().data?.pages[page].fields ?? []
   return FACETS[page].map((spec) => {
     const field = fields.find((f) => f.name === spec.field)
@@ -22,7 +22,7 @@ export function Facets({ page, filter, q, onChange }: Props) {
     const set = (v: Json | undefined) => onChange(setCond(filter, field.path, OP[spec.kind], v))
     const label = spec.label ?? field.label
     if (spec.kind === 'pick') {
-      return <PickFacet key={spec.field} page={page} field={field} label={label} filter={filter} q={q}
+      return <PickFacet key={spec.field} page={page} field={field} label={label} filter={filter} q={q} gone={gone}
         value={Array.isArray(value) ? value.filter((x): x is string => typeof x === 'string') : []} set={set} />
     }
     if (spec.kind === 'max') {
@@ -71,8 +71,8 @@ function Facet({ label, summary, onClear, onOpen, children, width = 260 }: {
 const SEARCH_FROM = 8
 
 /** Pick any of a field's values, each with how many rows it would keep under the other filters. */
-function PickFacet({ page, field, label, filter, q, value, set }: {
-  page: Page; field: Field; label: string; filter: unknown; q: string; value: string[]; set: (v: Json | undefined) => void
+function PickFacet({ page, field, label, filter, q, gone, value, set }: {
+  page: Page; field: Field; label: string; filter: unknown; q: string; gone: boolean; value: string[]; set: (v: Json | undefined) => void
 }) {
   const meta = useMeta().data!
   const [looked, setLooked] = useState(false) // counts load once someone opens the facet
@@ -83,8 +83,8 @@ function PickFacet({ page, field, label, filter, q, value, set }: {
   if (seen.join() !== value.join()) { setSeen(value); setPicked(value) } // the URL moved under us (Back, a view)
   const others = setCond(filter, field.path, 'in', undefined)
   const counts = useQuery({
-    queryKey: ['values', page, field.name, others, q],
-    queryFn: () => request(ValuesDoc, { field: field.name, filter: pageFilter(page, others, meta), q }).then((d) => d.values.counts),
+    queryKey: ['values', page, field.name, others, q, gone],
+    queryFn: () => request(ValuesDoc, { field: field.name, filter: pageFilter(page, others, meta), q, show_gone: gone }).then((d) => d.values.counts),
     enabled: looked,
   })
   const labelOf = (v: string) => field.choices.find((c) => c.name === v)?.label ?? counts.data?.find((c) => c.value === v)?.label ?? v

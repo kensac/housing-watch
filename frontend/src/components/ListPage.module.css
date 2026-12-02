@@ -67,6 +67,10 @@ th:hover .sortIcon,
   opacity: 0.75;
 }
 
+.toggle {
+  vertical-align: baseline;
+}
+
 /* The list beside its map: the table keeps the slack, the map a fixed share; stacked, map first, on a phone. */
 .split {
   display: flex;

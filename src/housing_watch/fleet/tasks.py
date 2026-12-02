@@ -248,7 +248,7 @@ def commute_task(timestamp: int) -> str:
 @app.periodic(cron="*/10 * * * *")
 @app.task(name="geocode", queue=DIGEST, queueing_lock="geocode", retry=False)
 def geocode_task(timestamp: int) -> str:
-    """Place listed listings on the map that have no point yet (one worker, so GeoSearch sees one client)."""
+    """Place listings on the map that have no point yet (one worker, so GeoSearch sees one client)."""
     return f"{geocode.refresh(engine())} looked up"
 
 

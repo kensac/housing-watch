@@ -1,4 +1,4 @@
-"""Saved views: a named filter + quick search + sort + columns for one UI page.
+"""Saved views: a named filter + quick search + sort + columns (+ whether removed listings show) for one UI page.
 
 Stored as State.to_json() (the filter as its JSON tree, the sort as field/direction pairs) and re-validated
 against today's registries on every load: a view that names a dropped field, sort or column still opens, minus
@@ -64,6 +64,7 @@ class State:
     q: str = ""
     sort: tuple[queries.Sort, ...] = ()  # empty: the page's default
     columns: tuple[str, ...] = ()  # empty: the page's default
+    show_gone: bool = False  # removed listings too (Listings and Units only)
 
     def __post_init__(self):
         if bad := [s.field for s in self.sort if s.field not in SORTS[self.page]]:
@@ -72,6 +73,7 @@ class State:
             raise ViewError(f"{self.page} has no column {', '.join(bad)}")
         self.sort = tuple(self.sort) or DEFAULT_SORT[self.page]
         self.columns = tuple(dict.fromkeys(self.columns)) or DEFAULT_COLUMNS[self.page]
+        self.show_gone = self.show_gone and self.page != "events"
 
     @property
     def filter(self) -> dict:
@@ -81,7 +83,7 @@ class State:
     def to_json(self) -> dict:
         return {"version": VERSION, "filter": self.filter, "q": self.q,
                 "sort": [{"field": s.field, "direction": s.direction} for s in self.sort],
-                "columns": list(self.columns)}  # fmt: skip
+                "columns": list(self.columns), "show_gone": self.show_gone}  # fmt: skip
 
 
 def sorts(page: Page, given) -> tuple[queries.Sort, ...]:
@@ -96,10 +98,11 @@ def conds(page: Page, tree: dict | None) -> list[F.Cond]:
     return F.from_tree(tree, FIELDS[page])
 
 
-def make_state(page: Page, filter: dict | None = None, q: str = "", sort=(), columns=()) -> State:
+def make_state(page: Page, filter: dict | None = None, q: str = "", sort=(), columns=(), show_gone=False) -> State:
     """A page's state from what the API and the MCP tools take: the filter's JSON tree, (field, direction or
     None) sort pairs, column names. FilterError or ViewError says what is wrong."""
-    return State(page, conds(page, filter), q, sorts(page, sort) if page != "events" else (), tuple(columns))
+    srt = sorts(page, sort) if page != "events" else ()
+    return State(page, conds(page, filter), q, srt, tuple(columns), bool(show_gone))
 
 
 def state_from_json(page: Page, saved: dict) -> tuple[State, list[str]]:
@@ -112,7 +115,8 @@ def state_from_json(page: Page, saved: dict) -> tuple[State, list[str]]:
     if gone := [c for c in cols if c not in COLUMNS[page]]:
         warnings.append(f"Column(s) {', '.join(gone)} no longer exist and were dropped.")
     sort = [s for s in sort if s.field not in dropped]
-    return State(page, conds, saved.get("q") or "", tuple(sort), tuple(c for c in cols if c not in gone)), warnings
+    cols = tuple(c for c in cols if c not in gone)
+    return State(page, conds, saved.get("q") or "", tuple(sort), cols, saved.get("show_gone") is True), warnings
 
 
 @dataclass
@@ -230,9 +234,10 @@ def delete(engine: Engine, view_id: int) -> None:
 def matches(engine: Engine, st: State, p: Profile = PROFILE) -> int:
     if st.page == "events":
         return queries.events(engine, st.filters, limit=1, p=p).total
+    lq = queries.ListingQuery(st.filters, st.q, st.sort, limit=1, show_gone=st.show_gone)
     if st.page == "units":
-        return queries.search_units(engine, queries.ListingQuery(st.filters, st.q, st.sort, limit=1), p).total
-    return queries.search_listings(engine, queries.ListingQuery(st.filters, st.q, st.sort, limit=1), p).total
+        return queries.search_units(engine, lq, p).total
+    return queries.search_listings(engine, lq, p).total
 
 
 _counts: dict[tuple, tuple[float, int]] = {}

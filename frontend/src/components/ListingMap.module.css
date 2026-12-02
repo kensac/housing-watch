@@ -71,6 +71,8 @@
 .key i[data-v='eligible'] { background-color: light-dark(var(--mantine-color-green-7), var(--mantine-color-green-5)); }
 .key i[data-v='possible'] { background-color: light-dark(var(--mantine-color-orange-6), var(--mantine-color-orange-5)); }
 .key i[data-v='excluded'] { background-color: light-dark(var(--mantine-color-gray-5), var(--mantine-color-dark-2)); }
+/* a removed listing's pin keeps its verdict colour, faded; the key shows it on a neutral one */
+.key i[data-v='gone'] { background-color: light-dark(var(--mantine-color-gray-5), var(--mantine-color-dark-2)); opacity: 0.35; box-shadow: inset 0 0 0 1px var(--mantine-color-dimmed); }
 
 .map :global(.maplibregl-ctrl-group) {
   background-color: var(--mantine-color-body);

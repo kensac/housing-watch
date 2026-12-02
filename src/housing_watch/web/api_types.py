@@ -113,6 +113,7 @@ class ListingsViewState:
     q: str
     sort: list[FT.ListingSort]
     columns: list[FT.ListingColumn]
+    show_gone: bool = strawberry.field(description="Removed listings are shown too.")
 
 
 @strawberry.type(description="What the Units page shows.")
@@ -121,6 +122,7 @@ class UnitsViewState:
     q: str
     sort: list[FT.UnitSort]
     columns: list[FT.UnitColumn]
+    show_gone: bool = strawberry.field(description="Units of removed listings are shown too.")
 
 
 @strawberry.type(description="What the Events page shows (newest first, no search).")
@@ -137,7 +139,7 @@ def view_state(st: views.State) -> ListingsViewState | UnitsViewState | EventsVi
         return EventsViewState(filter=FT.output(FT.EventFilter, st.filters), columns=list(st.columns))
     cls = ListingsViewState if st.page == "listings" else UnitsViewState
     return cls(filter=FT.output(FT.ListingFilter, st.filters), q=st.q, sort=FT.sort_output(st.page, st.sort),
-               columns=list(st.columns))  # fmt: skip
+               columns=list(st.columns), show_gone=st.show_gone)  # fmt: skip
 
 
 def _state_of(root: strawberry.Parent[views.View]) -> ViewState:
@@ -190,7 +192,9 @@ class Connection[T]:
 @strawberry.type
 class ListingConnection(Connection[Listing]):
     verdict_counts: VerdictCounts = strawberry.field(description="Counts by verdict, ignoring a verdict filter.")
-    hidden_gone: bool = strawberry.field(description="Removed listings are left out: no filter asks about removal.")
+    hidden_gone: bool = strawberry.field(
+        description="Removed listings are left out: not asked for (show_gone), and no filter asks about removal."
+    )
 
 
 @strawberry.type
@@ -303,6 +307,7 @@ class ListingsViewStateInput:
     q: str = ""
     sort: list[FT.ListingSortInput] | None = strawberry.field(default=None, description="null or []: the default.")
     columns: list[FT.ListingColumn] | None = strawberry.field(default=None, description="null or []: the default.")
+    show_gone: bool = strawberry.field(default=False, description="Removed listings too.")
 
 
 @strawberry.input
@@ -311,6 +316,7 @@ class UnitsViewStateInput:
     q: str = ""
     sort: list[FT.UnitSortInput] | None = strawberry.field(default=None, description="null or []: the default.")
     columns: list[FT.UnitColumn] | None = strawberry.field(default=None, description="null or []: the default.")
+    show_gone: bool = strawberry.field(default=False, description="Units of removed listings too.")
 
 
 @strawberry.input

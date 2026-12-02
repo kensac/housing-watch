@@ -136,9 +136,9 @@ export const ViewFieldsDoc = graphql(`
     id page name position is_default warnings count updated
     state {
       __typename
-      ... on ListingsViewState { q filter { ...ListingFilterFields } sort { field direction } columns }
+      ... on ListingsViewState { q filter { ...ListingFilterFields } sort { field direction } columns show_gone }
       ... on UnitsViewState {
-        q filter { ...ListingFilterFields } unit_sort: sort { field direction } unit_columns: columns
+        q filter { ...ListingFilterFields } unit_sort: sort { field direction } unit_columns: columns show_gone
       }
       ... on EventsViewState { event_filter: filter { ...EventFilterFields } event_columns: columns }
     }
@@ -176,9 +176,10 @@ export const ViewsDoc = graphql(`
 
 export const ListingsDoc = graphql(`
   query Listings(
-    $filter: ListingFilterInput, $q: String! = "", $sort: [ListingSortInput!], $first: Int! = 200, $after: String
+    $filter: ListingFilterInput, $q: String! = "", $sort: [ListingSortInput!], $first: Int! = 200, $after: String,
+    $show_gone: Boolean! = false
   ) {
-    listings(filter: $filter, q: $q, sort: $sort, first: $first, after: $after) {
+    listings(filter: $filter, q: $q, sort: $sort, first: $first, after: $after, show_gone: $show_gone) {
       edges { node { ...ListingFields } }
       page_info { has_next_page end_cursor }
       total verdict_counts { eligible possible excluded } filters { ...ChipFields } hidden_gone
@@ -188,8 +189,8 @@ export const ListingsDoc = graphql(`
 
 /** A field's values with how many rows each keeps under a filter: what a filter's value list offers. */
 export const ValuesDoc = graphql(`
-  query Values($field: FilterFieldName!, $filter: PageFilterInput!, $q: String! = "") {
-    values(field: $field, filter: $filter, q: $q) { enum counts { value label count } }
+  query Values($field: FilterFieldName!, $filter: PageFilterInput!, $q: String! = "", $show_gone: Boolean! = false) {
+    values(field: $field, filter: $filter, q: $q, show_gone: $show_gone) { enum counts { value label count } }
   }
 `)
 

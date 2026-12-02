@@ -67,12 +67,13 @@ interface Props {
   current?: { field: Field; op: FilterOp; value: unknown } // editing this condition; otherwise adding one
   others: unknown // the filter without it, for value counts
   q: string
+  gone: boolean // removed listings shown: the counts include them
   onApply: (c: Condition) => void
   onRemove?: () => void
 }
 
 /** Pick a field, then an operator and a value that fit its type (enums list their values with counts). */
-export function FilterEditor({ page, current, others, q, onApply, onRemove }: Props) {
+export function FilterEditor({ page, current, others, q, gone, onApply, onRemove }: Props) {
   const meta = useMeta().data!
   const fields = meta.pages[page].fields
   const opLabel = useMemo(() => {
@@ -83,9 +84,9 @@ export function FilterEditor({ page, current, others, q, onApply, onRemove }: Pr
   const [name, setName] = useState<string | null>(current?.field.name ?? null)
   const field = fields.find((f) => f.name === name)
   const values = useQuery({
-    queryKey: ['values', page, name, others, q],
+    queryKey: ['values', page, name, others, q, gone],
     queryFn: () => (field
-      ? request(ValuesDoc, { field: field.name, filter: pageFilter(page, others, meta), q }).then((d) => d.values)
+      ? request(ValuesDoc, { field: field.name, filter: pageFilter(page, others, meta), q, show_gone: gone }).then((d) => d.values)
       : Promise.reject(new Error('Pick a field first'))),
     enabled: Boolean(field && (field.type === 'text' || field.type === 'enum')),
   })

@@ -13,8 +13,8 @@ import { ago, date, minutes, money, pct, place, when } from '../format'
 import { useListState } from '../hooks'
 
 const UnitsDoc = graphql(`
-  query Units($filter: ListingFilterInput, $q: String! = "", $sort: [UnitSortInput!], $after: String) {
-    units(filter: $filter, q: $q, sort: $sort, after: $after) {
+  query Units($filter: ListingFilterInput, $q: String! = "", $sort: [UnitSortInput!], $after: String, $show_gone: Boolean! = false) {
+    units(filter: $filter, q: $q, sort: $sort, after: $after, show_gone: $show_gone) {
       edges { node { ...UnitFields } }
       page_info { has_next_page end_cursor }
       total verdict_counts { eligible possible excluded } filters { ...ChipFields } hidden_gone
@@ -58,9 +58,9 @@ export function UnitsPage() {
   const ctx = useListState('units')
   const st = ctx.state?.page === 'units' ? ctx.state : null
   const q = useInfiniteQuery({
-    queryKey: ['units', st?.filter, st?.q, st?.sort],
+    queryKey: ['units', st?.filter, st?.q, st?.sort, st?.gone],
     queryFn: ({ pageParam }) =>
-      request(UnitsDoc, { filter: st?.filter, q: st?.q, sort: st?.sort, after: pageParam }).then((d) => d.units),
+      request(UnitsDoc, { filter: st?.filter, q: st?.q, sort: st?.sort, show_gone: st?.gone, after: pageParam }).then((d) => d.units),
     initialPageParam: null as string | null,
     getNextPageParam: (last) => (last.page_info.has_next_page ? last.page_info.end_cursor : null),
     placeholderData: keepPreviousData,
@@ -71,7 +71,8 @@ export function UnitsPage() {
   return (
     <ListPage page="units" chips={first?.filters ?? []}
       error={q.isError && !q.data ? q.error : undefined} retry={() => q.refetch()}
-      summary={first && <Summary total={first.total} noun="units" vc={first.verdict_counts} hiddenGone={first.hidden_gone} />}>
+      summary={first && <Summary total={first.total} noun="units" vc={first.verdict_counts} hiddenGone={first.hidden_gone}
+        gone={st?.gone ?? false} setGone={(gone) => ctx.set({ gone })} />}>
       {({ state, set, base, open }) => {
         const cols = state.page === 'units' ? state.columns : []
         return (

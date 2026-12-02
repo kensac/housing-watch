@@ -45,6 +45,11 @@ def test_tools(pg):
     assert {x["key"] for x in call(pg, "find_listings", filter=cheap)["items"]} == {"a:1", "b:2"}
     by = call(pg, "find_listings", sort=[{"field": "title", "direction": "desc"}])["items"]
     assert by[0]["key"] == "b:2"
+    assert (
+        call(pg, "find_listings", show_gone=True, sort=[{"field": "title", "direction": "desc"}])["items"][0]["key"]
+        == "b:3"
+    )
+    assert "b:3" in {u["key"] for u in call(pg, "find_units", show_gone=True)["items"]}
     units = call(pg, "find_units", filter={"borough": {"in": ["Queens"]}}, sort=[{"field": "rent"}])
     assert [u["unit_no"] for u in units["items"]] == ["4B"] and units["items"][0]["size"] == "studio"
     ev = call(pg, "recent_changes", filter={"type": {"in": ["new"]}, "listing": {"verdict": {"in": ["eligible"]}}})
@@ -182,7 +187,7 @@ def test_view_tools(pg):
     assert (v["page"], v["is_default"], v["count"]) == ("listings", True, 1)
     assert v["state"] == {"listings": {"filter": {"verdict": {"in": ["eligible"]}}, "q": "",
                                        "sort": [{"field": "title", "direction": "asc"}],
-                                       "columns": v["state"]["listings"]["columns"]}}  # fmt: skip
+                                       "columns": v["state"]["listings"]["columns"], "show_gone": False}}  # fmt: skip
     again = call(pg, "create_view", name="Again", state=v["state"])  # what it returns, it takes
     assert again["state"] == v["state"]
     ev = call(pg, "create_view", name="New", state={"events": {"filter": {"type": {"in": ["new"]}}}})

@@ -254,6 +254,7 @@ class ListingsViewState(Strict):
     q: str = ""
     sort: list[ListingSort] = Field(default_factory=list, description=_EMPTY)
     columns: list[_columns("listings")] = Field(default_factory=list, description=_EMPTY)
+    show_gone: bool = Field(False, description="removed listings too")
 
 
 class UnitsViewState(Strict):
@@ -261,6 +262,7 @@ class UnitsViewState(Strict):
     q: str = ""
     sort: list[UnitSort] = Field(default_factory=list, description=_EMPTY)
     columns: list[_columns("units")] = Field(default_factory=list, description=_EMPTY)
+    show_gone: bool = Field(False, description="units of removed listings too")
 
 
 class EventsViewState(Strict):
@@ -288,7 +290,8 @@ class ViewState(Strict):
         """As views.make_state() builds it; FilterError or ViewError says what is wrong."""
         page, given = next((k, v) for k in views.FIELDS if (v := getattr(self, k)) is not None)
         sort = [(s.field, s.direction) for s in getattr(given, "sort", ())]
-        return views.make_state(page, tree(given.filter), getattr(given, "q", ""), sort, given.columns)
+        return views.make_state(page, tree(given.filter), getattr(given, "q", ""), sort, given.columns,
+                                getattr(given, "show_gone", False))  # fmt: skip
 
     @classmethod
     def of(cls, st: views.State) -> ViewState:
@@ -296,7 +299,7 @@ class ViewState(Strict):
         j = st.to_json()
         given = {"filter": j["filter"] or None, "columns": j["columns"]}
         if st.page != "events":
-            given |= {"q": j["q"], "sort": j["sort"]}
+            given |= {"q": j["q"], "sort": j["sort"], "show_gone": j["show_gone"]}
         return cls.model_validate({st.page: _PAGE_STATE[st.page].model_validate(given)})
 
 

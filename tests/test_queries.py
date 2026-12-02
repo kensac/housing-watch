@@ -35,6 +35,12 @@ def test_search_filters(db):
     assert keys(res)[0] == "a:1" and res.verdict_counts == {"eligible": 1, "possible": 1, "excluded": 2}
     assert search(db, {"verdict": {"in": ["possible"]}}) == ["b:1"]
     assert search(db, {"gone_since": {"empty": False}}) == ["b:3"]
+    shown = Q.search_listings(db, Q.ListingQuery(show_gone=True))  # asked for, without a filter on removal
+    assert set(keys(shown)) == {"a:1", "a:2", "b:1", "b:2", "b:3"} and shown.verdict_counts["eligible"] == 2
+    assert {u.key for u in Q.search_units(db, Q.ListingQuery(show_gone=True)).items} >= {"b:3"}
+    assert "b:3" not in {u.key for u in Q.search_units(db, Q.ListingQuery()).items}
+    queens = dict(Q.value_counts(db, "listings", F.LISTING_FIELDS["borough"], [], show_gone=True))["Queens"]
+    assert queens == dict(Q.value_counts(db, "listings", F.LISTING_FIELDS["borough"], []))["Queens"] + 1
     assert search(db, {"status": {"in": ["waitlist"]}}) == ["b:1"]
     assert set(search(db, {"source": {"in": ["a"]}})) == {"a:1", "a:2"}
     assert set(search(db, {"borough": {"in": ["Bronx", "Brooklyn"]}})) == {"a:2", "b:1"}

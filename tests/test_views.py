@@ -99,9 +99,19 @@ def test_stored_json_is_typed():
         "version": 2, "q": "", "columns": list(V.DEFAULT_COLUMNS["listings"]),
         "filter": {"last_changed": {"last": {"amount": 7, "unit": "days"}}, "units": {"size": {"in": ["1br"]}}},
         "sort": [{"field": "changed", "direction": "desc"}, {"field": "title", "direction": "asc"}],
+        "show_gone": False,
     }  # fmt: skip
     back, warnings = V.state_from_json("listings", st.to_json())
     assert back.to_json() == st.to_json() and warnings == []
+
+
+def test_a_view_can_show_removed_listings(pg):
+    seed(pg)
+    v = V.create(pg, V.make_state("listings", show_gone=True), "Everything")
+    assert v.state.show_gone and V.get(pg, v.id).state.show_gone and v.count == 5  # b:3, removed, counts
+    assert V.create(pg, state(), "Listed").count == 4
+    assert V.state_from_json("listings", {"version": 2})[0].show_gone is False  # saved before the toggle
+    assert not V.make_state("events", show_gone=True).show_gone  # events are never hidden
 
 
 def test_one_default_per_page(pg):
