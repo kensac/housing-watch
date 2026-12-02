@@ -243,6 +243,24 @@ def addr_keys(text: str | None) -> set[str]:
     return out
 
 
+def _stem(key: str) -> tuple[str, str | None]:
+    """'1975 madison ave' -> ('1975 madison', 'ave'); a key without a street suffix is its own stem."""
+    words = key.split()
+    return (" ".join(words[:-1]), words[-1]) if len(words) > 2 and words[-1] in _SUFFIX else (key, None)
+
+
+def same_street(a: set[str], b: set[str]) -> bool:
+    """Two sets of addr_keys share a building, allowing one side to leave out the street suffix:
+    '1975 madison' is '1975 madison ave', but '1975 madison ave' is not '1975 madison st'."""
+    for x in a:
+        sx, fx = _stem(x)
+        for y in b:
+            sy, fy = _stem(y)
+            if sx == sy and (fx == fy or fx is None or fy is None):
+                return True
+    return False
+
+
 def units(text: str | None) -> set[str]:
     """Unit numbers a row or listing names: 'Unit 218', 'Units 12N / 14N', '#13D', or a trailing '4B' / 'PH2'
     after the street ('69 Amboy St 4B')."""

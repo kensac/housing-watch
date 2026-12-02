@@ -47,7 +47,9 @@ moves in its contract in the same PR.
   `cache["_form"]`, and every chunk marks a unit open if the form offers it, else `unknown` (verdict
   possible). A failed read keeps the last list for 12 h, then statuses fall back to the page labels.
   A label matches by address and unit number, or by rent on a page naming no unit (some labels name a
-  size: "Apt 1 BR"); on a multi-unit page the units whose rents the form no longer lists are taken.
+  size: "Apt 1 BR"); on a multi-unit page the units whose rents the form no longer lists are taken. Addresses
+  match when only one side names the street suffix ("1975 Madison – OM" and the form's "1975 Madison Ave"),
+  never across two different suffixes.
 - Reside often posts a building twice: a "units still available" page with only a rent, a household range and an
   income range, and a page per unit that names its size. A unit of unknown size takes the size another page of
   the same building (house number and first street word of the title) gives a unit at the same rent, read from the
