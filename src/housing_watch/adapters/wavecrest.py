@@ -156,6 +156,8 @@ def parse_flyer(heading: str, url: str, blurb: str, text: str) -> Listing:
         m = re.search(r"\b(\d{1,5}(?:-\d{1,3})? [A-Z][\w ]+? (?:Street|Avenue|Road|Place))\b", OFFICE.sub(" ", flat))
         addr = m.group(1) if m else None
     notes = apply_notes(url, text)
+    # the page drops opportunities when they close; a flyer for a waiting list fills a list, not a vacancy
+    status = "waitlist" if re.search(r"waiting list", flat, re.I) else "open"
     if outside:
         notes = f"Outside NYC ({outside.group(1)}). " + notes
     return Listing(
@@ -165,8 +167,8 @@ def parse_flyer(heading: str, url: str, blurb: str, text: str) -> Listing:
         url=url,
         address=addr,
         borough=None if outside else parse.borough(where),
-        status="open",  # the page drops opportunities when they close
-        kind="waitlist" if re.search(r"waiting list", flat, re.I) else "re-rental",
+        status=status,
+        kind=status if status == "waitlist" else "re-rental",
         units=units,
         senior_only=senior,
         notes=notes,

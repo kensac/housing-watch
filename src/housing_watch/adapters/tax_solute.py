@@ -121,14 +121,11 @@ def parse_page(html: str, url: str = URL) -> tuple[list[Listing], str]:
         address = texts[an][1].rstrip(" .")
         city = re.sub(r"\s+,", ",", texts[cn][1])
         lab = " ".join(labels).lower()
-        if re.search(r"rented|off the market|closed|leased", lab):
-            status = "closed"
-        elif "on hold" in lab:
-            status = "waitlist"
-        else:
-            status = "open"
+        taken = bool(re.search(r"rented|off the market|closed|leased", lab))
+        on_hold = not taken and "on hold" in lab  # applications under review: none taken until it comes back
+        status = "closed" if taken or on_hold else "open"
         units = _units(body)
-        if status == "closed":
+        if taken:
             for u in units:
                 u.available = False
         size_txt = next((b.split(":", 1)[1].strip() for b in body if b.lower().startswith("unit size")), "")
@@ -140,7 +137,7 @@ def parse_page(html: str, url: str = URL) -> tuple[list[Listing], str]:
         note[0] += " of the application PDF)."
         if "lease-up" in lab:
             note.append("Initial lease-up.")
-        if status == "waitlist":
+        if on_hold:
             note.append("Unit on hold: applications received and under review.")
         if links:
             note.append("Application: " + " ".join(links))

@@ -18,7 +18,8 @@ def listings():
 
 def test_every_card_captured(listings):
     assert len(listings) == 17
-    assert sum(listing_verdict(x).verdict == "eligible" for x in listings.values()) == 10
+    assert sum(listing_verdict(x).verdict == "eligible" for x in listings.values()) == 6
+    assert sum("Unit on hold" in (x.notes or "") and x.status == "closed" for x in listings.values()) == 8
 
 
 def test_rockwell_place_studio_and_1br(listings):
@@ -49,7 +50,8 @@ def test_tiers_holds_and_typos(listings):
     assert [(u.size, u.rent) for u in rocklyn.units] == [("2br", 4244.0), ("1br", 3595.0), ("studio", 3385.0)]
     assert "Initial lease-up" in rocklyn.notes and rocklyn.notes.count("drive.google.com") == 3
     fourth = listings["584-4th-ave-1"]  # "$154.440.00" typo; photo/floor-plan links are not applications
-    assert fourth.status == "waitlist" and bands(fourth.units[0])[0] == (1, 119038, 154440)
+    assert fourth.status == "closed" and bands(fourth.units[0])[0] == (1, 119038, 154440)  # on hold: not applying
+    assert "Unit on hold" in fourth.notes and fourth.units[0].available is None  # held, not rented
     assert fourth.notes.count("drive.google.com") == 1
     assert listings["351-east-10th-st-1"].borough == "Manhattan"
     bronx = listings["1412-college-ave-0"]

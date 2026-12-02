@@ -45,7 +45,7 @@ def test_one_flushing_stale_ad_gets_current_maxima():
     assert bands(units[1]) == [(1, 84412, 128570), (2, 84412, 146900), (3, 84412, 165230)]
     assert bands(units[2])[0] == (2, 96206, 146900)
     lst = site("ofowner3-ny")
-    assert lst.borough == "Queens" and "old income limits" in lst.notes
+    assert (lst.borough, lst.status) == ("Queens", "open") and "old income limits" in lst.notes  # vacancies announced
     assert "oneflushing@stantonnorfolk.org" in lst.notes
     # maxima move to today's 130% limits; the rent-based minimums stay
     assert bands(lst.units[1]) == [(1, 84412, 154440), (2, 84412, 176410), (3, 84412, 198510)]
@@ -56,7 +56,7 @@ def test_one_flushing_stale_ad_gets_current_maxima():
 
 def test_chinatown_80_ami_excluded():
     lst = site("chinatown")
-    assert (lst.title, lst.borough) == ("Chinatown", "Manhattan")
+    assert (lst.title, lst.borough, lst.status) == ("Chinatown", "Manhattan", "waitlist")  # no vacancy announced
     s, one = lst.units[0], lst.units[1]
     assert (s.size, s.rent, bands(s)) == ("studio", 1321.0, [(1, 48583, 95040), (2, 48583, 108560)])
     assert (one.size, one.rent, one.bands[0].income_max) == ("1br", 1713.0, 95040)
@@ -68,7 +68,7 @@ def test_harlem_waitlist_closed_and_les_without_ad():
     h = site("harlem")
     assert h.status == "closed" and listing_verdict(h).verdict == "excluded"
     les = site("lower-east-side", ad=False)
-    assert les.borough == "Manhattan" and "ad PDF unreadable" in les.notes
+    assert (les.borough, les.status) == ("Manhattan", "waitlist") and "ad PDF unreadable" in les.notes
     assert {u.ami for u in les.units if u.size == "1br"} == {50, 60, 75, 80, 100}
     assert listing_verdict(les).verdict == "excluded"
 
