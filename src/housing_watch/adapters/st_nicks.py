@@ -221,8 +221,8 @@ def parse_flyer(label: str, url: str, flyer: str, apply_url: str | None, app_tex
         url=url,
         address=addr,
         borough=parse.borough(addr, flat)
-        or ("Bronx" if re.search(r"[-_ ]Bx[-_ .]", url) else None)
-        or ("Brooklyn" if re.search(r"[-_ ]Bk[-_ .]", url) else None),
+        or ("Bronx" if re.search(r"[-_ ]Bx[-_ .]", url, re.I) else None)
+        or ("Brooklyn" if re.search(r"[-_ ]Bk[-_ .]", url, re.I) else None),
         status="open",  # the page itself is the signal: closed flyers are taken down
         units=[unit],
         senior_only=unit.set_aside == "senior",

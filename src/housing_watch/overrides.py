@@ -56,6 +56,7 @@ FIELDS = {
     "kind": _one_of(Kind),
     "deadline": _deadline,
     "senior_only": _bool,
+    "outside_nyc": _bool,
     "notes": _text,
 }
 

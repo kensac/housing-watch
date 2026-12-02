@@ -3,6 +3,11 @@
 Each origin (commute.origin: the address with its borough) is looked up once and stored in `geocodes`. A lookup
 that finds nothing precise is kept as a miss; a request that failed is retried after a backoff. Only listed
 listings are looked up. queries/ attaches the point to listings at read time.
+
+A listing whose source names no borough (and that is not outside NYC) has its bare address looked up instead
+(`bare`): the borough is taken only when every building GeoSearch finds at that house number and street is in
+the same one (`settle`), so "1595 Broadway", in Manhattan and in Brooklyn, stays unknown. queries/ fills the
+listing's borough from it at read time, before the verdict.
 """
 
 from __future__ import annotations
@@ -18,7 +23,9 @@ from sqlalchemy.orm import Session
 
 from . import fetch
 from .commute import origin
+from .models import Borough, values
 from .orm import GeocodeRow
+from .parse import addr_keys
 
 log = logging.getLogger("housing_watch")
 
@@ -28,6 +35,16 @@ RETRY = timedelta(hours=1)  # a failed lookup waits this, doubled per failure in
 # Result layers precise enough to pin on a map. A street's centre or a whole neighbourhood is not: a pin there
 # would claim a place the listing is not.
 PLACED = frozenset({"address", "venue"})
+CANDIDATES = 10  # results a bare-address lookup reads: same-named streets in other boroughs come back among them
+
+
+def bare(address: str | None, borough: str | None, outside_nyc: bool = False) -> str | None:
+    """The key of a borough lookup: the address alone, when the listing has no borough, is not outside NYC, does
+    not name the city (that is an origin already) and has a house number and street to match; else None."""
+    if borough or outside_nyc or origin(address, None):
+        return None
+    a = " ".join((address or "").split()).strip(" -–—,")
+    return a if addr_keys(a) else None
 
 
 def place(resp: dict) -> tuple[float, float, dict] | None:
@@ -41,11 +58,36 @@ def place(resp: dict) -> tuple[float, float, dict] | None:
     return None
 
 
-def wanted(engine: Engine) -> set[str]:
-    """Origins of the listings still listed."""
+def settle(resp: dict, address: str) -> tuple[float, float, dict] | None:
+    """(lat, lon, {"label", "layer", "borough"}) of the precise results at the address's house number and street,
+    when they all lie in one borough; None when there is none or they disagree."""
+    keys = addr_keys(address)
+    hits = []
+    for f in resp.get("features") or []:
+        props = f.get("properties") or {}
+        coords = (f.get("geometry") or {}).get("coordinates") or []
+        if props.get("layer") in PLACED and len(coords) == 2 and keys & addr_keys(props.get("name")):
+            hits.append((props, coords))
+    boroughs = {p.get("borough") for p, _ in hits}
+    if len(boroughs) != 1 or (b := boroughs.pop()) not in values(Borough):
+        return None
+    props, (lon, lat) = hits[0]
+    return float(lat), float(lon), {"label": props.get("label"), "layer": props.get("layer"), "borough": b}
+
+
+def _wanted(engine: Engine) -> tuple[set[str], set[str]]:
+    """(origins, bare addresses) of the listings still listed."""
     from . import queries  # queries imports this module
 
-    return {o for x in queries.judged(engine) if not x.gone_since if (o := origin(x.address, x.borough))}
+    live = [x for x in queries.judged(engine) if not x.gone_since and not x.outside_nyc]
+    origins = {o for x in live if (o := origin(x.address, x.borough))}
+    return origins, {b for x in live if (b := bare(x.address, x.borough))}
+
+
+def wanted(engine: Engine) -> set[str]:
+    """Origins and bare addresses of the listings still listed."""
+    origins, bares = _wanted(engine)
+    return origins | bares
 
 
 def refresh(engine: Engine, now: datetime | None = None, limit: int = BATCH) -> int:
@@ -57,11 +99,15 @@ def refresh(engine: Engine, now: datetime | None = None, limit: int = BATCH) -> 
     done = {
         r.origin for r in rows if r.origin not in fails or r.computed > now - RETRY * 2 ** min(fails[r.origin] - 1, 6)
     }
-    todo = sorted(wanted(engine) - done)[:limit]
+    origins, bares = _wanted(engine)
+    todo = sorted((origins | bares) - done)[:limit]
     found = []
     for src in todo:
         try:
-            hit = place(fetch.json(f"{URL}?{urlencode({'text': src, 'size': 1})}"))
+            if src in bares:
+                hit = settle(fetch.json(f"{URL}?{urlencode({'text': src, 'size': CANDIDATES})}"), src)
+            else:
+                hit = place(fetch.json(f"{URL}?{urlencode({'text': src, 'size': 1})}"))
             lat, lon, detail = hit if hit else (None, None, None)
             status = "ok" if hit else "miss"
         except fetch.FetchError as e:
@@ -77,6 +123,13 @@ def refresh(engine: Engine, now: datetime | None = None, limit: int = BATCH) -> 
         with engine.begin() as c:
             c.execute(stmt)
     return len(todo)
+
+
+def boroughs(engine: Engine) -> dict[str, Borough]:
+    """bare address -> the borough its lookup settled on."""
+    with Session(engine) as s:
+        q = select(GeocodeRow.origin, GeocodeRow.detail).where(GeocodeRow.status == "ok")
+        return {o: b for o, d in s.execute(q) if (b := (d or {}).get("borough")) in values(Borough)}
 
 
 def table(engine: Engine) -> dict[str, tuple[float, float]]:

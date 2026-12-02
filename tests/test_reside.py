@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from helpers import bands
-from housing_watch import adapters
+from housing_watch import adapters, geocode
 from housing_watch.adapters import PLAN, reside
 from housing_watch.adapters.reside import Reside, parse_page
 from housing_watch.eligibility import listing_verdict, unit_verdict
@@ -386,3 +386,10 @@ def test_rent_alone_never_matches_a_page_that_names_its_unit():
     lst = page("2-blue-slip-apartment-unit-7n")
     (u,) = lst.units
     assert reside.with_form(lst, [reside.form_option(f"2 Blue Slip - Apt 9D - ${u.rent} -")]).status == "unknown"
+
+
+def test_page_without_city_leaves_the_borough_to_geocode():
+    # no property-city term, zip or borough name anywhere on the page: geocode.py's bare-address lookup decides
+    lst = page("885-rogers-avenue-apartment-unit-407")
+    assert (lst.address, lst.borough) == ("885 Rogers Avenue", None)
+    assert geocode.bare(lst.address, lst.borough, lst.outside_nyc) == "885 Rogers Avenue"

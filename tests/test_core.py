@@ -1,3 +1,6 @@
+import hashlib
+import json
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -52,6 +55,10 @@ def test_listing_verdicts():
     assert listing_verdict(L([good], borough="Bronx")).verdict == EXCLUDED
     assert listing_verdict(L([good], status="closed")).verdict == EXCLUDED
     assert listing_verdict(L([good], senior_only=True)).verdict == EXCLUDED
+    assert (listing_verdict(L([good], outside_nyc=True)).verdict, listing_verdict(L([], outside_nyc=True)).reason) == (
+        EXCLUDED,
+        "outside NYC",
+    )
     assert listing_verdict(L([])).verdict == POSSIBLE
     # not applicable yet (upcoming) or now (no status): excluded unless plainly eligible
     unsized = Unit("unknown", 2400, 130, bands=[Band(1, 80000, 154440)])
@@ -86,6 +93,17 @@ def test_parse_helpers():
     assert b[0] == Band(1, 95452, 154440) and b[-1] == Band(3, 95452, 198510)
     assert parse.borough("Long Island City, NY 11101") == "Queens"
     assert parse.borough("Brooklyn") == "Brooklyn" and parse.borough("2401 Third Ave, Bronx, NY 10451") == "Bronx"
+    # Nassau's zips sit between Queens' (Hempstead 11550, Great Neck 11021); the Rockaways' are Queens again
+    assert parse.borough("151 South Franklin Street, NY 11550") is None and parse.borough("NY 11021") is None
+    assert parse.borough("Far Rockaway, NY 11691") == "Queens" and parse.borough("Glen Oaks, NY 11004") == "Queens"
+
+
+def test_outside_nyc():
+    assert parse.outside_nyc("45 Main Street, Yonkers, NY 10701")
+    assert parse.outside_nyc("151 South Franklin Street, Hempstead, NY 11550")
+    assert parse.outside_nyc("30 Montgomery Street, Jersey City, NJ 07302")
+    assert not parse.outside_nyc("2401 Third Ave, Bronx, NY 10451") and not parse.outside_nyc("New York, NY 10001")
+    assert not parse.outside_nyc("885 Rogers Avenue") and not parse.outside_nyc(None)  # no zip: not judged
 
 
 def test_change_detection(pg):
@@ -99,6 +117,18 @@ def test_change_detection(pg):
         assert db.record_listings(s, "t", [L([good])], now=T(5)) == 1  # reopened
         types = s.scalars(select(EventRow.type).order_by(EventRow.id)).all()
     assert types == ["new", "changed", "gone", "reopened"]
+
+
+def test_outside_nyc_is_a_change_and_old_fingerprints_hold(pg):
+    good = Unit("studio", 2400, 130, unit_no="2A", bands=[Band(1, 82557, 154440)])
+    # a listing inside NYC hashes as it did before the field existed, so adding it moves no stored fingerprint
+    old = [None, None, None, False, "re-rental", [(good.key(), 2400, None, ((1, 82557, 154440),))]]
+    assert db._fp(L([good], status=None)) == hashlib.sha256(json.dumps(old, default=str).encode()).hexdigest()
+    with Session(pg) as s, s.begin():
+        db.record_listings(s, "t", [L([good])], now=T(1))
+        assert db.record_listings(s, "t", [L([good], outside_nyc=True)], now=T(2)) == 1
+        detail = s.scalars(select(EventRow.detail).where(EventRow.type == "changed")).one()
+    assert detail["changes"] == ["Outside NYC: False → True"]
 
 
 def test_snapshot_changes(pg):

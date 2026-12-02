@@ -184,6 +184,7 @@ export function ListingDrawer({ k, onClose }: { k: string | null; onClose: () =>
                 <StatusBadge s={x.status} />
                 <Text size="sm" c="dimmed" translate="no">{x.source} · {KIND[x.kind]}</Text>
                 {x.senior_only && <Badge color="orange">Seniors only</Badge>}
+                {x.outside_nyc && <Badge color="orange">Outside NYC</Badge>}
               </Group>
               {x.url && (
                 <Button size="xs" component="a" href={x.url} target="_blank" rel="noopener noreferrer" style={{ flex: 'none' }}

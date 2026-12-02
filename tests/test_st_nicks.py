@@ -143,6 +143,14 @@ def test_crotona_flyer():
     assert (v.verdict, v.reason) == ("excluded", "in Bronx")
 
 
+def test_flyer_borough_from_its_file_name():
+    url = "https://stnicksalliance.org/wp-content/uploads/2026/11/v2-11.17.2026-JOE-CENTRAL-BK-Re-rental-Flyer.pdf"
+    flyer = (F / "flyer-joe-central-bk.txt").read_text()
+    lst = parse_flyer("Joe Central BK LLC: studio, 1- & 2-bedroom apartments", url, flyer, None)
+    assert (lst.address, lst.borough) == ("Joe Central BK LLC", "Brooklyn")  # "-BK-", in capitals
+    assert lst.units[0].ami == 50
+
+
 def test_pdf_cache_skips_unchanged_bytes(monkeypatch):
     from types import SimpleNamespace
 

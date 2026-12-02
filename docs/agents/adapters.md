@@ -27,6 +27,10 @@ design, including chunking and the Reside and SANEL specifics, is in
   applications are reviewed. `upcoming` and `unknown` as named. A list that
   takes names is `waitlist` even when its `kind` already says so; only an open
   listing triggers the urgent digest.
+- **Borough from the page, `outside_nyc` beyond it.** Set `borough` when the page
+  names one (zip, borough, a neighborhood it is sure of); leave it empty otherwise and
+  `geocode.py` looks the address up. A listing outside the five boroughs gets
+  `outside_nyc=True` and no borough, and is excluded as "outside NYC".
 - **Cadence.** `every_hours` defaults to 1 and may not exceed it
   (`test_every_source_runs_at_least_hourly`).
 - **Work with an empty cache.** `self.cache` is scratch that saves refetches

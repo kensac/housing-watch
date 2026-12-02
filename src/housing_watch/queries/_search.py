@@ -19,6 +19,7 @@ from ._common import _SIZE_ORDER, _VRANK, VERDICTS
 from ._judging import ListingSummary, UnitSummary, judged, judged_by_key, judged_units
 
 COMPUTED = {  # read-time values behind filters.COMPUTED
+    "borough": lambda x: x.borough,
     "verdict": lambda x: x.verdict,
     "reason": lambda x: x.reason,
     "eligible_units": lambda x: x.eligible_units,
@@ -162,6 +163,7 @@ def search_listings(engine: Engine, f: ListingQuery, p: Profile = PROFILE) -> Li
 
 
 UNIT_COMPUTED = {  # the same computed fields on the Units page: verdict and reason are the unit's
+    "borough": lambda u, x: x.borough,
     "verdict": lambda u, x: u.verdict,
     "reason": lambda u, x: u.reason,
     "eligible_units": lambda u, x: x.eligible_units,

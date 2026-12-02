@@ -413,6 +413,7 @@ class OverrideFieldsInput:
     kind: _Kind | None = strawberry.UNSET  # pyright: ignore[reportInvalidTypeForm]
     deadline: str | None = strawberry.field(default=strawberry.UNSET, description="ISO date (YYYY-MM-DD).")
     senior_only: bool | None = strawberry.UNSET
+    outside_nyc: bool | None = strawberry.UNSET
     notes: str | None = strawberry.UNSET
 
 

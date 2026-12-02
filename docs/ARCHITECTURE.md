@@ -58,6 +58,8 @@ moves in its contract in the same PR.
 `eligibility.listing_verdict(listing, profile)` → eligible / possible / excluded with a reason. Pure
 function of a `models.Listing` and the profile in force (`profiles.current`: the `profile` row the owner set,
 else the `HW_*` env vars); verdicts are never stored, so changing the profile re-judges everything.
+A listing an adapter marks `outside_nyc` (its address is beyond the five boroughs; its borough stays empty) is
+excluded as "outside NYC".
 
 ## Store (Postgres, SQLAlchemy 2.0, Alembic)
 
@@ -255,6 +257,11 @@ serialization, retries and worker heartbeats. Its tables (`procrastinate_*`) are
   goes once to NYC Planning's GeoSearch (free, no key) and only a building-level result (`address`, `venue`)
   counts; a miss is kept, a failed request retried after an hour, doubling up to ~2.7 days. A periodic
   `geocode` task on the digest worker does it, into `geocodes`; `queries/` attaches `lat`/`lon` at read time.
+  A listing whose source names no borough has its bare address looked up too (`geocode.bare`), and the borough
+  is kept only when every building GeoSearch finds at that house number and street lies in one borough
+  (`geocode.settle`). `queries/` fills that borough in before judging, so the verdict, the `borough` filter
+  (a computed field) and the map all use it. A listing marked `outside_nyc` is never looked up: GeoSearch knows
+  only the city, and would place a Yonkers address on a Brooklyn street of the same name.
 - `tracker.py` keeps the owner's application tracker in `tracker_rows`; the app is its source of truth (the
   rows began as an import of an old Google Sheet, which nothing reads now). Rows are added (`add_row`, from a
   listing, linked to it) and edited (`write`: Status and Notes) from the UI or MCP, and matched to

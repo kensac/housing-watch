@@ -127,9 +127,13 @@ _ZIP = [
     (range(10451, 10476), "Bronx"),
     (range(10301, 10315), "Staten Island"),
     (range(11201, 11257), "Brooklyn"),
-    (range(11004, 11110), "Queens"),
-    (range(11351, 11698), "Queens"),
+    (range(11004, 11006), "Queens"),  # Glen Oaks, Floral Park; 11010-11096 is Nassau
+    (range(11101, 11110), "Queens"),
+    (range(11351, 11437), "Queens"),  # 11437-11690 is Nassau and Suffolk (Hempstead is 11550)
+    (range(11691, 11698), "Queens"),  # the Rockaways
 ]
+# A state and zip as an address ends: "Yonkers, NY 10701", "Jersey City, NJ 07302".
+_STATE_ZIP = re.compile(r"\b(NY|N\.Y\.|New York|NJ|CT|PA)\.?,?\s+(\d{5})(?:-\d{4})?\b")
 
 
 def borough(*texts: str | None) -> str | None:
@@ -144,6 +148,15 @@ def borough(*texts: str | None) -> str | None:
         if k in low:
             return v
     return None
+
+
+def outside_nyc(*texts: str | None) -> bool:
+    """True when an address's state and zip put it outside the five boroughs: another state, or a New York zip
+    that is none of the city's. An address without a zip is not judged."""
+    for state, z in _STATE_ZIP.findall(" ".join(t for t in texts if t)):
+        if state in ("NJ", "CT", "PA") or not any(int(z) in rng for rng, _ in _ZIP):
+            return True
+    return False
 
 
 def slug(t: str) -> str:

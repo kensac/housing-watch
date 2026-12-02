@@ -67,8 +67,8 @@ FILTERS = (
 )
 OVERRIDE_FIELDS = (
     "published fields to set: title, url, address, borough, status (open/waitlist/upcoming/unknown/closed), kind "
-    "(re-rental/lottery/waitlist/homeownership), deadline (YYYY-MM-DD), senior_only, notes; null clears a "
-    "nullable one. Replaces the previous override's fields."
+    "(re-rental/lottery/waitlist/homeownership), deadline (YYYY-MM-DD), senior_only, outside_nyc, notes; null "
+    "clears a nullable one. Replaces the previous override's fields."
 )
 OVERRIDE_UNITS = (
     "replaces the source's units outright: [{size, rent, ami, unit_no, set_aside, available, chart_year, bands: "
