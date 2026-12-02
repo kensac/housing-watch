@@ -60,9 +60,10 @@ def test_waitlist_tiers_sized_by_household_range_and_junk_rows_dropped():
     ]
     assert all(b.income_max > 1000 for u in lst.units for b in u.bands)
     assert listing_verdict(lst).verdict == "eligible"
-    caesura = prop(9672)  # 1-2 people fits a studio or a 1BR: size stays unknown
+    caesura = prop(9672)  # 1-2 people fits a studio or a 1BR: size stays unknown, but both are wanted
     assert [u.size for u in caesura.units] == ["unknown"]
-    assert listing_verdict(caesura).reason == "income fits, size unknown"
+    v = listing_verdict(caesura)
+    assert (v.verdict, v.units[0][2]) == ("eligible", "$36,514-$154,440 for 1, studio or 1BR (from household 1–2)")
 
 
 def test_waitlist_sized_by_the_one_size_its_description_names():
@@ -83,7 +84,8 @@ def test_waitlist_without_units_or_description_stays_unknown():
     assert [(u.size, u.ami, u.bands) for u in lst.units] == [
         ("unknown", 130, [Band(1, 102035, 154440), Band(2, 102035, 176410)])
     ]
-    assert listing_verdict(lst).reason == "income fits, size unknown"
+    v = listing_verdict(lst)  # stored size unknown, but a studio and a 1BR are both wanted
+    assert (v.verdict, v.units[0][2]) == ("eligible", "$102,035-$154,440 for 1, studio or 1BR (from household 1–2)")
 
 
 def test_waitlists_ruled_out_and_no_bands():

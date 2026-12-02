@@ -8,9 +8,10 @@ computed on read, so it comes back as soon as its source says more.
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass, field
-from typing import Literal
+from dataclasses import dataclass, field, replace
+from typing import Literal, cast
 
+from .. import parse
 from ..models import Borough, Listing, Size, Unit, values
 from . import ami
 
@@ -49,13 +50,36 @@ class Judgement:
     units: list[tuple[Unit, Verdict, str]] = field(default_factory=list)  # (unit, verdict, reason)
 
 
+def household_sizes(u: Unit) -> tuple[set[str], str]:
+    """A unit of unknown size with income bands: the sizes HPD occupancy allows for the household sizes its bands
+    name (parse.occupancy_sizes), and them as text: ({"studio", "1br"}, "studio or 1BR (from household 1–2)")."""
+    households = [b.household for b in u.bands]
+    if u.size != "unknown" or not (sizes := parse.occupancy_sizes(households)):
+        return set(), ""
+    lo, hi = min(households), max(households)
+    names = " or ".join(sz.replace("br", "BR") for sz in sizes)
+    return set(sizes), f"{names} (from household {lo}{f'–{hi}' if hi > lo else ''})"
+
+
 def unit_verdict(u: Unit, p: Profile = PROFILE, source: str | None = None) -> tuple[Verdict, str]:
+    sizes, inferred = household_sizes(u)
+    if sizes and sizes <= p.sizes:
+        # every size the household range allows is wanted: judge it as one of them, and say the size is inferred
+        verdict, reason = _unit_verdict(replace(u, size=cast(Size, min(sizes))), p, source)
+        return verdict, reason if verdict == EXCLUDED else f"{reason}, {inferred}"
+    return _unit_verdict(u, p, source, inferred if sizes and not sizes & p.sizes else None)
+
+
+def _unit_verdict(u: Unit, p: Profile, source: str | None, unwanted: str | None = None) -> tuple[Verdict, str]:
+    """`unwanted`: the inferred sizes, when the household range allows none the profile wants."""
     if u.available is False:
         return EXCLUDED, "unit marked rented/closed"
     if u.set_aside:
         return EXCLUDED, f"set aside ({u.set_aside})"
     if u.size not in p.sizes and u.size != "unknown":
         return EXCLUDED, f"{u.size} not wanted"
+    if unwanted:
+        return EXCLUDED, f"{unwanted} not wanted"
     band = next((b for b in u.bands if b.household == p.household), None)
     if u.bands and band is None:
         smallest = min(b.household for b in u.bands)

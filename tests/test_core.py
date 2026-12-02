@@ -27,6 +27,31 @@ def test_unit_verdicts():
     assert unit_verdict(Unit("1br", 3478, 165, set_aside="mobility", bands=[Band(1, 1, 196020)]))[0] == EXCLUDED
 
 
+def test_unknown_size_read_from_household_range():
+    # the conftest profile takes studios and 1BRs; HPD occupancy: studio 1-2, 1BR 1-3, 2BR 2-5, 3BR 3-7
+    def unsized(*hh, lo=80000, **kw):
+        return Unit("unknown", None, 130, bands=[Band(h, lo, 154440 + 20000 * (h - 1)) for h in hh], **kw)
+
+    # 1-2 people (also a lone 1, and a building's 1-3: studios with 1BRs) is a studio or a 1BR: both wanted
+    assert unit_verdict(unsized(1, 2)) == (ELIGIBLE, "$80,000-$154,440 for 1, studio or 1BR (from household 1–2)")
+    assert unit_verdict(unsized(1)) == (ELIGIBLE, "$80,000-$154,440 for 1, studio or 1BR (from household 1)")
+    assert unit_verdict(unsized(1, 2, 3))[1] == "$80,000-$154,440 for 1, studio or 1BR (from household 1–3)"
+    # none wanted: excluded on size, before income is read
+    assert unit_verdict(unsized(2, 3, 4, 5)) == (EXCLUDED, "2BR (from household 2–5) not wanted")
+    assert unit_verdict(unsized(3, 4, lo=1)) == (EXCLUDED, "2BR or 3BR (from household 3–4) not wanted")
+    # some wanted: still possible
+    assert unit_verdict(unsized(1, 2, 3, 4, 5)) == (POSSIBLE, "income fits, size unknown")
+    # the other checks keep their place: rented, set aside, income, then the inferred size
+    assert unit_verdict(unsized(1, 2, available=False)) == (EXCLUDED, "unit marked rented/closed")
+    assert unit_verdict(unsized(2, 3, 4, 5, set_aside="senior")) == (EXCLUDED, "set aside (senior)")
+    assert unit_verdict(unsized(1, 2, lo=160000)) == (EXCLUDED, "under income (min $160,000)")
+    assert unit_verdict(Unit("unknown", None, 130, bands=[Band(1, None, 154440), Band(2, None, 176410)]))[0] == POSSIBLE
+    # an upcoming listing whose only unit reads as a wanted size is plainly eligible; a Bronx one is still excluded
+    assert listing_verdict(L([unsized(1, 2)], borough="Queens", status="upcoming")).verdict == ELIGIBLE
+    assert listing_verdict(L([unsized(1, 2)], borough="Bronx")).reason == "in Bronx"
+    assert listing_verdict(L([unsized(1, 2)])).verdict == POSSIBLE  # borough unknown
+
+
 def test_unpublished_minimum():
     hp = "housing_partnership"
     cap = Unit("studio", None, 130, bands=[Band(1, None, 154440)])
@@ -61,7 +86,7 @@ def test_listing_verdicts():
     )
     assert listing_verdict(L([])).verdict == POSSIBLE
     # not applicable yet (upcoming) or now (no status): excluded unless plainly eligible
-    unsized = Unit("unknown", 2400, 130, bands=[Band(1, 80000, 154440)])
+    unsized = Unit("unknown", 2400, 130)
     assert listing_verdict(L([unsized], borough="Queens", status="upcoming")).verdict == EXCLUDED
     assert listing_verdict(L([], borough="Queens", status="upcoming")).verdict == EXCLUDED
     assert listing_verdict(L([good], borough="Queens", status="upcoming")).verdict == ELIGIBLE
@@ -89,6 +114,17 @@ def test_parse_helpers():
         (1, 5): "unknown",
     }
     assert parse.occupancy_fits("studio", [1, 2]) and not parse.occupancy_fits("studio", [1, 3])
+    # the sizes a range may be: one type taking it all, or several types inside it
+    ranges = [(1, 1), (1, 2), (1, 3), (2, 5), (1, 5)]
+    sizes = {hh: parse.occupancy_sizes(list(range(hh[0], hh[1] + 1))) for hh in ranges}
+    assert sizes == {
+        (1, 1): ["studio", "1br"],
+        (1, 2): ["studio", "1br"],
+        (1, 3): ["studio", "1br"],
+        (2, 5): ["2br"],
+        (1, 5): ["studio", "1br", "2br"],
+    }
+    assert parse.occupancy_sizes([]) == []
     b = parse.bands_from_row("1-3 people", "$95,452 – $198,510", 130)
     assert b[0] == Band(1, 95452, 154440) and b[-1] == Band(3, 95452, 198510)
     assert parse.borough("Long Island City, NY 11101") == "Queens"

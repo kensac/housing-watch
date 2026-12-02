@@ -109,7 +109,7 @@ def test_chart_tolerates_ocr_misread():
     # the 1BR's unreadable 3-person cap makes it, and the 2BR after it, unknown rather than a guessed studio
     assert [u.size for u in units] == ["studio", "unknown", "unknown"]
     assert [b.household for b in units[1].bands] == [1, 2]
-    assert unit_verdict(units[1]) == ("possible", "income fits, size unknown")
+    assert unit_verdict(units[1]) == ("possible", "income range incomplete, studio or 1BR (from household 1–2)")
 
 
 @pytest.mark.skipif(not shutil.which("tesseract"), reason="tesseract not installed")
