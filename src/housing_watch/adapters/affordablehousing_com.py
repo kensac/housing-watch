@@ -6,8 +6,9 @@ same IncomeRestricted filter server-side and is allowed. Everything else on the 
 listings) is market-rate or voucher-oriented and is deliberately not collected.
 
 Cards give rent, beds, availability and address; the detail page adds the free-text description (where
-owners type AMI % and income limits), the Age Restrictions flag and per-model rows for buildings. A
-detail page is re-read only when its card changes or the cached copy is 7-10 days old (spread per listing).
+owners type AMI % and income limits), the Age Restrictions flag (trusted only when the text names seniors or an
+age) and per-model rows for buildings. A detail page is re-read only when its card changes or the cached copy is
+7-10 days old (spread per listing).
 
 The site's Azure Front Door rate-limits a burst of detail pages with 403s, so at most REFRESH_PER_RUN cached
 pages are re-read per run (new listings always are) and a refusal keeps the cached copies for this run. Only
@@ -40,14 +41,21 @@ _AMI = re.compile(
 _PER_HH = re.compile(
     r"\$\s*(\d[\d,]{3,}(?:\.\d+)?)\s*(?:for\s+(?:a\s+)?)?(\d{1,2})\s*-?\s*(?:ppl|people|persons?|pp)\b", re.I
 )
-_PER_HH_REV = re.compile(r"\b(\d{1,2})\s*-?\s*(?:ppl|people|persons?)\s*[:=–-]\s*\$\s*(\d[\d,]{3,}(?:\.\d+)?)", re.I)
+# "1 person income limit $35,700 2 person $40,800": the size comes first. A comma between them ("$68,040 1 person,
+# $77,760 2 ppl") belongs to the forward form, so it is not allowed here.
+_PER_HH_REV = re.compile(
+    r"\b(\d{1,2})\s*-?\s*(?:ppl|people|persons?)\s*(?:income\s+limits?|max(?:imum)?(?:\s+income)?)?\s*[:=–-]?\s*"
+    r"\$\s*(\d[\d,]{3,}(?:\.\d+)?)",
+    re.I,
+)
 _RANGE = re.compile(r"min\.?\s*[-–/]?\s*max\.?[^$\d]{0,20}(\$?\s*\d[\d,.]*\s*[-–]\s*\$?\s*\d[\d,.]*)", re.I)
 _SET_ASIDES = [
     (r"\bmobility\b|hearing[- ]impair|visual(ly)?[- ]impair|vision[- ]impair|\bdisabilit(y|ies)\b", "disability"),
     (
         r"(section[ -]?8|vouchers?|city ?fheps|hasa|nycha)\s*(holders?\s*)?only\b|"
         r"\bonly\s*(accept(s|ing)?\s*)?(section[ -]?8|vouchers?|city ?fheps|hasa)|"
-        r"must have (a )?(section[ -]?8|voucher)",
+        r"must have (a )?(valid )?(nycha |section[ -]?8 )?(section[ -]?8|voucher)|"
+        r"\bnycha\s*residents?\s*only\b",
         "voucher only",
     ),
     (r"\bshelter\b|master lease", "shelter / master lease"),
@@ -103,11 +111,15 @@ def _ami(text: str) -> int | None:
 
 def _bands(text: str, pct: int | None) -> list[Band]:
     """Owner free text -> Bands. Per-size caps when listed; a lone min-max range is read as 1 person's."""
-    caps: dict[int, int] = {}
+    # Owners write either "$68,040 1 person, $77,760 2 ppl" or "1 person $35,700 2 person $40,800". Run-on text
+    # reads both ways ("$35,700 2 person" pairs a 1-person cap with 2), so use the reading that pairs more amounts.
+    fwd: dict[int, int] = {}
     for amt, hh in _PER_HH.findall(text):
-        caps.setdefault(int(hh), parse.whole(amt))
+        fwd.setdefault(int(hh), parse.whole(amt))
+    rev: dict[int, int] = {}
     for hh, amt in _PER_HH_REV.findall(text):
-        caps.setdefault(int(hh), parse.whole(amt))
+        rev.setdefault(int(hh), parse.whole(amt))
+    caps = rev if len(rev) > len(fwd) else fwd
     lo = hi = None
     m = _RANGE.search(text)
     if m:
@@ -209,6 +221,11 @@ def parse_detail(card: dict, html: str) -> Listing | None:
     }.get(county, county or None)
     note = " ".join(x for x in (ctitle, desc) if x)
     note = (note[:400] + ("…" if len(note) > 400 else "")) if note else ""
+    # The "Age Restrictions" toggle alone is not trusted: one owner sets it on some units of ordinary rent-stabilized
+    # buildings and not others (280 E 21st St: 6F Yes, 5F No). It counts only when the text names seniors or an age.
+    senior = bool(_SENIOR.search(building_text))
+    if age_restricted and not senior:
+        note = (note + " " if note else "") + "The Age Restrictions flag is set, but the listing names no age limit."
     if not any(u.bands or u.ami for u in units):
         # the page's "Income restrictions" block is a hidden placeholder ($500 - $1000 for every listing)
         note = (note + " " if note else "") + "The listing publishes no income limits or AMI."
@@ -222,7 +239,7 @@ def parse_detail(card: dict, html: str) -> Listing | None:
         status=status,
         kind="waitlist" if status == "waitlist" else "re-rental",
         units=units,
-        senior_only=age_restricted or bool(_SENIOR.search(building_text)),
+        senior_only=senior,
         notes=note or None,
     )
 
