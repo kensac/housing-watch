@@ -393,3 +393,47 @@ def test_page_without_city_leaves_the_borough_to_geocode():
     lst = page("885-rogers-avenue-apartment-unit-407")
     assert (lst.address, lst.borough) == ("885 Rogers Avenue", None)
     assert geocode.bare(lst.address, lst.borough, lst.outside_nyc) == "885 Rogers Avenue"
+
+
+# 1975 Madison (2026-12-01): the form lists "1975 Madison Ave" units 309 ($3,300, a 1BR) and 704 and 706 ($3,995,
+# 2BRs); the unit pages' titles say only "1975 Madison – OM Apartment – ..."
+MADISON = [f"1975 Madison Ave - Apt {n} - ${r} -" for n, r in (("309", 3300), ("704", 3995), ("706", 3995))]
+MADISON_PAGES = [
+    "1975-madison-avenue-apartments",
+    "1975-madison-om-apartment-one-1-bedroom-unit",
+    "1975-madison-om-apartment-one-1-bedroom-unit-2",
+    "1975-madison-om-apartment-two-2-bedroom-units-704-706",
+]
+
+
+def test_a_title_without_its_street_suffix_matches_the_form():
+    options = [reside.form_option(x) for x in MADISON]
+    for name in MADISON_PAGES:
+        got = reside.with_form(page(name), options)
+        assert got.status == "open", name
+    two = reside.with_form(page("1975-madison-om-apartment-two-2-bedroom-units-704-706"), options)
+    assert [(u.size, u.rent, u.available) for u in two.units] == [("2br", 3995, None), ("2br", 4230, None)]
+
+
+def test_wordpress_duplicate_suffix_is_not_a_unit_number():
+    # "...-one-1-bedroom-unit-2" is the second page titled "One 1-Bedroom Unit", not unit 2
+    (u,) = page("1975-madison-om-apartment-one-1-bedroom-unit-2").units
+    assert (u.unit_no, u.size, u.rent) == (None, "1br", 3300)
+
+
+def test_another_street_or_suffix_does_not_match():
+    avenue = page("1975-madison-avenue-apartments")  # "1975 MADISON AVENUE": a suffix of its own
+    assert reside.with_form(avenue, [reside.form_option("1975 Madison St - Apt 309 - $3300 -")]).status == "upcoming"
+    om = page("1975-madison-om-apartment-one-1-bedroom-unit")  # no suffix: another house number still differs
+    assert reside.with_form(om, [reside.form_option("1977 Madison Ave - Apt 309 - $3300 -")]).status == "unknown"
+    assert reside.parse.same_street({"180 w 166 st"}, {"180 w 166"})  # the form's "180 W 166"
+    assert reside.parse.same_street({"2061 crotona ave"}, {"2061 crotona"})  # and its "2061Crotona"
+    assert not reside.parse.same_street({"217 9 st"}, {"217 9 ave"})
+    assert not reside.parse.same_street({"984 madison st"}, {"1975 madison ave"})
+
+
+def test_dashes_in_a_title_end_its_address():
+    assert reside._keys("1975 Madison – OM") == {"1975 madison"}
+    assert reside._keys("366 East 184th Street – ML 3A") == {"366 e 184 st"}
+    assert reside._keys("346 Rutland Road – ML 3A") == {"346 rutland rd"}
+    assert "1601 dekalb" in reside._keys("1601 DeKalb – 3 Bedrooms, Brooklyn")

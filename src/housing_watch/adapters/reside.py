@@ -28,7 +28,7 @@ APPLY = "https://airtable.com/appsseXTOVx59HC0W/pagcVengefPFQvMZC/form"
 FORM = "_form"  # cache: {"at": epoch s, "units": [picker labels]}: the units Reside's form accepts
 FORM_MAX_AGE = 12 * 3600  # an older list is not used to judge status
 MAX_FAILED = 20  # more page failures than this in one run = something is wrong with the site
-PARSER = 8  # bump when parse_page changes, so cached listings are re-parsed rather than kept until lastmod moves
+PARSER = 9  # bump when parse_page changes, so cached listings are re-parsed rather than kept until lastmod moves
 
 
 _W = "one two three four five six seven eight".split()
@@ -218,9 +218,14 @@ def parse_page(url: str, html: str) -> Listing:
     about = _grab(r"About this home(.*?)(?:Features & Amenities|Would you like to find out more)", flat)
     sizes = _sizes(s, about, title)
     units = _table_units(s)
-    # the slug names the unit: '...-unit-4h', '...-apt-2a', '...-apartment-3b' (not '...-apartment-112023-ml-4b')
+    # the slug names the unit: '...-unit-4h', '...-apt-2a', '...-apartment-3b' (not '...-apartment-112023-ml-4b',
+    # nor '...-one-1-bedroom-unit-2', where "-2" is WordPress telling two pages of one title apart)
     slug = url.rstrip("/").split("/")[-1]
-    m = re.search(r"(?:unit|apt|apartment)[-\s]*(?:apt[-\s]*)?([0-9]{1,4}[a-z]?|[a-z][0-9]+)\b", slug, re.I)
+    m = re.search(
+        r"(?<!bedroom-)(?<!studio-)(?:unit|apt|apartment)[-\s]*(?:apt[-\s]*)?([0-9]{1,4}[a-z]?|[a-z][0-9]+)\b",
+        slug,
+        re.I,
+    )
     if m and len(units) == 1:
         units[0].unit_no = m.group(1).upper()
     rents = [_n(x) for x in re.findall(r"\d[\d,]*(?:\.\d+)?", box.get("Rent/ Month", "")) if _n(x) >= 100]
@@ -309,15 +314,22 @@ def _same(a: float | None, b: float | None) -> bool:
 
 
 def offered(lst: Listing, options: list[Option]) -> list[float | None]:
-    """Rents of the form's options for this listing: same address and unit number, or, on a page naming no unit,
+    """Rents of the form's options for this listing: same address (a street suffix on one side only still counts)
+    and unit number, or, on a page naming no unit,
     same rent (some labels name a size, not a unit: "28-08 38th Avenue - Apt 1 BR - $3661 -")."""
-    keys = parse.addr_keys(lst.address) | parse.addr_keys(lst.title)
+    keys = _keys(lst.address) | _keys(lst.title)
     nums = {u.unit_no.upper() for u in lst.units if u.unit_no} or parse.units(lst.title)
 
     def same(u: set[str], r: float | None) -> bool:
         return bool(nums & u) if nums else any(_same(r, x.rent) for x in lst.units)
 
-    return [r for a, u, r in options if keys & a and same(u, r)]
+    return [r for a, u, r in options if parse.same_street(keys, a) and same(u, r)]
+
+
+def _keys(text: str | None) -> set[str]:
+    """Address keys of a page's title or address, also of the part before a dash: "1975 Madison – OM" -> "1975 madison"
+    (the form says "1975 Madison Ave"; parse.same_street lets the suffix go)."""
+    return parse.addr_keys(text) | parse.addr_keys(re.split(r"\s[–—]\s", text or "", maxsplit=1)[0])
 
 
 def with_form(lst: Listing, options: list[Option]) -> Listing:
