@@ -334,7 +334,7 @@ def _keys(text: str | None) -> set[str]:
 
 def with_form(lst: Listing, options: list[Option]) -> Listing:
     """Status from the form, which is what decides whether you can apply: a unit it offers is open whatever
-    its page says; an "open" page whose unit it does not offer is unknown. Upcoming stays upcoming.
+    its page says; a unit it does not offer is closed, since it takes no application today. Upcoming stays upcoming.
     On a multi-unit page whose units the form's rents pair off one to one, the units it no longer lists are taken."""
     if rents := offered(lst, options):
         note = "" if lst.status == "open" else f"page says {lst.status}, but Reside's application form offers this unit"
@@ -347,7 +347,7 @@ def with_form(lst: Listing, options: list[Option]) -> Listing:
         return replace(lst, status="open", units=units, notes="; ".join(x for x in (lst.notes, note) if x))
     if lst.status in ("open", "unknown"):
         note = "Reside's application form does not offer this unit, so it cannot be applied for now"
-        return replace(lst, status="unknown", notes="; ".join(x for x in (lst.notes, note) if x))
+        return replace(lst, status="closed", notes="; ".join(x for x in (lst.notes, note) if x))
     return lst
 
 
