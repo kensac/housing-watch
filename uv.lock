@@ -797,7 +797,7 @@ requires-dist = [
     { name = "pypdf", specifier = "==7.2.0" },
     { name = "reportlab", specifier = "==5.1.3" },
     { name = "sqlalchemy", specifier = "==2.1.9" },
-    { name = "strawberry-graphql", specifier = "==0.344.0" },
+    { name = "strawberry-graphql", specifier = "==0.345.0" },
     { name = "uvicorn", specifier = "==0.55.0" },
 ]
 
@@ -2066,7 +2066,7 @@ wheels = [
 
 [[package]]
 name = "strawberry-graphql"
-version = "0.344.0"
+version = "0.345.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cross-web" },
@@ -2075,9 +2075,9 @@ dependencies = [
     { name = "python-dateutil" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/7a/84/bb611479f57d3ae16a48b70aacc1e5ec2625307f2830e3f1ab0a6eaa98a4/strawberry_graphql-0.344.0.tar.gz", hash = "sha256:a97c05275f4183024f5c3a9a4b9c7ca011af7f24a0b9120d6aabc30be5c62cc4", size = 307617, upload-time = "2026-12-03T11:20:18.912Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/02/f5/9a60dbff07a3b2d1ee3832e476855d5b254869306b15a7bb1196c5a925c4/strawberry_graphql-0.345.0.tar.gz", hash = "sha256:3946a5df9ee8c32c023caf960cf0b2adbe78ae031569d8b05bf1f29b732c295d", size = 308247, upload-time = "2026-12-03T16:08:53.319Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a0/cb/5ce7eede4a6464a17f1d57554d2a01d6a338a1d7ffe828eec9b3cdbf6559/strawberry_graphql-0.344.0-py3-none-any.whl", hash = "sha256:a23a575ca6bcb504aa260da7378d805041739a4b0565822d198089d8d861a086", size = 405810, upload-time = "2026-12-03T11:20:16.556Z" },
+    { url = "https://files.pythonhosted.org/packages/ea/f5/9488d2e454bc4904c80a96a3cd67375cf1b98829f8db147e73a63008b7c0/strawberry_graphql-0.345.0-py3-none-any.whl", hash = "sha256:cd122fed1407a9c796c301701812a48f6c23574be4bc6396bc86a055e9ad9b68", size = 406530, upload-time = "2026-12-03T16:08:51.419Z" },
 ]
 
 [[package]]
