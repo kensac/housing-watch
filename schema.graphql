@@ -287,6 +287,9 @@ type EventFilter {
   """Mailed."""
   notified: TimeFilter
 
+  """Pushed."""
+  pushed: TimeFilter
+
   """First run."""
   first_run: BoolFilter
 
@@ -312,6 +315,9 @@ input EventFilterInput {
 
   """Mailed."""
   notified: TimeFilterInput = null
+
+  """Pushed."""
+  pushed: TimeFilterInput = null
 
   """First run."""
   first_run: BoolFilterInput = null
@@ -439,6 +445,7 @@ enum FilterFieldName {
   type
   summary
   notified
+  pushed
   first_run
   listing_source
   listing_title

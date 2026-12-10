@@ -28,6 +28,8 @@ tables), so the same input always gives the same output.
 - `applications.py` pre-fills paper application PDFs that are a known form (today HPD's HC2.0
   application, used by Tax Solute, iAfford, AFNY and others) from `HW_APPLICANT_FILE`. The UI
   generates the filled PDF on request and stores nothing.
+- `notify/push.py` sends an ntfy push when an open listing in `HW_NTFY_BOROUGHS` gains an eligible
+  unit of a size in `HW_NTFY_SIZES`, right after the run that found it.
 - `notify/digest.py` sends a digest at `HW_DIGEST_HOURS`, only when an eligible listing is new,
   changed or closed (possible listings and page changes stay in the UI). When a new
   eligible unit is open, it sends right away instead. A change leads with what changed
@@ -56,6 +58,8 @@ tables), so the same input always gives the same output.
 | `HW_METRICS_PORT` | Prometheus exporter (default 9091; `0` disables) |
 | `HW_LOG` | log level (default `INFO`) |
 | `HW_DIGEST_TO`, `HW_DIGEST_FROM`, `HW_DIGEST_HOURS` | digest delivery (hours in container local time) |
+| `HW_NTFY_URL`, `HW_NTFY_TOKEN` | phone push (ntfy topic URL, optional access token) when an open listing gains an eligible unit; unset is off |
+| `HW_NTFY_BOROUGHS`, `HW_NTFY_SIZES` | which pushes: boroughs and stated unit sizes (comma-separated; empty means any borough, the profile's sizes) |
 | `HW_RUN_TIMEOUT_HOURS` | an unfinished run older than this is failed as abandoned (default 6) |
 | `HW_HOST_GAP` | minimum seconds between requests to one host (default 0.5) |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | STARTTLS SMTP |
