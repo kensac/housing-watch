@@ -221,8 +221,10 @@ def source_merge(source: str, run_id: int) -> str:
 def digest(scheduled: bool = False) -> str:
     """The scheduled digest, or (scheduled=False, queued after a run recorded events) mail now if urgent."""
     from .. import digest as dg
+    from ..notify import push
 
     eng = engine()
+    push.send(eng, profiles.current(eng))  # before the digest marks events read
     if not scheduled and not dg.urgent(eng, profiles.current(eng)):
         return "nothing urgent"
     return dg.send(eng)

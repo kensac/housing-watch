@@ -125,7 +125,7 @@ export const FilterFieldsDoc = graphql(`
   }
   fragment EventFilterFields on EventFilter {
     at { ...TimeFilterFields } source { ...TextFilterFields } type { in not_in empty }
-    summary { ...TextFilterFields } notified { ...TimeFilterFields } first_run { ...BoolFilterFields }
+    summary { ...TextFilterFields } notified { ...TimeFilterFields } pushed { ...TimeFilterFields } first_run { ...BoolFilterFields }
     listing { ...ListingFilterFields }
   }
 `)

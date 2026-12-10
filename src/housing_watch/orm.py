@@ -121,6 +121,7 @@ class EventRow(Base):
     summary: Mapped[str | None] = mapped_column(Text)
     detail: Mapped[dict | None] = mapped_column(JSONB)  # e.g. {"before": ..., "after": ...} for changed
     notified: Mapped[datetime | None] = mapped_column(TS)  # set once a digest included it
+    pushed: Mapped[datetime | None] = mapped_column(TS)  # set once notify.push saw it (pushed or not wanted)
     __table_args__ = (Index("events_pending", "id", postgresql_where=text("notified IS NULL")),)
 
 
