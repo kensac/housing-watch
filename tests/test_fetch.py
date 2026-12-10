@@ -98,7 +98,7 @@ def test_render_retries_until_expected_text(monkeypatch):
         fetch.rendered("https://t.example/", expect="Available Re-Rentals")
 
 
-@pytest.mark.parametrize(("status", "calls"), [(404, 1), (403, 1), (429, 3), (500, 3), (503, 3)])
+@pytest.mark.parametrize(("status", "calls"), [(404, 1), (410, 1), (403, 1), (429, 3), (500, 3), (503, 3)])
 def test_get_retries_only_what_can_change(monkeypatch, status, calls):
     seen = []
 
@@ -112,3 +112,4 @@ def test_get_retries_only_what_can_change(monkeypatch, status, calls):
         fetch.get("https://a.example/x")
     assert len(seen) == calls
     assert isinstance(e.value, fetch.Blocked) == (status in (403, 429))  # a refusal, which the scheduler backs off
+    assert isinstance(e.value, fetch.NotFound) == (status in (404, 410))  # gone: an answer, not a failure

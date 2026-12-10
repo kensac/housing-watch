@@ -44,7 +44,12 @@ class Blocked(FetchError):
     """The site refused us (403, or 429 after retries): the scheduler backs the source off, see db.finish_run."""
 
 
+class NotFound(FetchError):
+    """404 or 410: the page is gone, which is an answer, not a failure to fetch it."""
+
+
 BLOCKED_STATUS = (403, 429)
+NOT_FOUND_STATUS = (404, 410)
 
 
 class NeedsByparr(Exception):
@@ -100,7 +105,8 @@ def get(url: str, *, headers: dict | None = None, retries: int = 2, allow_304: b
             if attempt < retries:
                 time.sleep(3 * (attempt + 1))
     code = err.response.status_code if isinstance(err, httpx.HTTPStatusError) else None
-    raise (Blocked if code in BLOCKED_STATUS else FetchError)(f"GET {url}: {err}")
+    kind = Blocked if code in BLOCKED_STATUS else NotFound if code in NOT_FOUND_STATUS else FetchError
+    raise kind(f"GET {url}: {err}")
 
 
 def post_json(

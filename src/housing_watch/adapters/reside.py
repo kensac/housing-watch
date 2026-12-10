@@ -458,11 +458,14 @@ class Reside(Adapter):
     def fetch_chunk(self, key: str) -> Result:
         """Cached listings for the chunk's unchanged pages; its changed pages fetched, each cached under its url."""
         part = self.cache[PLAN][key]
-        out = [cached_listing(self.cache[u]["listing"]) for u in part["keep"]]
+        out = [cached_listing(self.cache[u]["listing"]) for u in part["keep"] if self.cache[u].get("listing")]
         failed = []
         for url, lastmod in part["fetch"]:
             try:
                 lst = parse_page(url, fetch.html(url))
+            except fetch.NotFound:  # deleted, though the sitemap still lists it: no listing, and not asked
+                self.cache[url] = {"lastmod": lastmod, "v": PARSER, "listing": None}  # again until lastmod moves
+                continue
             except fetch.FetchError as e:
                 log.warning("reside: %s", e)
                 failed.append(url)
