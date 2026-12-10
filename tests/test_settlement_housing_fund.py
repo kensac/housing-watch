@@ -1,10 +1,17 @@
 import json
 from pathlib import Path
+from unittest import mock
+
+import httpx
+import pytest
 
 from helpers import bands
+from housing_watch import fetch
 from housing_watch.adapters.settlement_housing_fund import (
+    follow,
     form_api_url,
     index_links,
+    linked_listing,
     parse_form,
     parse_pronto,
     read_blocks,
@@ -139,3 +146,45 @@ def test_registration_only_link_takes_window_from_form_config():
     assert "2024-10-30 to 2026-12-31" in lst.notes and "first come, first served" in lst.notes
     assert "3333-broadway@prontohousing.io" in lst.notes and "publishes sizes, rents or income" in lst.notes
     assert listing_verdict(lst).reason == "no unit details published"
+
+
+HCR = "https://housingsearch.hcr.ny.gov/housing/s/waitlist/a0Ycs00002PeuAXEAZ/hcr000327"
+
+
+def _hops(chain: dict[str, str | Exception]):
+    """fetch.get for a redirect chain: url -> next url (a 301), or an exception to raise."""
+
+    def get(url, follow_redirects=True, **_):
+        assert not follow_redirects
+        nxt = chain[url]
+        if isinstance(nxt, Exception):
+            raise nxt
+        return httpx.Response(301, headers={"location": nxt}, request=httpx.Request("GET", url))
+
+    return mock.patch.object(fetch, "get", side_effect=get)
+
+
+def test_follow_stops_at_a_pronto_page_without_loading_it():
+    with _hops({"https://bit.ly/D": "https://prontohousingrentals.com/listings/property/13262/"}) as get:
+        assert follow("https://bit.ly/D") == (13262, "https://prontohousingrentals.com/listings/property/13262/")
+    assert get.call_count == 1
+
+
+def test_follow_ends_at_a_landing_page_that_does_not_load():
+    bad_tls = fetch.FetchError("GET hcr: [SSL: CERTIFICATE_VERIFY_FAILED] unable to get local issuer certificate")
+    with _hops({"https://bit.ly/C": HCR, HCR: bad_tls}):
+        assert follow("https://bit.ly/C") == (None, HCR)
+    with _hops({"https://bit.ly/C": fetch.FetchError("bit.ly down")}), pytest.raises(fetch.FetchError):
+        follow("https://bit.ly/C")  # the link itself failing is the source failing
+
+
+def test_link_to_another_site_is_kept_pointing_there():
+    lst = linked_listing("Crossroads Residences", "1405 Boston Road, Bronx, NY 10456", "https://bit.ly/C", HCR)
+    assert (lst.title, lst.borough, lst.status, lst.kind, lst.units) == (
+        "Crossroads Residences",
+        "Bronx",
+        "unknown",
+        "waitlist",
+        [],
+    )
+    assert HCR in lst.notes

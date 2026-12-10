@@ -9,6 +9,8 @@
    rent, AMI and per-household income range. A link that lands on a Pronto registration page (3333
    Broadway) has no public listing: the registration form's own config gives the application window
    and intro text, but Pronto publishes no sizes, rents or income limits for it, so it has no units.
+   A link that lands anywhere else (Crossroads Residences: an HCR Housing Search waitlist) is kept as a
+   listing that points there, with no units.
 """
 
 from __future__ import annotations
@@ -18,6 +20,7 @@ import json as _json
 import re
 import uuid
 from collections import Counter
+from urllib.parse import urljoin
 
 from ... import ami, fetch, parse
 from ...models import Band, Listing, Result, Unit
@@ -47,6 +50,8 @@ KNOWN_BOROUGH = {
     "3333 broadway": "Manhattan",
     "the biltmore": "Manhattan",  # 271 West 47th Street
 }
+MAX_HOPS = 10
+_PRONTO_PAGE = re.compile(r"/listings/property/\d+|/registration/")
 _DIRS = {"w", "west", "e", "east", "n", "north", "s", "south"}
 
 
@@ -303,6 +308,22 @@ def index_links(html: str) -> tuple[str | None, list[tuple[str, str, str]]]:
     return form, out
 
 
+def linked_listing(name: str, addr: str, link: str, target: str) -> Listing:
+    """A bit.ly link that lands somewhere other than Pronto (an HCR Housing Search waitlist for Crossroads
+    Residences, 2026-12-03): SHF names the building, and the page it links to has the rest."""
+    return Listing(
+        source=SOURCE,
+        ext_id=parse.slug(name or addr),
+        title=name or addr,
+        url=link,
+        address=addr or None,
+        borough=borough_of(addr or name),
+        status="unknown",  # SHF does not say, and the landing page is another source's
+        kind="waitlist" if "/waitlist/" in target else "re-rental",
+        notes=f"SHF links to {target}; units, rents and how to apply are there. Questions: marketinginfo@shfinc.org",
+    )
+
+
 def registration_listing(name: str, addr: str, link: str, target: str, cfg: dict | None = None) -> Listing:
     """A bit.ly link to a Pronto registration form; `cfg` is the form's config JSON when it loaded."""
     cfg = cfg or {}
@@ -328,11 +349,24 @@ def registration_listing(name: str, addr: str, link: str, target: str, cfg: dict
 
 
 def follow(link: str) -> tuple[int | None, str]:
-    """A bit.ly link -> (the Pronto property id it lands on or None, the registration page or final url)."""
+    """A bit.ly link -> (the Pronto property id it lands on or None, the registration page or final url).
+
+    Followed one hop at a time, stopping at a Pronto property or registration page: only the URLs matter, and a
+    landing page need not load. A hop after the link that cannot be read (housingsearch.hcr.ny.gov omits its TLS
+    intermediate) ends the chain at its URL; the link itself failing still fails the run."""
     if (pid := KNOWN_PRONTO.get(link.rstrip("/").split("/")[-1])) is not None:
         return pid, link
-    r = fetch.get(link)
-    chain = [str(x.url) for x in r.history] + [str(r.url)]
+    chain = [link]
+    while len(chain) <= MAX_HOPS and not _PRONTO_PAGE.search(chain[-1]):
+        try:
+            r = fetch.get(chain[-1], follow_redirects=False)
+        except fetch.FetchError:
+            if len(chain) == 1:
+                raise
+            break
+        if not r.is_redirect:
+            break
+        chain.append(urljoin(chain[-1], r.headers["location"]))
     m = next((re.search(r"/listings/property/(\d+)", u) for u in chain if "/listings/property/" in u), None)
     return (int(m.group(1)) if m else None), next((u for u in chain if "registration" in u), chain[-1])
 
@@ -381,6 +415,8 @@ class SettlementHousingFund(PageAdapter):
             pid, target = follow(link)
             if pid:
                 listings.append(parse_pronto(fetch.json(PRONTO_API.format(id=pid)), link))
-            else:
+            elif "prontohousing" in target and "/registration/" in target:
                 listings.append(registration_listing(name, addr, link, target, registration_config(target)))
+            else:
+                listings.append(linked_listing(name, addr, link, target))
         return Result(listings=listings, snapshots=snaps)

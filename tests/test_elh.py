@@ -134,3 +134,22 @@ def test_fetch_reuses_cached_parse_on_304(monkeypatch):
     second = ELH(a.cache).fetch().listings
     assert calls[2:] == [(HALSEY, "e1"), (HARLEM, "e1")]
     assert [(x.ext_id, x.status, x.address) for x in second] == [(x.ext_id, x.status, x.address) for x in first]
+
+
+def test_new_rochelle_is_stored_outside_nyc():
+    xml = (
+        (F / "sitemap.xml")
+        .read_text()
+        .replace("</urlset>", f"<url><loc>{SITE}/new-rochelle-properties/ralp</loc></url></urlset>")
+    )
+    assert f"{SITE}/new-rochelle-properties/ralp" in parse_sitemap(xml)
+    lst = parse_page(f"{SITE}/new-rochelle-properties/ralp", (F / "ralp.html").read_text())
+    assert (lst.title, lst.address, lst.borough, lst.outside_nyc, lst.status) == (
+        "Renaissance at Lincoln Park",
+        "117 Guion Place, New Rochelle, NY",
+        None,
+        True,
+        "waitlist",
+    )
+    v = listing_verdict(lst)
+    assert (v.verdict, v.reason) == ("excluded", "outside NYC")
