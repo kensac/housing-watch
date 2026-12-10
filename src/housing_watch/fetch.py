@@ -76,19 +76,23 @@ def _polite(url: str) -> None:
         pass
 
 
-def get(url: str, *, headers: dict | None = None, retries: int = 2, allow_304: bool = False) -> httpx.Response:
+def get(
+    url: str, *, headers: dict | None = None, retries: int = 2, allow_304: bool = False, follow_redirects: bool = True
+) -> httpx.Response:
     """GET, retrying 429s, 5xx and network errors; any other status is final.
 
-    allow_304=True returns a 304 (send If-None-Match / If-Modified-Since in headers)."""
+    allow_304=True returns a 304 (send If-None-Match / If-Modified-Since in headers). follow_redirects=False
+    returns a redirect itself, so a caller can read its Location without requesting the next hop."""
     err: Exception | None = None
     for attempt in range(retries + 1):
         try:
             with _slot(url):
-                r = _client.get(url, headers=headers)
+                kw = {} if follow_redirects else {"follow_redirects": False}  # the client's default follows
+                r = _client.get(url, headers=headers, **kw)
             if r.status_code in (429, 502, 503, 504) and attempt < retries:
                 time.sleep(3 * (attempt + 1))
                 continue
-            if allow_304 and r.status_code == 304:
+            if (allow_304 and r.status_code == 304) or (not follow_redirects and r.is_redirect):
                 return r
             r.raise_for_status()
             return r

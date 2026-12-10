@@ -112,3 +112,15 @@ def test_get_retries_only_what_can_change(monkeypatch, status, calls):
         fetch.get("https://a.example/x")
     assert len(seen) == calls
     assert isinstance(e.value, fetch.Blocked) == (status in (403, 429))  # a refusal, which the scheduler backs off
+
+
+def test_get_can_return_a_redirect_instead_of_following_it(monkeypatch):
+    def get(url, headers=None, follow_redirects=True):
+        assert follow_redirects is False
+        return fetch.httpx.Response(
+            301, headers={"location": "https://b.example/"}, request=fetch.httpx.Request("GET", url)
+        )
+
+    monkeypatch.setattr(fetch._client, "get", get)
+    r = fetch.get("https://a.example/x", follow_redirects=False)
+    assert r.is_redirect and r.headers["location"] == "https://b.example/"

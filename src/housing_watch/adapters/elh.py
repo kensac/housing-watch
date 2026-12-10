@@ -1,6 +1,7 @@
 """ELH Management: a Squarespace site with one blog post per building, in one collection per borough.
 
-The sitemap lists every building page (`/<borough>-properties/<slug>`), so it is the index: `/available-units`
+The sitemap lists every building page (`/<borough>-properties/<slug>`, and `/new-rochelle-properties/`
+beyond the city), so it is the index: `/available-units`
 leaves some out (27 Bedstuy on 2026-11-07). A page carries the address, "Status:" (Waitlist Open / Waitlist
 Closed) and "Availability:" (Replenishing Waitlist / No Units Available). No page publishes unit sizes, rents,
 AMI levels or income limits: the FAQ's income and rent charts are HUD's per-AMI caps for every building,
@@ -31,6 +32,8 @@ BOROUGHS: dict[str, Borough] = {
     "queens-properties": "Queens",
     "staten-island-properties": "Staten Island",
 }
+# collections beyond the five boroughs: stored like the rest, with outside_nyc and no borough
+OUTSIDE_NYC = frozenset({"new-rochelle-properties"})  # Renaissance at Lincoln Park, 2026-12-09
 _PAGE = re.compile(rf"^{re.escape(SITE)}/([a-z-]+-properties)/([A-Za-z0-9-]+)/?$")
 _NO_UNITS = re.compile(r"\bno (available )?units\b|\bno units available\b|\bno (current )?vacanc", re.I)
 
@@ -42,7 +45,7 @@ def parse_sitemap(xml: str) -> list[str]:
         m = _PAGE.match(loc)
         if not m:
             continue
-        if m.group(1) not in BOROUGHS:
+        if m.group(1) not in BOROUGHS and m.group(1) not in OUTSIDE_NYC:
             raise RuntimeError(f"ELH sitemap: unknown property collection {m.group(1)!r} ({loc})")
         out.append(loc.rstrip("/"))
     if not out:
@@ -114,7 +117,8 @@ def parse_page(url: str, html: str) -> Listing:
         title=re.sub(r"\s+", " ", h1.get_text(" ")).strip(),
         url=url,
         address=address,
-        borough=BOROUGHS[m.group(1)],
+        borough=BOROUGHS.get(m.group(1)),
+        outside_nyc=m.group(1) in OUTSIDE_NYC,
         status=published,
         kind="re-rental" if published == "open" else "waitlist",
         units=[],
