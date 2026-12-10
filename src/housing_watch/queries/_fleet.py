@@ -51,7 +51,7 @@ class FleetFailure:
     args: JobArgs
     attempts: int
     at: datetime | None
-    error: str | None  # from the job's last run
+    error: str | None  # from the job's last run, or a chunk's run
 
 
 @dataclass
@@ -124,7 +124,8 @@ def fleet(engine: Engine) -> Fleet:
                 text(
                     "SELECT j.id, j.queue_name, j.task_name, j.args, j.attempts,"
                     " (SELECT max(e.at) FROM procrastinate_events e WHERE e.job_id = j.id) AS at,"
-                    " (SELECT r.error FROM runs r WHERE r.job_id = j.id ORDER BY r.started DESC LIMIT 1) AS error"
+                    " COALESCE((SELECT r.error FROM runs r WHERE r.job_id = j.id ORDER BY r.started DESC LIMIT 1),"
+                    "  (SELECT r.error FROM runs r WHERE r.id = (j.args->>'run_id')::bigint)) AS error"
                     " FROM procrastinate_jobs j WHERE j.status = 'failed' ORDER BY at DESC NULLS LAST, j.id DESC"
                     " LIMIT 25"
                 )

@@ -1,6 +1,7 @@
 from datetime import UTC, datetime
 
 import pytest
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from housing_watch import filters as F
@@ -179,6 +180,25 @@ def test_fleet(db):
     assert w.name == "oci" and w.queues == ["sources", "byparr"] and w.concurrency == 2
     assert w.doing == ["c"] and w.age < 60
     assert f.failures[0].error == "TimeoutError: boom" and f.failures[0].args == Q.JobArgs(source="b")
+
+
+def test_a_failed_chunk_shows_its_runs_error(db):
+    seed_jobs(db)
+    with Session(db) as s, s.begin():
+        run = RunRow(source="r", started=datetime.now(UTC), ok=False, error="chunk '2/4': RuntimeError: boom")
+        s.add(run)
+        s.flush()
+        rid = run.id
+    with db.begin() as c:
+        c.execute(
+            text(
+                "INSERT INTO procrastinate_jobs(id, queue_name, task_name, args, status, attempts)"
+                " VALUES (5, 'byparr', 'source_chunk', CAST(:a AS jsonb), 'failed', 3)"
+            ),
+            {"a": f'{{"source": "r", "key": "2/4", "run_id": {rid}}}'},
+        )
+    (got,) = [x for x in Q.fleet(db).failures if x.id == 5]
+    assert got.error == "chunk '2/4': RuntimeError: boom"
 
 
 def test_units_page(db):

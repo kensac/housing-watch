@@ -524,7 +524,7 @@ type FleetFailure {
   attempts: Int!
   at: DateTime
 
-  """From the job's last run"""
+  """From the job's last run, or a chunk's run"""
   error: String
 }
 

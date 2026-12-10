@@ -307,6 +307,33 @@ def test_a_failed_page_keeps_its_last_copy_and_is_retried(site, monkeypatch):
         c.fetch_chunk(c.chunks()[0])
 
 
+def test_a_deleted_page_the_sitemap_still_lists_is_dropped_not_failed(site, monkeypatch):
+    pages, calls = site
+    a = Reside()
+    a.fetch()
+    dead = list(pages)[:3]
+    for u in dead:
+        pages[u] = "2026-10-02"
+    ok = reside.fetch.html
+
+    def html(u, **kw):
+        if u in dead:
+            raise reside.fetch.NotFound(f"GET {u}: 404 Not Found")
+        return ok(u, **kw)
+
+    monkeypatch.setattr(reside.fetch, "html", html)
+    monkeypatch.setattr(reside, "MAX_FAILED", 0)  # a 404 is not a failure, so none of the allowance is used
+    b = Reside(dict(a.cache))
+    res = b.fetch_chunk(b.chunks()[0])
+    ids = {x.ext_id for x in res.listings}
+    assert len(res.listings) == 37 and not ids & {u.rstrip("/").rsplit("/", 1)[-1] for u in dead}
+    calls.clear()
+    c = Reside(dict(b.cache))
+    assert c.cache[dead[0]]["listing"] is None
+    assert c.chunks() == ["1/1"] and c.cache[PLAN]["1/1"]["fetch"] == []  # not asked again until lastmod moves
+    assert len(c.fetch_chunk("1/1").listings) == 37 and calls == []
+
+
 FORM_UNITS = (F / "form_units.txt").read_text().splitlines()  # Reside's form picker on 2026-10-19, 23:40 ET
 
 
