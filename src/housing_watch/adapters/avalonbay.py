@@ -11,6 +11,13 @@ has one block per AMI tier (section.marketing-home-page-side-by-side-blocks, hea
 
 One Listing per building with one Unit per (tier, size); a closed tier's units are available=False and
 the building is open/waitlist/closed from its best tier. The address comes from the page's JSON-LD.
+
+The site is built on Arc XP Fusion and since 2026-12-10 some pages (Avalon West Chelsea) arrive unrendered:
+no tier sections and no JSON-LD, only the page's data in a script (Fusion.tree, Fusion.globalContent). The
+tiers are then read from the tree's MSHP_Features/SideBySideBlocks features (title "50% PROGRAM",
+description the same HTML as the rendered block) and the address from globalContent. A page whose data is
+there but lists no program block is skipped (the building has no program now); one without either shape
+still raises.
 """
 
 from __future__ import annotations
@@ -66,11 +73,18 @@ def tier_status(text: str) -> str:
     return "open"
 
 
+class NoPrograms(RuntimeError):
+    """The page's data is there and lists no '<n>% PROGRAM' block."""
+
+
 def parse_tier(sec) -> tuple[int | None, str, list[Unit], str]:
-    """(ami, status, units, status text) for one tier block."""
+    """(ami, status, units, status text) for one rendered tier block."""
     h3 = sec.find("h3")
-    ami = parse.ami(h3.get_text(" ", strip=True)) if h3 else None
-    desc = sec.select_one("#mkhp-sbsb-content-data-desc") or sec
+    return _tier(h3.get_text(" ", strip=True) if h3 else "", sec.select_one("#mkhp-sbsb-content-data-desc") or sec)
+
+
+def _tier(title: str, desc) -> tuple[int | None, str, list[Unit], str]:
+    ami = parse.ami(title)
     buttons = [b.get_text(" ", strip=True) for b in desc.find_all("button")]
     label = " ".join(buttons[0].split()) if buttons else ""
     status = tier_status(label) if label else "open"
@@ -111,6 +125,41 @@ def _address(s) -> str | None:
     return None
 
 
+def _fusion(html: str, name: str):
+    """The JSON value of `Fusion.<name>=` in the page's fusion-metadata script, or None."""
+    key = f"Fusion.{name}="
+    i = html.find(key)
+    if i < 0:
+        return None
+    try:
+        return json.JSONDecoder().raw_decode(html, i + len(key))[0]
+    except ValueError:
+        return None
+
+
+def _fusion_blocks(tree) -> list[dict]:
+    """customFields of every SideBySideBlocks feature in a Fusion tree, in page order."""
+    out: list[dict] = []
+    stack = [tree]
+    while stack:
+        n = stack.pop()
+        if isinstance(n, dict):
+            if n.get("type") == "MSHP_Features/SideBySideBlocks" and isinstance(n.get("customFields"), dict):
+                out.append(n["customFields"])
+            stack.extend(reversed(list(n.values())))
+        elif isinstance(n, list):
+            stack.extend(reversed(n))
+    return out
+
+
+def _fusion_address(content) -> str | None:
+    a = content.get("address") if isinstance(content, dict) else None
+    if not isinstance(a, dict) or not a.get("addressLine1"):
+        return None
+    parts = [a.get("addressLine1"), a.get("city"), a.get("state")]
+    return ", ".join(p for p in parts if p) + (f" {a['zip']}" if a.get("zip") else "")
+
+
 def parse_page(url: str, html: str) -> Listing:
     s = parse.soup(html)
     m = _NYC.search(url)
@@ -124,18 +173,27 @@ def parse_page(url: str, html: str) -> Listing:
     units: list[Unit] = []
     statuses: list[str] = []
     labels: list[str] = []
+    tiers = []
     for sec in s.select("section.marketing-home-page-side-by-side-blocks"):
         h3 = sec.find("h3")
-        if not h3 or "program" not in h3.get_text().lower():
-            continue
-        ami, status, tier_units, label = parse_tier(sec)
+        if h3 and "program" in h3.get_text().lower():
+            tiers.append(parse_tier(sec))
+    tree = _fusion(html, "tree")
+    if not tiers and tree is not None:  # served unrendered: the same blocks, from the page's data
+        for f in _fusion_blocks(tree):
+            title = str(f.get("title") or "")
+            if "program" in title.lower():
+                tiers.append(_tier(title, parse.soup(str(f.get("description") or ""))))
+    for ami, status, tier_units, label in tiers:
         units += tier_units
         statuses.append(status)
         labels.append(f"{ami}%: {label or 'no status shown'}")
     if not statuses:
+        if tree is not None:
+            raise NoPrograms(f"{url}: no '<n>% PROGRAM' blocks in the page's data")
         raise RuntimeError(f"{url}: no '<n>% PROGRAM' blocks (layout changed?)")
     status = "open" if "open" in statuses else "waitlist" if "waitlist" in statuses else "closed"
-    addr = _address(s)
+    addr = _address(s) or _fusion_address(_fusion(html, "globalContent"))
     return Listing(
         source="avalonbay",
         ext_id=slug,
@@ -160,15 +218,22 @@ class AvalonBay(Adapter):
         urls = parse_list(fetch.html(LIST))
         if len(urls) < self.min_listings:
             raise RuntimeError(f"{LIST}: only {len(urls)} NYC program links (layout changed?)")
-        return Result(listings=[_page(u) for u in urls])
+        listings = [lst for u in urls if (lst := _page(u)) is not None]
+        if len(listings) < self.min_listings:
+            raise RuntimeError(f"only {len(listings)} of {len(urls)} NYC program pages list a program")
+        return Result(listings=listings)
 
 
-def _page(url: str) -> Listing:
+def _page(url: str) -> Listing | None:
     """parse_page, reading the page once more when the tiers are missing: the site now and then serves a page
-    without them (Avalon West Chelsea, 2026-11-05) that is whole again on the next request."""
+    without them (Avalon West Chelsea, 2026-11-05) that is whole again on the next request. None when the
+    page's data lists no program twice running."""
     try:
         return parse_page(url, fetch.html(url))
     except RuntimeError as e:
         if "PROGRAM' blocks" not in str(e):
             raise
+    try:
         return parse_page(url, fetch.html(url))
+    except NoPrograms:
+        return None

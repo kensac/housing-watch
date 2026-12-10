@@ -1,5 +1,7 @@
 from pathlib import Path
 
+import pytest
+
 from housing_watch.adapters.avalonbay import parse_list, parse_page, tier_status
 from housing_watch.eligibility import listing_verdict
 from housing_watch.models import Band
@@ -80,3 +82,44 @@ def test_a_page_served_without_tiers_is_read_once_more(monkeypatch):
     pages = iter(["<html><title>Avalon West Chelsea</title></html>", (F / "avalon-west-chelsea.html").read_text()])
     monkeypatch.setattr(avalonbay.fetch, "html", lambda u, **kw: next(pages))
     assert avalonbay._page(url).ext_id == "avalon-west-chelsea"
+
+
+def test_an_unrendered_page_reads_the_tiers_from_its_fusion_data():
+    # 2026-12-10: West Chelsea served with no tier sections and no JSON-LD, only Fusion.tree/globalContent
+    old, new = (
+        page("avalon-west-chelsea"),
+        parse_page(
+            f"{NYC}avalon-west-chelsea-affordable-program/", (F / "avalon-west-chelsea-unrendered.html").read_text()
+        ),
+    )
+    assert (new.title, new.address, new.borough, new.status) == (
+        "Avalon West Chelsea",
+        "282 11th Avenue, New York, NY 10001",
+        "Manhattan",
+        "closed",
+    )
+    assert [(u.size, u.rent, u.ami, u.available, u.bands) for u in new.units] == [
+        (u.size, u.rent, u.ami, u.available, u.bands) for u in old.units
+    ]
+    assert [(u.size, u.rent, u.ami) for u in new.units] == [
+        ("studio", 1321, 50),
+        ("studio", 1605, 60),
+        ("1br", 1713, 60),
+    ]
+    assert new.notes == old.notes  # the commented-out "100% program" banner is not a tier
+
+
+def test_a_page_whose_data_lists_no_program_is_skipped_not_fatal(monkeypatch):
+    from housing_watch.adapters import avalonbay
+
+    url = f"{NYC}avalon-west-chelsea-affordable-program/"
+    html = (F / "avalon-west-chelsea-unrendered.html").read_text().replace("MSHP_Features/SideBySideBlocks", "X")
+    with pytest.raises(avalonbay.NoPrograms):
+        avalonbay.parse_page(url, html)
+    monkeypatch.setattr(avalonbay.fetch, "html", lambda u, **kw: html)
+    assert avalonbay._page(url) is None
+
+
+def test_a_page_of_neither_shape_still_raises():
+    with pytest.raises(RuntimeError, match="layout changed"):
+        page("avalon-west-chelsea", "<html><title>Avalon West Chelsea</title></html>")
