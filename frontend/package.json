@@ -18,7 +18,7 @@
     "@mantine/hooks": "9.9.1",
     "@mantine/modals": "9.9.1",
     "@mantine/notifications": "9.9.1",
-    "@tabler/icons-react": "3.58.0",
+    "@tabler/icons-react": "3.59.0",
     "@tanstack/react-query": "5.108.7",
     "dayjs": "1.11.23",
     "graphql": "17.1.0",
