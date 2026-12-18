@@ -12,7 +12,7 @@ dependencies = [
     "psycopg[binary]==3.3.10",
     "procrastinate==3.12.0",
     "fastapi==0.168.1",
-    "uvicorn==0.57.0",
+    "uvicorn==0.58.0",
     "prometheus-client==0.27.0",
     "pypdf==7.4.0",
     "reportlab==5.1.3",
