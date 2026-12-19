@@ -23,6 +23,10 @@ UA = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36"
 )
+# For a site that challenges a browser user agent: WP Cloud answers one from a client that runs no JavaScript
+# with a 403 "Checking your browser" page, and serves the page to a client that names itself. Pass it per
+# request: headers={"User-Agent": CLIENT_UA}.
+CLIENT_UA = "housing-watch/1.0"
 BYPARR_URL = os.environ.get("BYPARR_URL", "")  # e.g. http://byparr:8191 on hetzner's proxy network
 _MIN_GAP = float(os.environ.get("HW_HOST_GAP", "0.5"))  # politeness per host, seconds
 _last: dict[str, float] = {}

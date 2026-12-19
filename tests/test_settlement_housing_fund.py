@@ -188,3 +188,21 @@ def test_link_to_another_site_is_kept_pointing_there():
         [],
     )
     assert HCR in lst.notes
+
+
+def test_index_is_fetched_as_a_named_client_not_a_browser():
+    """WP Cloud's browser check answers a browser user agent that runs no JavaScript with a 403 (2026-12-19)."""
+    from housing_watch.adapters.settlement_housing_fund import URL, SettlementHousingFund
+
+    def html(url, headers=None, **_):
+        assert url == URL
+        if (headers or {}).get("User-Agent", fetch.UA) == fetch.UA:
+            raise fetch.Blocked(f"GET {url}: Client error '403 Forbidden'")
+        return (F / "find-housing.html").read_text()
+
+    with (
+        mock.patch.object(fetch, "html", side_effect=html),
+        mock.patch("housing_watch.adapters.settlement_housing_fund.index_links", return_value=(None, [])),
+    ):
+        res = SettlementHousingFund().fetch()
+    assert (res.listings, [s.url for s in res.snapshots]) == ([], [URL])
