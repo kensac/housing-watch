@@ -402,7 +402,7 @@ class SettlementHousingFund(PageAdapter):
         return by_content(self.cache.setdefault("ocr", {}), img, lambda data: {"blocks": ocr_table(data)})["blocks"]
 
     def fetch(self) -> Result:
-        body = fetch.html(URL)
+        body = fetch.html(URL, headers={"User-Agent": fetch.CLIENT_UA})  # its browser check refuses fetch.UA
         snaps = [self.snapshot(URL, body)]
         form_url, links = index_links(body)
         listings: list[Listing] = []
