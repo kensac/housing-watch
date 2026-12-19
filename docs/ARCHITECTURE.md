@@ -40,7 +40,9 @@ moves in its contract in the same PR.
   never overlap. A cold Reside run is 4 chunks of ~530 pages; a run with few changed pages is one chunk,
   recorded inline. SANEL's sitemap drops and re-adds pages between reads (it keeps two records for some
   buildings), so a page missing from it is served from the cache until it has been missing for `MAX_AGE_H`
-  (the cache entry's `absent`), and only then goes.
+  (the cache entry's `absent`), and only then goes. Reside's Yoast sitemaps are built on request and its
+  origin can stall one of them past the read timeout for hours, so each sitemap's last good read is kept
+  (`_sitemaps`) and stands in for up to a quarter of them; the index and a sitemap never read must be live.
 - Reside's unit pages are often stale (no status label at all, or "Open Market" on a unit nobody can
   apply for), so its application form decides: `chunks()` reads the form's "Add unit" picker with a
   headless browser (`fetch.browser()`, Playwright; `NeedsByparr` sends planning to hetzner) into

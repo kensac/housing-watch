@@ -280,7 +280,7 @@ def test_chunks_merged_from_separate_workers_match_one_process(site):
     res, cache = runner.fetch_all(Reside())  # each chunk on its own copy of the cache, then merge_cache()
     assert sorted(x.ext_id for x in res.listings) == sorted(x.ext_id for x in want.listings)
     assert {k: v for k, v in cache.items() if k != PLAN} == {k: v for k, v in serial.cache.items() if k != PLAN}
-    assert set(cache) - {PLAN} == set(pages)
+    assert set(cache) - {PLAN, reside.SITEMAPS} == set(pages)
 
 
 def test_a_failed_page_keeps_its_last_copy_and_is_retried(site, monkeypatch):
@@ -305,6 +305,45 @@ def test_a_failed_page_keeps_its_last_copy_and_is_retried(site, monkeypatch):
     c = Reside(dict(a.cache))
     with pytest.raises(RuntimeError, match="2 Reside pages failed"):
         c.fetch_chunk(c.chunks()[0])
+
+
+def test_a_sitemap_that_times_out_is_read_from_its_last_good_copy(site, monkeypatch):
+    pages, calls = site
+    a = Reside()
+    a.fetch()
+    moved = list(pages)[0]  # listed in SITEMAPS[0], the one that stalls
+    pages[moved] = "2026-10-02"
+    ok, empty = reside.fetch.html, [f"https://residenewyork.com/property-sitemap{i}.xml" for i in (3, 4)]
+
+    def html(u, **kw):
+        if u == SITEMAPS[0]:
+            raise reside.fetch.FetchError(f"GET {u}: The read operation timed out")
+        return "" if u in empty else ok(u, **kw)
+
+    monkeypatch.setattr(reside.fetch, "html", html)
+    monkeypatch.setattr(reside, "property_sitemaps", lambda index: SITEMAPS + empty)  # 4 sitemaps: one may be stale
+    calls.clear()
+    b = Reside(dict(a.cache))
+    assert b.chunks() == ["1/1"] and b.cache[PLAN]["1/1"]["fetch"] == []  # its old lastmod: fetched next run
+    assert len(b.fetch_chunk("1/1").listings) == 40 and calls == []
+    assert b.cache[reside.SITEMAPS] == a.cache[reside.SITEMAPS] | {u: [] for u in empty}
+
+
+def test_a_sitemap_never_read_or_too_many_stale_fail_the_run(site, monkeypatch):
+    ok = reside.fetch.html
+
+    def html(u, **kw):
+        if u == SITEMAPS[0]:
+            raise reside.fetch.FetchError(f"GET {u}: The read operation timed out")
+        return ok(u, **kw)
+
+    a = Reside()
+    a.fetch()
+    monkeypatch.setattr(reside.fetch, "html", html)
+    with pytest.raises(reside.fetch.FetchError, match="timed out"):
+        Reside().chunks()  # no last good read to fall back on
+    with pytest.raises(reside.fetch.FetchError, match="timed out"):
+        Reside(dict(a.cache)).chunks()  # 1 of 2 sitemaps is more than a quarter
 
 
 def test_a_deleted_page_the_sitemap_still_lists_is_dropped_not_failed(site, monkeypatch):
