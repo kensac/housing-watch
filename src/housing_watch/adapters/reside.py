@@ -27,6 +27,7 @@ INDEX = "https://residenewyork.com/sitemap_index.xml"  # Yoast: property-sitemap
 APPLY = "https://airtable.com/appsseXTOVx59HC0W/pagcVengefPFQvMZC/form"
 FORM = "_form"  # cache: {"at": epoch s, "units": [picker labels]}: the units Reside's form accepts
 FORM_MAX_AGE = 12 * 3600  # an older list is not used to judge status
+SITEMAPS = "_sitemaps"  # cache: {sitemap url: [[page url, lastmod], ...]}: each property sitemap's last good read
 MAX_FAILED = 20  # more page failures than this in one run = something is wrong with the site
 PARSER = 9  # bump when parse_page changes, so cached listings are re-parsed rather than kept until lastmod moves
 
@@ -407,12 +408,31 @@ def property_entries(xml: str) -> list[tuple[str, str]]:
     return [(u, lm) for u, lm in found if "/property/" in u]
 
 
-def sitemap_entries() -> list[tuple[str, str]]:
-    """(url, lastmod) of every property page, once each: Yoast repeats some pages across its sitemaps."""
+def sitemap_entries(cache: dict | None = None) -> list[tuple[str, str]]:
+    """(url, lastmod) of every property page, once each: Yoast repeats some pages across its sitemaps.
+
+    Yoast builds each sitemap on request, and its origin sometimes stalls past the read timeout for hours, one
+    sitemap at a time. With a cache, a sitemap that cannot be read is taken from its last good read (its pages
+    keep their old lastmod, so a page it moved is fetched a run later), as long as no more than a quarter of the
+    sitemaps need it; the index itself, and a sitemap never read before, must be read live."""
     sitemaps = property_sitemaps(fetch.html(INDEX))
     if not sitemaps:
         raise RuntimeError("sitemap index lists no property sitemaps")
-    return list(dict(e for sm in sitemaps for e in property_entries(fetch.html(sm))).items())
+    last = cache.get(SITEMAPS, {}) if cache is not None else {}
+    read: dict[str, list[tuple[str, str]]] = {}
+    stale = 0
+    for sm in sitemaps:
+        try:
+            read[sm] = property_entries(fetch.html(sm))
+        except fetch.FetchError as e:
+            if sm not in last or stale >= len(sitemaps) // 4:
+                raise
+            log.warning("reside: %s; using its last good read", e)
+            stale += 1
+            read[sm] = [(u, lm) for u, lm in last[sm]]
+    if cache is not None:
+        cache[SITEMAPS] = {sm: [list(e) for e in entries] for sm, entries in read.items()}
+    return list(dict(e for entries in read.values() for e in entries).items())
 
 
 class Reside(Adapter):
@@ -425,7 +445,7 @@ class Reside(Adapter):
 
     def chunks(self) -> list[str]:
         """Read the sitemaps and plan: pages new, with a moved lastmod or an older PARSER are spread over chunks."""
-        entries = sitemap_entries()
+        entries = sitemap_entries(self.cache)
         if len(entries) < self.min_listings:
             raise RuntimeError(f"sitemaps list only {len(entries)} properties")
         c = self.cache

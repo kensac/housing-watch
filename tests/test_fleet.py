@@ -303,7 +303,7 @@ def test_reside_spreads_changed_pages_over_chunks_and_merges(fleet, pg, monkeypa
     assert run.ok and run.chunks == 4 and run.listings == 12, run.error
     assert sorted(calls) == sorted(pages)  # every page fetched exactly once, across the chunks
     with Session(pg) as s:
-        assert set(db.load_cache(s, "reside")) == set(pages) | {reside.FORM}  # chunks merged; the plan is not saved
+        assert set(db.load_cache(s, "reside")) == set(pages) | {reside.FORM, reside.SITEMAPS}  # chunks merged; no plan
     calls.clear()
     moved, gone = list(pages)[0], list(pages)[-1]
     pages[moved] = "2026-10-02"
@@ -314,7 +314,7 @@ def test_reside_spreads_changed_pages_over_chunks_and_merges(fleet, pg, monkeypa
     assert run.ok and run.chunks is None and run.listings == 11 and calls == [moved]  # one small chunk, inline
     with Session(pg) as s:
         assert s.scalars(select(EventRow.key).where(EventRow.type == "gone")).all() == ["reside:p11"]
-        assert set(db.load_cache(s, "reside")) == set(pages) | {reside.FORM}
+        assert set(db.load_cache(s, "reside")) == set(pages) | {reside.FORM, reside.SITEMAPS}
 
 
 def test_inline_run_handles_chunks_and_byparr(fleet, pg):
