@@ -18,7 +18,7 @@ dependencies = [
     "reportlab==5.1.3",
     "playwright==1.66.1",
     "fastmcp==4.2.10",
-    "strawberry-graphql==0.347.0",
+    "strawberry-graphql==0.347.3",
 ]
 
 [dependency-groups]
