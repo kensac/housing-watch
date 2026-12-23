@@ -226,6 +226,21 @@ def test_tick_enqueues_due_sources_once(fleet, pg):
     assert len(runs) == 4 and all(j[1:3] == ("sources", "todo") for j in runs)
 
 
+class Residential(Plain):
+    name = "t_residential"
+    queue = "residential"
+
+
+def test_tick_sends_a_pinned_source_to_its_queue(fleet, pg, monkeypatch):
+    monkeypatch.setattr(tasks, "load_all", lambda: {Residential.name: Residential})
+    with Session(pg) as s, s.begin():
+        db.set_queue(s, Residential.name, "byparr")  # the adapter's queue wins over a learned one
+    tasks.tick(int(datetime(2026, 1, 5, 10, 7).timestamp()))
+    assert [j[:3] for j in jobs(pg) if j[0] == "source_run"] == [("source_run", "residential", "todo")]
+    drain(fleet, pg, queues=("sources", "residential"))
+    assert run_of(pg, Residential.name).ok
+
+
 def test_tick_queues_the_digest_at_its_slots(fleet, pg, monkeypatch):
     monkeypatch.setattr(tasks, "DIGEST_HOURS", [8])
     tasks.tick(int(datetime(2026, 1, 5, 8, 1).timestamp()))
@@ -327,6 +342,7 @@ def test_worker_queues_follow_caps():
     assert tasks.queues("") == ["sources"]
     assert tasks.queues("byparr") == ["sources", "byparr"]
     assert tasks.queues("byparr, digest") == ["sources", "byparr", "digest"]
+    assert tasks.queues("residential") == ["sources", "residential"]
 
 
 def test_libpq_url():
