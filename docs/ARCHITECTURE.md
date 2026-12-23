@@ -109,6 +109,9 @@ serialization, retries and worker heartbeats. Its tables (`procrastinate_*`) are
   A task that hits `fetch.rendered()` on a worker without `BYPARR_URL` raises `fetch.NeedsByparr`; the
   retry strategy moves the same job to `byparr`, and `source_state.queue` remembers it so later runs
   start there.
+  `residential` (cap `residential`: a worker on a home connection, optiplex) is for a source whose site
+  refuses datacenter addresses; the adapter names it (`Adapter.queue`), and `tick` sends its runs there
+  ahead of any learned queue.
 - **Tasks:**
   - `tick` (periodic, every minute; Procrastinate defers it once per minute fleet-wide): claims sources
     whose `source_state.next_due` has passed (pushing it a full cycle ahead) and defers `source_run` for

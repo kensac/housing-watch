@@ -44,6 +44,9 @@ design, including chunking and the Reside and SANEL specifics, is in
 - **Rendering needs byparr.** `fetch.rendered()` and `fetch.browser()` raise
   `NeedsByparr` on a worker without `BYPARR_URL`; the fleet moves the job to
   hetzner. Prefer a plain request when the data is reachable without one.
+- **A site that blocks datacenter addresses** (the same 403 for every
+  User-Agent from hetzner, oci and transmission, 200 from a home connection)
+  sets `queue = "residential"`; see [fleet.md](fleet.md).
 
 ## Adding or fixing one
 

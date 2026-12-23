@@ -18,9 +18,13 @@ keep true when changing them, and how code reaches the hosts.
 - **Concurrency is safe because politeness is in `fetch.py`.** Do not add
   per-task rate limits; `HW_WORKER_CONCURRENCY` threads share one per-host
   slot.
-- Queues are `sources` (every worker), `byparr` and `digest` (only workers
-  whose `HW_WORKER_CAPS` names them). Anything needing the profile, SMTP,
-  Google keys or a browser runs on a capped queue.
+- Queues are `sources` (every worker), `byparr`, `digest` and `residential`
+  (only workers whose `HW_WORKER_CAPS` names them). Anything needing the
+  profile, SMTP, Google keys or a browser runs on a capped queue.
+- A source whose site refuses datacenter addresses sets `queue =
+  "residential"` on its adapter. Use it only after checking the site answers
+  a residential worker and refuses the others: one host carries every such
+  source, so when it is down they all wait.
 - `tests/test_fleet.py` drives real Procrastinate workers against Postgres.
   Extend it when you change task flow.
 
@@ -37,6 +41,7 @@ At the time of writing:
 | hetzner | `serve` (worker, web, MCP), next to `housing-watch-db` | `byparr,digest` |
 | oci | `worker` | none |
 | transmission | `worker` | none |
+| optiplex | `worker` (residential address) | `residential` |
 
 ## Deploying
 

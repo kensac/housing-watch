@@ -1,7 +1,8 @@
 """The worker fleet: Procrastinate tasks on HW_DATABASE_URL. Contract: docs/ARCHITECTURE.md (Fleet).
 
-Queues: `sources` (every worker), `byparr` (workers with HW_WORKER_CAPS containing byparr) and `digest`
-(workers with the digest cap: the one that has the profile and SMTP credentials).
+Queues: `sources` (every worker), `byparr` (workers with HW_WORKER_CAPS containing byparr), `digest`
+(workers with the digest cap: the one that has the profile and SMTP credentials) and `residential` (workers on a
+residential address, for sources whose `Adapter.queue` names it).
 
 Chunk results flow back through the database, because Procrastinate keeps no return values:
 source_run plans the chunks onto the run row (runs.plan), each source_chunk writes its Result and cache
@@ -37,7 +38,7 @@ from . import metrics, runner
 
 log = logging.getLogger("housing_watch")
 
-SOURCES, BYPARR, DIGEST = "sources", "byparr", "digest"
+SOURCES, BYPARR, DIGEST, RESIDENTIAL = "sources", "byparr", "digest", "residential"
 DIGEST_HOURS = [int(h) for h in os.environ.get("HW_DIGEST_HOURS", "8,13,19").split(",")]  # container local time
 RUN_TIMEOUT = timedelta(hours=float(os.environ.get("HW_RUN_TIMEOUT_HOURS", "6")))  # unfinished runs older are lost
 MERGE_GRACE = timedelta(minutes=2)  # a complete chunked run not merged by then gets its merge re-queued
@@ -50,7 +51,7 @@ def libpq_url(url: str) -> str:
 
 def queues(caps: str | None = None) -> list[str]:
     caps_set = {c.strip() for c in (caps if caps is not None else os.environ.get("HW_WORKER_CAPS", "")).split(",")}
-    return [SOURCES] + [q for q in (BYPARR, DIGEST) if q in caps_set]
+    return [SOURCES] + [q for q in (BYPARR, DIGEST, RESIDENTIAL) if q in caps_set]
 
 
 app = App(connector=PsycopgConnector(conninfo=libpq_url(db.DATABASE_URL)))
@@ -116,12 +117,14 @@ def _queue_urgent_digest(events: int) -> None:
 def tick(timestamp: int) -> str:
     """Enqueue due sources, recover lost runs, and the digest at its slots."""
     eng = engine()
-    every = {name: cls.every_hours for name, cls in load_all().items()}
+    adapters = load_all()
+    every = {name: cls.every_hours for name, cls in adapters.items()}
     with Session(eng) as s, s.begin():
         due = db.claim_due(s, every)
         stale = db.stale_runs(s, RUN_TIMEOUT)
         mergeable = db.mergeable_runs(s, MERGE_GRACE)
-    for source, queue in due:
+    for source, learned in due:
+        queue = adapters[source].queue or learned
         _defer(source_run, queueing_lock=f"run:{source}", lock=f"source:{source}", queue=queue, source=source)
     for run_id, source in stale:
         runner.fail(eng, run_id, source, f"abandoned: unfinished after {RUN_TIMEOUT}")

@@ -12,6 +12,9 @@ k-th size line goes to the k-th group. An ad whose 1-person cap is below the cur
 own AMI is on stale limits (One Flushing's "Mayor Eric Adams" ad): each maximum is recomputed from today's
 HUD limits at that AMI, and the minimum (set by the unit's rent, which the ad still prints) is kept. Ad
 parses are cached per PDF URL (RentCafe gives every upload a new document id) and refreshed weekly.
+
+RentCafe sits behind Cloudflare, which since 2026-12-23 blocks datacenter addresses outright ("Sorry, you have
+been blocked", any User-Agent), so the source runs on the `residential` queue.
 """
 
 from __future__ import annotations
@@ -216,6 +219,7 @@ class StantonNorfolk(Adapter):
     title = "Stanton Norfolk Inc."
     url = HUB
     min_listings = 4  # the hub links five property sites
+    queue = "residential"  # RentCafe's Cloudflare refuses datacenter addresses (403 from hetzner, oci, transmission)
 
     def _ad(self, url: str) -> str | None:
         cache = self.cache.setdefault("ads", {})
