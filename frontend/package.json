@@ -11,8 +11,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@fontsource-variable/geist": "6.0.1",
-    "@fontsource-variable/geist-mono": "6.0.1",
+    "@fontsource-variable/geist": "6.0.2",
+    "@fontsource-variable/geist-mono": "6.0.2",
     "@mantine/core": "9.9.3",
     "@mantine/dates": "9.9.3",
     "@mantine/hooks": "9.9.3",
